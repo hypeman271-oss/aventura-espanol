@@ -6265,9 +6265,16 @@ function canonNumbers(text) {
 function sameAnswer(a, b) {
   const na = normalize(a), nb = normalize(b);
   if (na === nb) return true;
-  const x = asNumber(a), y = asNumber(b);
-  if (x != null && y != null && x === y) return true;
-  return canonNumbers(na) === canonNumbers(nb);
+  // Typed answers are spelling practice: accept a plain-digit form of a number
+  // word ("50" for "cincuenta", "200" for "doscientos"), but reject a misspelled
+  // word form ("dos cientos" for "doscientos"). Only a cross form -- one side all
+  // digits, the other words -- counts as the same.
+  const aDig = /^[\d.,\s]+$/.test(na), bDig = /^[\d.,\s]+$/.test(nb);
+  if (aDig !== bDig) {
+    const x = asNumber(a), y = asNumber(b);
+    if (x != null && y != null && x === y) return true;
+  }
+  return false;
 }
 /* Shared conversation check: whole-line match with numbers treated as equal
    whether said as words or digits. */
