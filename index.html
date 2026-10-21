@@ -6263,12 +6263,14 @@ function canonNumbers(text) {
 /* Shared typed-answer check: equal after normalising, or the same number (word
    vs digits). Used by every "type the answer" exercise. */
 function sameAnswer(a, b) {
-  const na = normalize(a), nb = normalize(b);
+  // Typed answers must be spelled exactly right: accents and the article count
+  // (only letter case and surrounding spaces are ignored). This is stricter than
+  // normalize(), which stays lenient for speech.
+  const na = (a || "").toLowerCase().trim().replace(/\s+/g, " ");
+  const nb = (b || "").toLowerCase().trim().replace(/\s+/g, " ");
   if (na === nb) return true;
-  // Typed answers are spelling practice: accept a plain-digit form of a number
-  // word ("50" for "cincuenta", "200" for "doscientos"), but reject a misspelled
-  // word form ("dos cientos" for "doscientos"). Only a cross form -- one side all
-  // digits, the other words -- counts as the same.
+  // A plain-digit form of a number word still counts ("200" for "doscientos",
+  // "50" for "cincuenta"), but a misspelled word form does not.
   const aDig = /^[\d.,\s]+$/.test(na), bDig = /^[\d.,\s]+$/.test(nb);
   if (aDig !== bDig) {
     const x = asNumber(a), y = asNumber(b);
