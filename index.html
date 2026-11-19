@@ -6225,6 +6225,20 @@ function phoneticEs(str) {
     .replace(/\s+/g, "");          // ignore word boundaries
   return x;
 }
+/* Levenshtein edit distance, for forgiving a recognizer sound-swap. */
+function editDist(a, b) {
+  const m = a.length, n = b.length;
+  if (!m) return n; if (!n) return m;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[n];
+}
 function matchesSpoken(heard, target) {
   const h = normalize(heard), t = normalize(target);
   if (!h) return false;
@@ -6234,7 +6248,16 @@ function matchesSpoken(heard, target) {
   // "abraso" or "abrazo'" still match "abrazo". Exact sound-key match keeps
   // real minimal pairs (perro/pero, abuela/abuelo, nino/nina) distinct.
   const hp = phoneticEs(heard), tp = phoneticEs(target);
-  if (hp && tp && hp === tp) return true;
+  if (hp && tp) {
+    if (hp === tp) return true;
+    // The recognizer also swaps acoustically similar sounds it spells
+    // differently (it heard "pautan" for "faltan": f->p, l->u). Forgive a couple
+    // of those on longer words, length-gated so short minimal pairs (gato/pato,
+    // nino/nina) stay distinct. The Speak card shows the target, so the learner
+    // is aiming for it -- accepting a near-miss beats rejecting a correct try.
+    const L = Math.max(hp.length, tp.length);
+    if (L >= 5 && editDist(hp, tp) <= Math.floor(L / 3)) return true;
+  }
   const hn = asNumber(heard), tn = asNumber(target);
   if (hn == null || tn == null) return false;
   if (hn === tn) return true; // same number, word vs digits
