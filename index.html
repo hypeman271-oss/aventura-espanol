@@ -6252,11 +6252,13 @@ function matchesSpoken(heard, target) {
     if (hp === tp) return true;
     // The recognizer also swaps acoustically similar sounds it spells
     // differently (it heard "pautan" for "faltan": f->p, l->u). Forgive a couple
-    // of those on longer words, length-gated so short minimal pairs (gato/pato,
-    // nino/nina) stay distinct. The Speak card shows the target, so the learner
-    // is aiming for it -- accepting a near-miss beats rejecting a correct try.
+    // of those on longer words -- but ONLY when the sound-keys END the same, so
+    // meaning-critical endings stay distinct (plato vs plata, abuelo vs abuela,
+    // canto vs canta). Length-gated too, so short minimal pairs (gato/pato) are
+    // never fuzzed. The Speak card shows the target, so a near-miss beats
+    // rejecting a correct try.
     const L = Math.max(hp.length, tp.length);
-    if (L >= 5 && editDist(hp, tp) <= Math.floor(L / 3)) return true;
+    if (L >= 5 && hp[hp.length - 1] === tp[tp.length - 1] && editDist(hp, tp) <= Math.floor(L / 3)) return true;
   }
   const hn = asNumber(heard), tn = asNumber(target);
   if (hn == null || tn == null) return false;
