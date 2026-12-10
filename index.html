@@ -271,20 +271,28 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
   }
 
   /* ---- HUD ---- */
+  /* ---- Lesson shell: top bar = close (✕), progress bar, stats ---- */
   .hud {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    gap: 10px;
     margin-bottom: 18px;
-    font-weight: 700;
-    font-size: 1.05rem;
+    font-weight: 800;
+    font-size: 1rem;
   }
-  .hud .hearts { letter-spacing: 2px; }
-  .hud .pill {
-    background: var(--sunk);
-    padding: 6px 14px;
-    border-radius: 20px;
+  .hud .progressbar { flex: 1; margin: 0; }
+  .hud .hearts { letter-spacing: 1px; white-space: nowrap; }
+  .hud .pill { padding: 4px 2px; white-space: nowrap; color: var(--muted); }
+  .lesson-x {
+    flex: 0 0 auto; width: 44px; height: 44px; margin-left: -8px;
+    border: none; border-radius: 50%; background: none;
+    color: var(--muted); font-family: inherit; font-size: 1.45rem; font-weight: 900; cursor: pointer;
   }
+  .lesson-x:hover { background: var(--fill); color: var(--text); }
+  /* While a drill is running, its ✕ replaces the screen's top back link. */
+  #grammar:has(#tensePlay:not(.hidden)) > .back-link, #grammar:has(#conjugPlay:not(.hidden)) > .back-link,
+  #gender:has(#genderPlay:not(.hidden)) > .back-link, #confuse:has(#confusePlay:not(.hidden)) > .back-link,
+  #drive:has(#drivePlay:not(.hidden)) > .back-link { display: none; }
   .streak-flame { color: var(--streak); }
 
   .progressbar {
@@ -342,6 +350,30 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
     font-weight: 700;
     font-size: 1.1rem;
   }
+  /* Answer verdict, set by lessonFeedback(). */
+  .feedback[data-state="good"] { color: var(--good-ink); }
+  .feedback[data-state="bad"] { color: var(--bad-ink); }
+  /* Bottom action bar: the verdict panel + Continue stay in thumb reach. */
+  .lesson-foot {
+    position: sticky; bottom: 0; z-index: 5;
+    margin: 0 -16px; padding: 4px 16px calc(8px + env(safe-area-inset-bottom));
+    background: var(--bg);
+    max-height: 72vh; overflow-y: auto;
+  }
+  .lesson-foot .feedback:empty { display: none; }
+  /* Answered: the whole bar becomes a tinted sheet (verdict, why, Continue). */
+  .lesson-foot:has(.feedback[data-state="good"]), .lesson-foot:has(.feedback[data-state="bad"]) {
+    margin-top: 14px; padding-top: 6px; animation: fbIn 0.22s ease-out;
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+  }
+  .lesson-foot:has(.feedback[data-state="good"]) { background: linear-gradient(var(--good-tint), var(--good-tint)), var(--bg); }
+  .lesson-foot:has(.feedback[data-state="bad"]) { background: linear-gradient(var(--bad-tint), var(--bad-tint)), var(--bg); }
+  .lesson-foot .feedback[data-state="good"], .lesson-foot .feedback[data-state="bad"] {
+    margin: 8px 0 2px; text-align: left; font-size: 1.25rem; font-weight: 900;
+  }
+  .lesson-foot .feedback .translation, .lesson-foot .lf-note { color: var(--text); font-size: 1rem; text-align: left; margin-top: 6px; font-weight: 600; }
+  .lesson-foot:has(.feedback[data-state="bad"]) .btn.primary { background: var(--bad); --edge: var(--bad-edge); }
+  @keyframes fbIn { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
   .feedback .translation {
     margin-top: 6px;
     font-size: 1.05rem;
@@ -917,14 +949,14 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
 
   <!-- ============ GAME ============ -->
   <div id="game" class="hidden">
-    <button class="back-link" id="quitBtn">← Quit to menu</button>
     <div class="panel">
       <div class="hud">
+        <button class="lesson-x" data-close type="button" aria-label="Close">✕</button>
+        <div class="progressbar"><div id="progressFill"></div></div>
         <span class="hearts" id="hearts">❤️❤️❤️</span>
-        <span class="pill"><span class="streak-flame">🔥</span> <span id="streak">0</span></span>
+        <span class="pill hidden"><span class="streak-flame">🔥</span> <span id="streak">0</span></span>
         <span class="pill">⭐ <span id="score">0</span></span>
       </div>
-      <div class="progressbar"><div id="progressFill"></div></div>
 
       <div class="prompt-card" id="promptCard">
         <button class="speak-btn" id="speakBtn" title="Hear it">🔊</button>
@@ -948,13 +980,15 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
         <button class="mic-skip" id="micSkip">Can't speak right now — show answer</button>
       </div>
 
-      <div class="feedback" id="feedback"></div>
-      <div class="btn-row">
-        <button class="btn center hidden" id="explainBtn">🤔 Explain</button>
-        <button class="btn center hidden" id="addCardBtn">➕ Add to My Cards</button>
+      <div class="lesson-foot">
+        <div class="feedback" id="feedback"></div>
+        <div class="btn-row">
+          <button class="btn center hidden" id="explainBtn">🤔 Explain</button>
+          <button class="btn center hidden" id="addCardBtn">➕ Add to My Cards</button>
+        </div>
+        <button class="btn primary center hidden" id="nextBtn">Next →</button>
+        <button class="back-link block hidden" id="backBtn">← Back (review)</button>
       </div>
-      <button class="btn primary center hidden" id="nextBtn">Next →</button>
-      <button class="back-link block hidden" id="backBtn">← Back (review)</button>
     </div>
   </div>
 
@@ -1030,10 +1064,11 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
 
   <!-- ============ LISTENING (arrange the words) ============ -->
   <div id="listen" class="hidden">
-    <button class="back-link" id="listenQuitBtn">← Back</button>
     <div class="panel">
       <div class="hud">
-        <span class="pill">🎧 <span id="listenProg">0/0</span></span>
+        <button class="lesson-x" data-close type="button" aria-label="Close">✕</button>
+        <div class="progressbar"><div></div></div>
+        <span class="pill"><span id="listenProg">0/0</span></span>
         <span class="pill">⭐ <span id="listenScore">0</span></span>
       </div>
       <div id="listenPlay">
@@ -1042,12 +1077,14 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
         <button class="order-replay" id="listenReplay" title="Play again">🔊</button>
         <div class="order-answer" id="orderAnswer"></div>
         <div class="order-bank" id="orderBank"></div>
-        <div class="feedback" id="listenFeedback"></div>
-        <button class="btn primary center" id="orderCheck">Check</button>
-        <button class="btn primary center hidden" id="listenNext">Next →</button>
-        <button class="btn center hidden" id="listenAddBtn">➕ Add to My Cards</button>
-        <button class="back-link block hidden" id="listenBack">← Back (review)</button>
-        <button class="back-link block" id="orderSkip">Skip / show answer</button>
+        <div class="lesson-foot">
+          <div class="feedback" id="listenFeedback"></div>
+          <button class="btn primary center" id="orderCheck">Check</button>
+          <button class="btn primary center hidden" id="listenNext">Next →</button>
+          <button class="btn center hidden" id="listenAddBtn">➕ Add to My Cards</button>
+          <button class="back-link block hidden" id="listenBack">← Back (review)</button>
+          <button class="back-link block" id="orderSkip">Skip / show answer</button>
+        </div>
       </div>
       <div id="listenEnd" class="order-end hidden"></div>
     </div>
@@ -1130,7 +1167,9 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
       </div>
       <div id="tensePlay" class="hidden">
         <div class="hud">
-          <span class="pill">🎯 <span id="tenseProg">0/0</span></span>
+          <button class="lesson-x" data-close type="button" aria-label="Close">✕</button>
+          <div class="progressbar"><div></div></div>
+          <span class="pill"><span id="tenseProg">0/0</span></span>
           <span class="pill">⭐ <span id="tenseScore">0</span></span>
         </div>
         <div class="prompt-card">
@@ -1139,16 +1178,19 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
           <div class="sc-en" id="tenseHint" style="opacity:.7;"></div>
         </div>
         <div id="tenseOptions"></div>
-        <div class="feedback" id="tenseFeedback"></div>
-        <button class="btn primary center hidden" id="tenseNext">Next →</button>
-        <button class="btn center hidden" id="tenseAddBtn">➕ Add to My Cards</button>
-        <button class="back-link block hidden" id="tenseBack">← Back (review)</button>
-        <button class="back-link block" id="tenseQuit">← Back to lessons</button>
+        <div class="lesson-foot">
+          <div class="feedback" id="tenseFeedback"></div>
+          <button class="btn primary center hidden" id="tenseNext">Next →</button>
+          <button class="btn center hidden" id="tenseAddBtn">➕ Add to My Cards</button>
+          <button class="back-link block hidden" id="tenseBack">← Back (review)</button>
+        </div>
       </div>
       <div id="tenseEnd" class="order-end hidden"></div>
       <div id="conjugPlay" class="hidden">
         <div class="hud">
-          <span class="pill">🔤 <span id="conjProg">0/0</span></span>
+          <button class="lesson-x" data-close type="button" aria-label="Close">✕</button>
+          <div class="progressbar"><div></div></div>
+          <span class="pill"><span id="conjProg">0/0</span></span>
           <span class="pill">⭐ <span id="conjScore">0</span></span>
         </div>
         <div class="prompt-card">
@@ -1157,12 +1199,13 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
           <div class="sc-en" id="conjMeaning" style="opacity:.7;"></div>
         </div>
         <input class="type-input" id="conjInput" placeholder="Type the verb form…" autocomplete="off" />
-        <button class="btn primary center" id="conjSubmit">Check</button>
-        <div class="feedback" id="conjFeedback"></div>
-        <button class="btn primary center hidden" id="conjNext">Next →</button>
-        <button class="btn center hidden" id="conjAddBtn">➕ Add to My Cards</button>
-        <button class="back-link block hidden" id="conjBack">← Back (review)</button>
-        <button class="back-link block" id="conjQuit">← Back to lessons</button>
+        <div class="lesson-foot">
+          <div class="feedback" id="conjFeedback"></div>
+          <button class="btn primary center" id="conjSubmit">Check</button>
+          <button class="btn primary center hidden" id="conjNext">Next →</button>
+          <button class="btn center hidden" id="conjAddBtn">➕ Add to My Cards</button>
+          <button class="back-link block hidden" id="conjBack">← Back (review)</button>
+        </div>
       </div>
       <div id="conjEnd" class="order-end hidden"></div>
     </div>
@@ -1264,10 +1307,11 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
 
   <!-- ============ WORD SCRAMBLE ============ -->
   <div id="scramble" class="hidden">
-    <button class="back-link" id="scrambleQuitBtn">← Back</button>
     <div class="panel">
       <div class="hud">
-        <span class="pill">🔡 <span id="scrProg">0/0</span></span>
+        <button class="lesson-x" data-close type="button" aria-label="Close">✕</button>
+        <div class="progressbar"><div></div></div>
+        <span class="pill"><span id="scrProg">0/0</span></span>
         <span class="pill">⭐ <span id="scrScore">0</span></span>
       </div>
       <div id="scrPlay">
@@ -1279,12 +1323,14 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
         </div>
         <div class="order-answer" id="scrAnswer" style="justify-content:center;"></div>
         <div class="order-bank" id="scrBank"></div>
-        <div class="feedback" id="scrFeedback"></div>
-        <button class="btn primary center" id="scrCheck">Check</button>
-        <button class="btn primary center hidden" id="scrNext">Next →</button>
-        <button class="btn center hidden" id="scrAddBtn">➕ Add to My Cards</button>
-        <button class="back-link block hidden" id="scrBack">← Back (review)</button>
-        <button class="back-link block" id="scrClear">↺ Clear</button>
+        <div class="lesson-foot">
+          <div class="feedback" id="scrFeedback"></div>
+          <button class="btn primary center" id="scrCheck">Check</button>
+          <button class="btn primary center hidden" id="scrNext">Next →</button>
+          <button class="btn center hidden" id="scrAddBtn">➕ Add to My Cards</button>
+          <button class="back-link block hidden" id="scrBack">← Back (review)</button>
+          <button class="back-link block" id="scrClear">↺ Clear</button>
+        </div>
       </div>
       <div id="scrEnd" class="order-end hidden"></div>
     </div>
@@ -1301,7 +1347,8 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
       </div>
       <div id="genderPlay" class="hidden">
         <div class="hud">
-          <span class="pill">⏱️ <span id="genderTime">45</span></span>
+          <button class="lesson-x" data-close type="button" aria-label="Close">✕</button>
+          <span class="pill" style="flex:1;">⏱️ <span id="genderTime">45</span></span>
           <span class="pill">✅ <span id="genderScore">0</span></span>
         </div>
         <div class="prompt-card">
@@ -1330,6 +1377,8 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
       </div>
       <div id="confusePlay" class="hidden">
         <div class="hud">
+          <button class="lesson-x" data-close type="button" aria-label="Close">✕</button>
+          <div class="progressbar"><div></div></div>
           <span class="pill" id="confuseProg">1/10</span>
           <span class="pill">✅ <span id="confuseScore">0</span></span>
         </div>
@@ -1338,11 +1387,13 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
           <div class="prompt-word" id="confuseClue" style="font-size:clamp(1.05rem,4vw,1.4rem);"></div>
         </div>
         <div class="answers" id="confuseOptions"></div>
-        <div class="feedback" id="confuseFeedback"></div>
-        <div id="confuseNote" class="translation hidden" style="text-align:left;margin-top:6px;"></div>
-        <button class="btn primary center hidden" id="confuseNext">Next →</button>
-        <button class="btn center hidden" id="confuseAddBtn">➕ Add to My Cards</button>
-        <button class="back-link block hidden" id="confuseBack">← Back (review)</button>
+        <div class="lesson-foot">
+          <div class="feedback" id="confuseFeedback"></div>
+          <div id="confuseNote" class="translation lf-note hidden"></div>
+          <button class="btn primary center hidden" id="confuseNext">Next →</button>
+          <button class="btn center hidden" id="confuseAddBtn">➕ Add to My Cards</button>
+          <button class="back-link block hidden" id="confuseBack">← Back (review)</button>
+        </div>
       </div>
       <div id="confuseEnd" class="order-end hidden"></div>
     </div>
@@ -1362,6 +1413,8 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
       </div>
       <div id="drivePlay" class="hidden">
         <div class="hud">
+          <button class="lesson-x" data-close type="button" aria-label="Close">✕</button>
+          <div class="progressbar"><div></div></div>
           <span class="pill" id="driveProg">1/20</span>
           <span class="pill hidden" id="driveClock"></span>
           <span class="pill" id="driveScorePill">✅ <span id="driveScore">0</span></span>
@@ -1373,10 +1426,12 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
         </div>
         <button class="back-link block" id="driveEnBtn">🇬🇧 Show English</button>
         <div class="answers" id="driveOptions"></div>
-        <div class="feedback" id="driveFeedback"></div>
-        <div id="driveNote" class="translation hidden" style="text-align:left;margin-top:6px;"></div>
-        <button class="btn primary center hidden" id="driveNext">Next →</button>
-        <button class="back-link block hidden" id="driveBack">← Back (review)</button>
+        <div class="lesson-foot">
+          <div class="feedback" id="driveFeedback"></div>
+          <div id="driveNote" class="translation lf-note hidden"></div>
+          <button class="btn primary center hidden" id="driveNext">Next →</button>
+          <button class="back-link block hidden" id="driveBack">← Back (review)</button>
+        </div>
       </div>
       <div id="driveEnd" class="order-end hidden"></div>
     </div>
@@ -3170,9 +3225,9 @@ function nextListen() {
   const s = ord.pool[ord.i];
   const tokens = s.full.split(/\s+/);
   ord.cur = { id: s.id, full: s.full, en: s.en, tokens, answerIds: [], bankOrder: shuffle(tokens.map((_, idx) => idx)), done: false };
-  $("listenProg").textContent = (ord.i + 1) + "/" + ord.total;
+  lessonProg("listenProg", ord.i, ord.total);
   $("listenScore").textContent = ord.score;
-  $("listenFeedback").textContent = "";
+  lessonFeedback("listenFeedback", null);
   $("orderCheck").classList.remove("hidden");
   $("listenNext").classList.add("hidden");
   $("listenBack").classList.add("hidden");
@@ -3182,7 +3237,7 @@ function nextListen() {
   speak(s.full);
   revLive(listenRev, () => {
     $("orderCheck").classList.remove("hidden"); $("orderSkip").style.display = "block";
-    $("listenNext").classList.add("hidden"); $("listenAddBtn").classList.add("hidden"); $("listenFeedback").textContent = "";
+    $("listenNext").classList.add("hidden"); $("listenAddBtn").classList.add("hidden"); lessonFeedback("listenFeedback", null);
     renderOrder();
   });
 }
@@ -3361,11 +3416,9 @@ function checkOrder() {
   const fb = $("listenFeedback");
   if (guess === correct) {
     ord.score++; $("listenScore").textContent = ord.score;
-    fb.style.color = "var(--good)";
-    fb.innerHTML = "¡Correcto! ✓<div class='translation'>" + c.en + "</div>";
+    lessonFeedback(fb, true, "¡Correcto! ✓<div class='translation'>" + c.en + "</div>");
   } else {
-    fb.style.color = "var(--bad)";
-    fb.innerHTML = "✗ It was: <b>" + c.full + "</b><div class='translation'>" + c.en + "</div>";
+    lessonFeedback(fb, false, "✗ It was: <b>" + c.full + "</b><div class='translation'>" + c.en + "</div>");
   }
   speak(c.full);
   creditReview(c.id, guess === correct, true); // reconstructing a sentence = a "hard" review
@@ -3378,8 +3431,7 @@ function orderReveal() {
   if (!c || c.done) return;
   c.done = true;
   const fb = $("listenFeedback");
-  fb.style.color = "var(--bad)";
-  fb.innerHTML = "Answer: <b>" + c.full + "</b><div class='translation'>" + c.en + "</div>";
+  lessonFeedback(fb, false, "Answer: <b>" + c.full + "</b><div class='translation'>" + c.en + "</div>", true);
   speak(c.full);
   creditReview(c.id, false, true);
   ord.i++;
@@ -3391,7 +3443,7 @@ function showListenNext() {
   $("orderCheck").classList.add("hidden");
   $("orderSkip").style.display = "none";
   const answerHtml = $("orderAnswer").innerHTML;
-  const fbHtml = $("listenFeedback").innerHTML, fbColor = $("listenFeedback").style.color;
+  const fbS = fbSnap("listenFeedback");
   const lnEs = ord.cur ? ord.cur.id.split("||")[1] : "";
   const lnCard = CARDS.find(x => x.es === lnEs);
   const lnWord = lnCard ? [lnCard.es, lnCard.en, lnCard.emoji] : [lnEs, glossFor(lnEs) || "", emojiFor(lnEs)];
@@ -3399,7 +3451,7 @@ function showListenNext() {
   revPush(listenRev, () => {
     $("orderCheck").classList.add("hidden"); $("orderSkip").style.display = "none"; $("orderBank").innerHTML = "";
     $("orderAnswer").innerHTML = answerHtml;
-    const f = $("listenFeedback"); f.innerHTML = fbHtml; f.style.color = fbColor;
+    fbRestore("listenFeedback", fbS);
     wireAddCard(lnWord, lnSent, "listenAddBtn");
   }, ord.i >= ord.pool.length ? "See results →" : "Next →", nextListen);
   wireAddCard(lnWord, lnSent, "listenAddBtn");
@@ -3800,12 +3852,12 @@ function nextConjug() {
   const it = conj.q[conj.i];
   const verb = CONJUG[it.v];
   conj.cur = { answer: verb[it.t][it.p], done: false };
-  $("conjProg").textContent = (conj.i + 1) + "/" + conj.q.length;
+  lessonProg("conjProg", conj.i, conj.q.length);
   $("conjScore").textContent = conj.score;
   $("conjLabel").textContent = "Conjugate (" + TENSE_LABEL[it.t] + ") — " + CONJ_PRON[it.p];
   $("conjPrompt").textContent = verb.inf;
   $("conjMeaning").textContent = verb.en;
-  $("conjFeedback").textContent = "";
+  lessonFeedback("conjFeedback", null);
   const inp = $("conjInput");
   inp.value = ""; inp.disabled = false; inp.classList.remove("hidden");
   $("conjSubmit").classList.remove("hidden");
@@ -3825,17 +3877,17 @@ function checkConjug() {
   c.done = true;
   const ok = guess === normalize(c.answer);
   const fb = $("conjFeedback");
-  if (ok) { conj.score++; $("conjScore").textContent = conj.score; fb.style.color = "var(--good)"; fb.textContent = "¡Correcto! ✓ " + c.answer; }
-  else { fb.style.color = "var(--bad)"; fb.textContent = "✗ It's: " + c.answer; }
+  if (ok) { conj.score++; $("conjScore").textContent = conj.score; lessonFeedback(fb, true, escapeHtml("¡Correcto! ✓ " + c.answer)); }
+  else { lessonFeedback(fb, false, escapeHtml("✗ It's: " + c.answer)); }
   speak(c.answer);
   $("conjInput").disabled = true;
   $("conjSubmit").classList.add("hidden");
   conj.i++;
-  const snap = { label: $("conjLabel").textContent, prompt: $("conjPrompt").textContent, meaning: $("conjMeaning").textContent, fbHtml: $("conjFeedback").innerHTML, fbColor: $("conjFeedback").style.color };
+  const snap = { label: $("conjLabel").textContent, prompt: $("conjPrompt").textContent, meaning: $("conjMeaning").textContent, fb: fbSnap($("conjFeedback")) };
   revPush(conjRev, () => {
     $("conjInput").classList.add("hidden"); $("conjSubmit").classList.add("hidden");
     $("conjLabel").textContent = snap.label; $("conjPrompt").textContent = snap.prompt; $("conjMeaning").textContent = snap.meaning;
-    const f = $("conjFeedback"); f.innerHTML = snap.fbHtml; f.style.color = snap.fbColor;
+    fbRestore("conjFeedback", snap.fb);
     wireAddCard(cjWord, null, "conjAddBtn");
   }, conj.i >= conj.q.length ? "See results →" : "Next →", nextConjug);
   wireAddCard(cjWord, null, "conjAddBtn");
@@ -3906,11 +3958,11 @@ function nextTense() {
   if (!options.includes(correct)) options[0] = correct;
 
   tense.cur = { correct, done: false };
-  $("tenseProg").textContent = (tense.i + 1) + "/" + tense.q.length;
+  lessonProg("tenseProg", tense.i, tense.q.length);
   $("tenseScore").textContent = tense.score;
   $("tenseSentence").textContent = it.clue[0] + CONJ_PRON[it.p] + " ___.";
   $("tenseHint").textContent = verb.inf + " — " + verb.en + "  ·  " + it.clue[1];
-  $("tenseFeedback").textContent = "";
+  lessonFeedback("tenseFeedback", null);
   $("tenseNext").classList.add("hidden");
   $("tenseBack").classList.add("hidden");
   $("tenseAddBtn").classList.add("hidden");
@@ -3937,15 +3989,15 @@ function pickTense(btn, choice) {
   const ok = choice === c.correct;
   mcqMark($("tenseOptions"), c.correct, btn);
   const fb = $("tenseFeedback");
-  if (ok) { tense.score++; $("tenseScore").textContent = tense.score; fb.style.color = "var(--good)"; fb.textContent = "¡Correcto! ✓"; }
-  else { fb.style.color = "var(--bad)"; fb.textContent = "✗ It's: " + c.correct; }
+  if (ok) { tense.score++; $("tenseScore").textContent = tense.score; lessonFeedback(fb, true, escapeHtml("¡Correcto! ✓")); }
+  else { lessonFeedback(fb, false, escapeHtml("✗ It's: " + c.correct)); }
   speak(it.clue[0] + CONJ_PRON[it.p] + " " + c.correct);
   tense.i++;
-  const snap = { sentence: $("tenseSentence").textContent, hint: $("tenseHint").textContent, optionsHtml: $("tenseOptions").innerHTML, fbHtml: $("tenseFeedback").innerHTML, fbColor: $("tenseFeedback").style.color };
+  const snap = { sentence: $("tenseSentence").textContent, hint: $("tenseHint").textContent, optionsHtml: $("tenseOptions").innerHTML, fb: fbSnap($("tenseFeedback")) };
   revPush(tenseRev, () => {
     $("tenseSentence").textContent = snap.sentence; $("tenseHint").textContent = snap.hint;
     $("tenseOptions").innerHTML = snap.optionsHtml;
-    const f = $("tenseFeedback"); f.innerHTML = snap.fbHtml; f.style.color = snap.fbColor;
+    fbRestore("tenseFeedback", snap.fb);
     wireAddCard(tnWord, null, "tenseAddBtn");
   }, tense.i >= tense.q.length ? "See results →" : "Next →", nextTense);
   wireAddCard(tnWord, null, "tenseAddBtn");
@@ -4650,12 +4702,12 @@ function nextScramble() {
   const art = card.es !== stripArticle(card.es) ? card.es.split(/\s+/)[0] : "";
   let letters; do { letters = shuffle(bare.split("")); } while (letters.join("") === bare && bare.length > 1);
   scr.cur = { word: bare, art, letters: letters.map((ch, idx) => ({ id: idx, ch })), answerIds: [], done: false };
-  $("scrProg").textContent = (scr.i + 1) + "/" + scr.total;
+  lessonProg("scrProg", scr.i, scr.total);
   $("scrScore").textContent = scr.score;
   $("scrEmoji").textContent = card.emoji;
   $("scrClue").textContent = card.en;
   $("scrArticle").textContent = art ? "(" + art + " …)" : "";
-  $("scrFeedback").textContent = "";
+  lessonFeedback("scrFeedback", null);
   $("scrCheck").classList.remove("hidden");
   $("scrNext").classList.add("hidden");
   $("scrBack").classList.add("hidden");
@@ -4666,7 +4718,7 @@ function nextScramble() {
     const card = scr.pool[scr.i];
     $("scrEmoji").textContent = card.emoji; $("scrClue").textContent = card.en;
     $("scrArticle").textContent = scr.cur.art ? "(" + scr.cur.art + " …)" : "";
-    $("scrFeedback").textContent = ""; renderScramble();
+    lessonFeedback("scrFeedback", null); renderScramble();
   });
 }
 function renderScramble() {
@@ -4692,18 +4744,18 @@ function checkScramble() {
   const ok = guess === c.word || normalize(guess) === normalize(c.word);
   const full = (c.art ? c.art + " " : "") + c.word;
   const fb = $("scrFeedback");
-  if (ok) { scr.score++; $("scrScore").textContent = scr.score; fb.style.color = "var(--good)"; fb.innerHTML = "¡Correcto! ✓ " + full; }
-  else { fb.style.color = "var(--bad)"; fb.innerHTML = "✗ It was: <b>" + full + "</b>"; }
+  if (ok) { scr.score++; $("scrScore").textContent = scr.score; lessonFeedback(fb, true, "¡Correcto! ✓ " + full); }
+  else { lessonFeedback(fb, false, "✗ It was: <b>" + full + "</b>"); }
   speak(full);
   creditReview(scr.pool[scr.i].id, ok, true);
   const scCard = scr.pool[scr.i]; const scWord = [scCard.es, scCard.en, scCard.emoji];
   $("scrCheck").classList.add("hidden");
   scr.i++;
-  const snap = { emoji: $("scrEmoji").textContent, clue: $("scrClue").textContent, article: $("scrArticle").textContent, fbHtml: $("scrFeedback").innerHTML, fbColor: $("scrFeedback").style.color };
+  const snap = { emoji: $("scrEmoji").textContent, clue: $("scrClue").textContent, article: $("scrArticle").textContent, fb: fbSnap($("scrFeedback")) };
   revPush(scrRev, () => {
     $("scrCheck").classList.add("hidden"); $("scrAnswer").innerHTML = ""; $("scrBank").innerHTML = "";
     $("scrEmoji").textContent = snap.emoji; $("scrClue").textContent = snap.clue; $("scrArticle").textContent = snap.article;
-    const f = $("scrFeedback"); f.innerHTML = snap.fbHtml; f.style.color = snap.fbColor;
+    fbRestore("scrFeedback", snap.fb);
     wireAddCard(scWord, null, "scrAddBtn");
   }, scr.i >= scr.pool.length ? "See results →" : "Next →", nextScramble);
   wireAddCard(scWord, null, "scrAddBtn");
@@ -4747,15 +4799,15 @@ function nextGender() {
   if (gen.i >= gen.pool.length) { gen.pool = shuffle(gen.pool); gen.i = 0; }
   const w = gen.pool[gen.i]; gen.cur = w;
   $("genderEmoji").textContent = w.emoji; $("genderWord").textContent = w.bare; $("genderEn").textContent = w.en;
-  $("genderFeedback").textContent = "";
+  lessonFeedback("genderFeedback", null);
 }
 function answerGender(art) {
   if (!gen.cur || gen.time <= 0) return;
   const ok = art === gen.cur.art;
   const fb = $("genderFeedback");
-  if (ok) { gen.score++; $("genderScore").textContent = gen.score; fb.style.color = "var(--good)"; fb.textContent = "✓"; }
+  if (ok) { gen.score++; $("genderScore").textContent = gen.score; lessonFeedback(fb, true, escapeHtml("✓")); }
   else {
-    fb.style.color = "var(--bad)"; fb.textContent = "✗ " + gen.cur.art + " " + gen.cur.bare;
+    lessonFeedback(fb, false, escapeHtml("✗ " + gen.cur.art + " " + gen.cur.bare));
     if (!gen.wrong.some(x => x.bare === gen.cur.bare)) gen.wrong.push(gen.cur);
   }
   gen.i++;
@@ -4889,11 +4941,11 @@ function startConfuse() {
 function nextConfuse() {
   if (conf.i >= conf.pool.length) return endConfuse();
   const q = conf.pool[conf.i]; conf.cur = q; q.done = false;
-  $("confuseProg").textContent = (conf.i + 1) + "/" + conf.total;
+  lessonProg("confuseProg", conf.i, conf.total);
   $("confuseScore").textContent = conf.score;
   $("confuseGroup").textContent = "Which word? · " + q.group;
   $("confuseClue").textContent = q.clue;
-  $("confuseFeedback").textContent = "";
+  lessonFeedback("confuseFeedback", null);
   const note = $("confuseNote"); note.textContent = ""; note.classList.add("hidden");
   $("confuseNext").classList.add("hidden");
   $("confuseBack").classList.add("hidden");
@@ -4916,19 +4968,19 @@ function pickConfuse(btn, choice) {
   const picked = q.words.find(w => w[0] === choice);
   mcqMark($("confuseOptions"), q.answer, btn);
   const fb = $("confuseFeedback");
-  if (ok) { conf.score++; $("confuseScore").textContent = conf.score; fb.style.color = "var(--good)"; fb.textContent = "¡Correcto! ✓"; }
-  else { fb.style.color = "var(--bad)"; fb.textContent = "✗ Use " + q.answer; }
+  if (ok) { conf.score++; $("confuseScore").textContent = conf.score; lessonFeedback(fb, true, escapeHtml("¡Correcto! ✓")); }
+  else { lessonFeedback(fb, false, escapeHtml("✗ Use " + q.answer)); }
   let html = "<b>" + escapeHtml(correct[0]) + "</b> — " + escapeHtml(correct[1]) + "<br><span style='opacity:.85;'>Use it for " + escapeHtml(correct[2]) + ".</span>";
   if (!ok && picked) html += "<br><br><span style='opacity:.85;'>You picked <b>" + escapeHtml(picked[0]) + "</b> — " + escapeHtml(picked[2]) + ".</span>";
   const noteEl = $("confuseNote"); noteEl.innerHTML = html; noteEl.classList.remove("hidden");
   speak(q.answer);
   conf.i++;
   const addWord = [correct[0], correct[1], emojiFor(correct[0])];
-  const snap = { group: $("confuseGroup").textContent, clue: q.clue, optionsHtml: $("confuseOptions").innerHTML, fbHtml: fb.innerHTML, fbColor: fb.style.color, note: html };
+  const snap = { group: $("confuseGroup").textContent, clue: q.clue, optionsHtml: $("confuseOptions").innerHTML, fb: fbSnap(fb), note: html };
   revPush(confuseRev, () => {
     $("confuseGroup").textContent = snap.group; $("confuseClue").textContent = snap.clue;
     $("confuseOptions").innerHTML = snap.optionsHtml;
-    const f = $("confuseFeedback"); f.innerHTML = snap.fbHtml; f.style.color = snap.fbColor;
+    fbRestore("confuseFeedback", snap.fb);
     const n = $("confuseNote"); n.innerHTML = snap.note; n.classList.remove("hidden");
     wireAddCard(addWord, null, "confuseAddBtn");
   }, conf.i >= conf.pool.length ? "See results →" : "Next →", nextConfuse);
@@ -5295,9 +5347,9 @@ function driveApplyEn() {
 function nextDrive() {
   if (drv.i >= drv.total) return endDrive(false);
   const item = drv.pool[drv.i]; drv.cur = item; item.done = false; item.choice = null;
-  $("driveProg").textContent = (drv.i + 1) + "/" + drv.total;
+  lessonProg("driveProg", drv.i, drv.total);
   $("driveScore").textContent = drv.score;
-  $("driveFeedback").textContent = "";
+  lessonFeedback("driveFeedback", null);
   const note = $("driveNote"); note.textContent = ""; note.classList.add("hidden");
   $("driveNext").classList.add("hidden");
   $("driveBack").classList.add("hidden");
@@ -5329,18 +5381,18 @@ function pickDrive(btn, choice) {
   drv.answers.push({ item: item, choice: choice, ok: ok });
   mcqMark($("driveOptions"), item.ans, btn);
   const fb = $("driveFeedback");
-  if (ok) { fb.style.color = "var(--good)"; fb.textContent = item.q.t === "att" ? "✓ Safe attitude" : "¡Correcto! ✓"; }
-  else { fb.style.color = "var(--bad)"; fb.textContent = item.q.t === "att" ? "✗ Not the safe attitude" : "✗ Incorrecto"; }
+  if (ok) { lessonFeedback(fb, true, escapeHtml(item.q.t === "att" ? "✓ Safe attitude" : "¡Correcto! ✓")); }
+  else { lessonFeedback(fb, false, escapeHtml(item.q.t === "att" ? "✗ Not the safe attitude" : "✗ Incorrecto")); }
   $("driveScore").textContent = drv.score;
   const html = driveExplain(item.q);
   const n = $("driveNote"); n.innerHTML = html; n.classList.remove("hidden");
   if (item.q.t !== "att") speak(item.ans);
   drv.i++;
-  const q = item.q, snap = { optionsHtml: $("driveOptions").innerHTML, fbText: fb.textContent, fbColor: fb.style.color };
+  const q = item.q, snap = { optionsHtml: $("driveOptions").innerHTML, fb: fbSnap(fb) };
   revPush(driveRev, () => {
     driveShowQ(q);
     $("driveOptions").innerHTML = snap.optionsHtml;
-    const f = $("driveFeedback"); f.textContent = snap.fbText; f.style.color = snap.fbColor;
+    fbRestore("driveFeedback", snap.fb);
     const nn = $("driveNote"); nn.innerHTML = html; nn.classList.remove("hidden");
     driveApplyEn();
   }, drv.i >= drv.total ? "See results →" : "Next →", nextDrive);
@@ -5416,7 +5468,7 @@ function openWordle() {
   const target = WORDLE_WORDS[Math.floor(Math.random() * WORDLE_WORDS.length)];
   wdl = { target: target.toUpperCase(), len: target.length, row: 0, cur: "", done: false, keyState: {} };
   $("wordleHint").textContent = "Guess the " + target.length + "-letter Spanish word in 6 tries.";
-  $("wordleMsg").textContent = ""; $("wordleAgain").classList.add("hidden");
+  lessonFeedback("wordleMsg", null); $("wordleAgain").classList.add("hidden");
   buildWordleGrid(); buildWordleKeys();
   show("wordle");
 }
@@ -5442,7 +5494,7 @@ function buildWordleKeys() {
 }
 function wordleType(ch) { if (wdl.done) return; if (wdl.cur.length < wdl.len) { wdl.cur += ch; renderWordleCur(); } }
 function wordleBack() { if (wdl.done) return; wdl.cur = wdl.cur.slice(0, -1); renderWordleCur(); }
-function wordleFlash(m) { const el = $("wordleMsg"); el.style.color = "var(--text)"; el.textContent = m; setTimeout(() => { if (el.textContent === m) el.textContent = ""; }, 1200); }
+function wordleFlash(m) { const el = $("wordleMsg"); lessonFeedback(el, null, escapeHtml(m)); setTimeout(() => { if (el.textContent === m) el.textContent = ""; }, 1200); }
 function wordleEnter() {
   if (wdl.done) return;
   if (wdl.cur.length !== wdl.len) { wordleFlash("Not enough letters"); return; }
@@ -5453,9 +5505,9 @@ function wordleEnter() {
   const rank = { miss: 0, near: 1, hit: 2 };
   for (let c = 0; c < wdl.len; c++) { const cell = $("wc" + wdl.row + "_" + c); cell.textContent = guess[c]; cell.classList.add(res[c]); const cur = wdl.keyState[guess[c]]; if (!cur || rank[res[c]] > rank[cur]) wdl.keyState[guess[c]] = res[c]; }
   buildWordleKeys();
-  if (guess === target) { wdl.done = true; $("wordleMsg").style.color = "var(--good)"; $("wordleMsg").textContent = "¡Correcto! 🎉"; speak(target.toLowerCase()); logActivity(1, 20); $("wordleAgain").classList.remove("hidden"); return; }
+  if (guess === target) { wdl.done = true; lessonFeedback("wordleMsg", true, "¡Correcto! 🎉"); speak(target.toLowerCase()); logActivity(1, 20); $("wordleAgain").classList.remove("hidden"); return; }
   wdl.row++; wdl.cur = "";
-  if (wdl.row >= 6) { wdl.done = true; $("wordleMsg").style.color = "var(--bad)"; $("wordleMsg").textContent = "The word was: " + target.toLowerCase(); speak(target.toLowerCase()); logActivity(1, 0); $("wordleAgain").classList.remove("hidden"); }
+  if (wdl.row >= 6) { wdl.done = true; lessonFeedback("wordleMsg", false, "The word was: <b>" + escapeHtml(target.toLowerCase()) + "</b>"); speak(target.toLowerCase()); logActivity(1, 0); $("wordleAgain").classList.remove("hidden"); }
 }
 function wordleKeydown(e) {
   if ($("wordle").classList.contains("hidden") || wdl.done) return;
@@ -7322,6 +7374,64 @@ function speakPrompt() {
    on data-answer when set (e.g. options with an English subtitle), else text.
    `answer` may be an array when several answers are right (e.g. both "agree"
    options on an attitude scale). Used by every multiple-choice exercise. */
+/* ============================================================
+   LESSON SHELL - shared by every sequential exercise
+   ============================================================ */
+/* Progress: "3/10" text in the top bar + the bar fill (done / total). */
+function lessonProg(id, done, total) {
+  const el = $(id); if (!el) return;
+  el.textContent = Math.min(done + 1, total) + "/" + total;
+  const hud = el.closest(".hud"), bar = hud && hud.querySelector(".progressbar > div");
+  if (bar) bar.style.width = (total ? Math.min(100, (done / total) * 100) : 0) + "%";
+}
+/* The answer verdict. ok = true (green) / false (red) / null (clear).
+   html is trusted markup - escape user text first. Plays the answer sound +
+   vibration unless quiet (used when re-showing an earlier step in review). */
+function lessonFeedback(fb, ok, html, quiet) {
+  fb = typeof fb === "string" ? $(fb) : fb;
+  if (!fb) return;
+  fb.dataset.state = ok == null ? "" : (ok ? "good" : "bad");
+  fb.style.color = "";
+  fb.innerHTML = html || "";
+  if (ok != null && !quiet) { sfx(ok ? "good" : "bad"); haptic(ok ? "good" : "bad"); }
+}
+function fbSnap(fb) { fb = typeof fb === "string" ? $(fb) : fb; return { html: fb.innerHTML, state: fb.dataset.state || "" }; }
+function fbRestore(fb, snap) { lessonFeedback(fb, snap.state ? snap.state === "good" : null, snap.html, true); }
+
+/* Answer sounds: short tones synthesized with WebAudio (no audio files).
+   Off in Silent mode and while the mic is listening. */
+let _sfxCtx = null;
+const SFX = {
+  good: [[660, 0, 0.09, "sine"], [880, 0.08, 0.16, "sine"]],
+  bad: [[200, 0, 0.16, "triangle"], [150, 0.12, 0.24, "triangle"]],
+  done: [[523, 0, 0.12, "sine"], [659, 0.11, 0.12, "sine"], [784, 0.22, 0.12, "sine"], [1047, 0.33, 0.34, "sine"]]
+};
+function sfx(kind) {
+  if (getSilent() || activeRecog || !SFX[kind]) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  try {
+    const ctx = _sfxCtx || (_sfxCtx = new AC());
+    if (ctx.state === "suspended") ctx.resume();
+    const t0 = ctx.currentTime + 0.01;
+    SFX[kind].forEach(([freq, at, dur, type]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t0 + at);
+      g.gain.exponentialRampToValueAtTime(0.2, t0 + at + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t0 + at); o.stop(t0 + at + dur + 0.03);
+    });
+  } catch (e) {}
+}
+/* Vibration to match (phones only). Off in Silent mode. */
+function haptic(kind) {
+  if (getSilent() || !navigator.vibrate) return;
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return; // browsers block it before a real tap
+  try { navigator.vibrate(kind === "bad" ? [30, 40, 30] : kind === "done" ? [20, 40, 20, 40, 60] : 15); } catch (e) {}
+}
+
 /* Mark a multiple-choice answer: right option(s) green, a wrong pick red, the
    rest dimmed - or hidden with { collapse: true } so the reveal fits. */
 function mcqMark(wrap, answer, pickedBtn, opts) {
@@ -7382,8 +7492,7 @@ function renderQuestion(skipSpeak) {
   state.answeredThis = false;
 
   updateHUD();
-  $("feedback").textContent = "";
-  $("feedback").style.color = "var(--text)";
+  lessonFeedback("feedback", null);
 
   const card = $("promptCard");
   card.classList.remove("pop"); void card.offsetWidth; card.classList.add("pop");
@@ -7610,16 +7719,14 @@ function resolveAnswer(isRight, correctText) {
     const bonus = state.streak >= 3 ? 5 : 0;
     const gained = 10 + bonus;
     state.score += gained;
-    fb.style.color = "var(--good)";
-    fb.innerHTML = pickPraise() + ` +${gained}` + (bonus ? " 🔥" : "") + translation;
+    lessonFeedback(fb, true, pickPraise() + ` +${gained}` + (bonus ? " 🔥" : "") + translation);
   } else {
     state.streak = 0;
     if (!state.srs) {
       state.lives--;
       state.score = Math.max(0, state.score - 2);
     }
-    fb.style.color = "var(--bad)";
-    fb.innerHTML = `✗ Not quite` + translation;
+    lessonFeedback(fb, false, `✗ Not quite` + translation);
     const card = $("promptCard");
     card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
   }
@@ -7649,7 +7756,7 @@ function resolveAnswer(isRight, correctText) {
   const snap = {
     label: $("promptLabel").textContent, emoji: $("promptEmoji").textContent,
     wordHtml: $("promptWord").innerHTML, wordFont: $("promptWord").style.fontSize,
-    fbHtml: fb.innerHTML, fbColor: fb.style.color,
+    fb: fbSnap(fb),
     sayText: state.sentence ? state.sentence.full : w[0],
     word: w, sent: state.sentence ? { full: state.sentence.full, en: state.sentence.en } : null
   };
@@ -7658,7 +7765,7 @@ function resolveAnswer(isRight, correctText) {
     $("answers").innerHTML = "";
     $("promptLabel").textContent = snap.label; $("promptEmoji").textContent = snap.emoji;
     $("promptWord").innerHTML = snap.wordHtml; $("promptWord").style.fontSize = snap.wordFont || "";
-    const f = $("feedback"); f.innerHTML = snap.fbHtml; f.style.color = snap.fbColor;
+    fbRestore("feedback", snap.fb);
     $("speakBtn").onclick = () => speak(snap.sayText);
     $("promptCard").onclick = (e) => { if (e.target.closest("button")) return; speak(snap.sayText); };
     wireAddCard(snap.word, snap.sent); // add/remove this card while reviewing it
@@ -7899,7 +8006,6 @@ if (!SPEECH_OK) {
 }
 
 function abortRecog() { stopListening(); }
-$("quitBtn").onclick = goHome;
 $("memQuitBtn").onclick = goHome;
 $("memDoneBtn").onclick = endMemory;
 $("menuBtn").onclick = goHome;
@@ -7915,6 +8021,7 @@ $("typeInput").addEventListener("keydown", (e) => {
 });
 
 /* My Cards wiring */
+document.addEventListener("click", (e) => { if (e.target.closest("[data-close]")) appBack(); });
 document.querySelectorAll("#tabbar [data-tab]").forEach(b => { b.onclick = () => openTab(b.dataset.tab); });
 $("practiceTopic").onclick = () => {
   show("home");
@@ -7946,11 +8053,9 @@ $("conjSubmit").onclick = checkConjug;
 $("conjInput").addEventListener("keydown", (e) => { if (e.key === "Enter") checkConjug(); });
 $("conjNext").onclick = nextConjug;
 $("conjBack").onclick = () => revBack(conjRev);
-$("conjQuit").onclick = openGrammar;
 $("startTenseBtn").onclick = startTense;
 $("tenseNext").onclick = nextTense;
 $("tenseBack").onclick = () => revBack(tenseRev);
-$("tenseQuit").onclick = openGrammar;
 $("openCoachBtn").onclick = openCoach;
 $("coachQuitBtn").onclick = goHome;
 $("openSettingsBtn").onclick = openSettings;
@@ -7969,7 +8074,6 @@ $("scrCheck").onclick = checkScramble;
 $("scrNext").onclick = nextScramble;
 $("scrBack").onclick = () => revBack(scrRev);
 $("scrClear").onclick = () => { if (scr.cur && !scr.cur.done) { scr.cur.answerIds = []; renderScramble(); } };
-$("scrambleQuitBtn").onclick = goHome;
 $("openGenderBtn").onclick = openGender;
 $("genderGoBtn").onclick = startGenderRace;
 $("genderEl").onclick = () => answerGender("el");
@@ -8041,7 +8145,6 @@ $("listenReplay").onclick = () => { if (ord.cur) speak(ord.cur.full); };
 $("orderCheck").onclick = checkOrder;
 $("orderSkip").onclick = orderReveal;
 $("listenBack").onclick = () => revBack(listenRev);
-$("listenQuitBtn").onclick = goHome;
 $("openScenarioBtn").onclick = openScenario;
 $("scenarioQuitBtn").onclick = goHome;
 $("scStartBtn").onclick = scStart;
