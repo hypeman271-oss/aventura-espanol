@@ -143,7 +143,7 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
   /* Activity/exercise screens: drop the "card in a window" look so content
      sits natively on the app background. Home keeps its foldable cards
      (.panel.fold), which this rule intentionally excludes. */
-  .panel:not(.fold) {
+  .panel:not(.fold):not(.card) {
     background: none;
     backdrop-filter: none;
     border: none;
@@ -380,7 +380,50 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
   .stat-box .num { font-size: 1.8rem; font-weight: 800; color: var(--brand-ink); }
   .stat-box .lbl { font-size: 0.85rem; color: var(--muted); }
 
-  .home-top { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+  /* ---- App shell: tab headers, bottom tab bar, Practice tiles ---- */
+  .card-title { font-size: 1.2rem; font-weight: 800; margin-bottom: 16px; }
+  .tab-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .tab-title { font-size: 1.35rem; font-weight: 900; }
+  .tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    display: flex; justify-content: center; gap: 4px;
+    background: var(--surface); border-top: 2px solid var(--line);
+    padding: 6px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  }
+  body:not(.in-tabs) .tabbar { display: none; }
+  body.in-tabs { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+  .tabbar button {
+    flex: 1; max-width: 150px; min-height: 56px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    background: none; border: 2px solid transparent; border-radius: var(--r-md);
+    color: var(--muted); font-family: inherit; font-size: 0.74rem; font-weight: 800;
+    cursor: pointer; touch-action: manipulation;
+  }
+  .tabbar .ti { font-size: 1.45rem; line-height: 1.1; filter: grayscale(1); opacity: 0.65; }
+  .tabbar button.on { color: var(--brand-ink); background: var(--brand-tint); border-color: var(--brand); }
+  .tabbar button.on .ti { filter: none; opacity: 1; }
+  .group-title { font-size: 1.15rem; font-weight: 900; margin: 24px 4px 2px; }
+  .group-title:first-of-type { margin-top: 8px; }
+  .group-sub { color: var(--muted); font-size: 0.85rem; margin: 0 4px; }
+  .tile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
+  .tile-grid .btn {
+    margin: 0; min-height: 124px; padding: 14px;
+    flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 10px;
+    font-size: 1rem; line-height: 1.2;
+  }
+  .tile-grid .btn .emoji {
+    display: flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; border-radius: var(--r-md); font-size: 1.45rem;
+    background: color-mix(in srgb, var(--tile) 20%, transparent);
+  }
+  .tile-grid .btn small { font-size: 0.78rem; line-height: 1.3; margin-top: 4px; }
+  .t-act { --tile: var(--streak); } .t-games { --tile: var(--games); } .t-ex { --tile: var(--brand); }
+  .topic-pill {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+    padding: 8px 16px; border-radius: var(--r-pill); border: 2px solid var(--line);
+    background: var(--surface); color: var(--text); font-family: inherit; font-size: 0.92rem; font-weight: 800; cursor: pointer;
+  }
+  .topic-pill b { color: var(--brand-ink); }
   .settings-gear {
     width: 44px; height: 44px;
     border: none; border-radius: 50%; background: var(--fill);
@@ -758,23 +801,11 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
 
   <!-- ============ HOME ============ -->
   <div id="home">
-    <div class="home-top"><button id="openSettingsBtn" class="settings-gear" title="Settings" aria-label="Settings">⚙️</button></div>
-
-    <div class="panel fold" id="dashboard" data-fold="dashboard">
-      <button class="fold-head" type="button"><span>📅 Today's practice</span><span class="fold-chev">▾</span></button>
-      <div class="fold-body">
-        <div class="dash-stats" id="dashStats"></div>
-        <button class="btn primary center" id="startDailyBtn">▶️ Start daily practice</button>
-        <div class="btn-row">
-          <button class="btn center" id="openProgressBtn">📊 Progress</button>
-          <button class="btn center" id="openMyCardsBtn">✏️ My Cards</button>
-        </div>
-        <div class="btn-row">
-          <button class="btn center" id="openTutorBtn">🎓 Ask a Tutor</button>
-          <button class="btn center" id="openCoachBtn">🎯 Coach</button>
-        </div>
-        <p class="dash-next" id="dashNext"></p>
-      </div>
+    <div class="panel card" id="dashboard">
+      <h2 class="card-title">📅 Today's practice</h2>
+      <div class="dash-stats" id="dashStats"></div>
+      <button class="btn primary center" id="startDailyBtn">▶️ Start daily practice</button>
+      <p class="dash-next" id="dashNext"></p>
     </div>
 
     <div class="panel fold" id="focusPanel" data-fold="focus" style="margin-top:16px;">
@@ -785,100 +816,103 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
       </div>
     </div>
 
-    <div class="panel fold folded" data-fold="activities" style="margin-top:16px;">
-      <button class="fold-head" type="button"><span>🎧 Activities</span><span class="fold-chev">▾</span></button>
-      <div class="fold-body">
-      <button class="btn accent2" id="openListenBtn">
+    <p class="footer-note">Tip: tap the 🔊 speaker on any word to hear how it sounds.</p>
+  </div>
+
+  <!-- ============ PRACTICE (tab) ============ -->
+  <div id="practice" class="hidden">
+    <button class="topic-pill" id="practiceTopic" type="button">🎯 Topic: <b id="practiceFocus"></b> ▾</button>
+    <h2 class="group-title">🎧 Activities</h2>
+    <div class="tile-grid t-act">
+      <button class="btn" id="openListenBtn">
         <span class="emoji">🎧</span>
         <span>Listening<small>Hear a sentence, tap the words in order</small></span>
       </button>
-      <button class="btn accent2" id="openScenarioBtn">
+      <button class="btn" id="openScenarioBtn">
         <span class="emoji">💬</span>
         <span>Conversations<small>Roleplay real situations — offline, or AI for custom</small></span>
       </button>
-      <button class="btn accent2" id="openPlayerBtn">
+      <button class="btn" id="openPlayerBtn">
         <span class="emoji">🔁</span>
         <span>Listen &amp; Repeat<small>Hear phrases English → Spanish, hands-free</small></span>
       </button>
-      <button class="btn accent2" id="openGrammarBtn">
+      <button class="btn" id="openGrammarBtn">
         <span class="emoji">🔤</span>
         <span>Grammar &amp; Verbs<small>Mini-lessons + verb conjugation practice</small></span>
       </button>
-      <button class="btn accent2" id="openConfuseBtn">
+      <button class="btn" id="openConfuseBtn">
         <span class="emoji">🧩</span>
         <span>Tricky Words<small>Near-synonyms: clave vs contraseña, por vs para…</small></span>
       </button>
-      <button class="btn accent2" id="openDriveBtn">
+      <button class="btn" id="openDriveBtn">
         <span class="emoji">🚗</span>
         <span>Driving Theory Test<small>Mock exam for your Colombian license, in Spanish</small></span>
       </button>
-      <button class="btn accent2" id="openWriteBtn">
+      <button class="btn" id="openWriteBtn">
         <span class="emoji">✍️</span>
         <span>Writing<small>Write in Spanish, get it corrected (AI)</small></span>
       </button>
-      <button class="btn accent2" id="openStoryBtn">
+      <button class="btn" id="openStoryBtn">
         <span class="emoji">📖</span>
         <span>Reading<small>A short story at your level (AI)</small></span>
       </button>
-      <button class="btn accent2" id="openSongsBtn">
+      <button class="btn" id="openSongsBtn">
         <span class="emoji">🎵</span>
         <span>Songs<small>Sing along to your own songs' lyrics</small></span>
       </button>
-      </div>
+      <button class="btn" id="openTutorBtn">
+        <span class="emoji">🎓</span>
+        <span>Ask a Tutor<small>Ask anything about Spanish (AI)</small></span>
+      </button>
     </div>
 
-    <div class="panel fold folded" data-fold="wordgames" style="margin-top:16px;">
-      <button class="fold-head" type="button"><span>🧩 Word games</span><span class="fold-chev">▾</span></button>
-      <div class="fold-body">
-      <button class="btn games" id="openScrambleBtn">
+    <h2 class="group-title">🧩 Word games</h2>
+    <div class="tile-grid t-games">
+      <button class="btn" id="openScrambleBtn">
         <span class="emoji">🔡</span><span>Word Scramble<small>Unscramble the letters to spell it</small></span>
       </button>
-      <button class="btn games" id="openGenderBtn">
+      <button class="btn" id="openGenderBtn">
         <span class="emoji">🚻</span><span>el / la Race<small>Tap the right article, against the clock</small></span>
       </button>
-      <button class="btn games" id="openWordleBtn">
+      <button class="btn" id="openWordleBtn">
         <span class="emoji">🟩</span><span>Spanish Wordle<small>Guess the hidden word in 6 tries</small></span>
       </button>
-      <button class="btn games" id="openSearchBtn">
+      <button class="btn" id="openSearchBtn">
         <span class="emoji">🔎</span><span>Word Search<small>Find the hidden Spanish words</small></span>
       </button>
-      <button class="btn games" id="openMemoryBtn">
+      <button class="btn" id="openMemoryBtn">
         <span class="emoji">🃏</span><span>Match the Pairs<small>Flip cards to match Spanish &amp; English</small></span>
       </button>
-      </div>
     </div>
 
-    <div class="panel fold folded" data-fold="freeplay" style="margin-top:16px;">
-      <button class="fold-head" type="button"><span>🏋️ Exercises</span><span class="fold-chev">▾</span></button>
-      <div class="fold-body">
-      <p style="text-align:center;opacity:0.8;margin:0 0 14px;font-size:0.9rem;">Practice one word at a time. Uses your topic focus above.</p>
-      <button class="btn primary" data-mode="es2en">
+    <h2 class="group-title">🏋️ Exercises</h2>
+    <p class="group-sub">One word at a time, from your topic focus.</p>
+    <div class="tile-grid t-ex">
+      <button class="btn" data-mode="es2en">
         <span class="emoji">🌎</span>
         <span>Spanish → English<small>See the Spanish word, pick the meaning</small></span>
       </button>
-      <button class="btn primary" data-mode="en2es">
+      <button class="btn" data-mode="en2es">
         <span class="emoji">🔤</span>
         <span>English → Spanish<small>See English, pick the Spanish word</small></span>
       </button>
-      <button class="btn accent2" data-mode="type">
+      <button class="btn" data-mode="type">
         <span class="emoji">⌨️</span>
         <span>Type It Out<small>Spell the Spanish word yourself (harder!)</small></span>
       </button>
-      <button class="btn accent2" data-mode="listen">
+      <button class="btn" data-mode="listen">
         <span class="emoji">🔊</span>
         <span>Listen &amp; Choose<small>Hear it spoken, pick the right word</small></span>
       </button>
-      <button class="btn brand" data-mode="cloze">
+      <button class="btn" data-mode="cloze">
         <span class="emoji">📖</span>
         <span>Fill the Blank<small>See &amp; hear the word in a real sentence</small></span>
       </button>
-      <button class="btn accent2" data-mode="speak" id="speakModeBtn">
+      <button class="btn" data-mode="speak" id="speakModeBtn">
         <span class="emoji">🎤</span>
         <span>Speak It<small>Say the Spanish word out loud — it listens</small></span>
       </button>
-      </div>
     </div>
-    <p class="footer-note">Tip: tap the 🔊 speaker on any word to hear how it sounds.</p>
   </div>
 
   <!-- ============ GAME ============ -->
@@ -960,7 +994,6 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
 
   <!-- ============ MY CARDS ============ -->
   <div id="mycards" class="hidden">
-    <button class="back-link" id="myCardsQuitBtn">← Back to menu</button>
     <div class="panel">
       <p class="section-title">✏️ My Cards</p>
       <p class="mc-intro">Add words &amp; phrases from your lessons or conversations. They join your daily spaced-repetition practice automatically.</p>
@@ -997,7 +1030,7 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
 
   <!-- ============ LISTENING (arrange the words) ============ -->
   <div id="listen" class="hidden">
-    <button class="back-link" id="listenQuitBtn">← Back to menu</button>
+    <button class="back-link" id="listenQuitBtn">← Back</button>
     <div class="panel">
       <div class="hud">
         <span class="pill">🎧 <span id="listenProg">0/0</span></span>
@@ -1022,7 +1055,7 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
 
   <!-- ============ LISTEN & REPEAT (phrase player) ============ -->
   <div id="player" class="hidden">
-    <button class="back-link" id="playerQuitBtn">← Back to menu</button>
+    <button class="back-link" id="playerQuitBtn">← Back</button>
     <div class="panel">
       <p class="section-title">🔁 Listen &amp; Repeat</p>
       <p class="order-instr">Each phrase plays English → Spanish → English → Spanish. Say it aloud in the pauses.</p>
@@ -1049,7 +1082,7 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
 
   <!-- ============ SCENARIO CONVERSATIONS (AI) ============ -->
   <div id="scenario" class="hidden">
-    <button class="back-link" id="scenarioQuitBtn">← Back to menu</button>
+    <button class="back-link" id="scenarioQuitBtn">← Back</button>
     <div class="panel">
       <div id="scSetup">
         <p class="section-title">💬 Conversations</p>
@@ -1068,7 +1101,7 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
 
   <!-- ============ ASK A TUTOR ============ -->
   <div id="tutor" class="hidden">
-    <button class="back-link" id="tutorQuitBtn">← Back to menu</button>
+    <button class="back-link" id="tutorQuitBtn">← Back</button>
     <div class="panel">
       <p class="section-title">🎓 Ask a Tutor</p>
       <p class="sc-intro">Ask anything about Spanish — grammar, word choice, "how do I say…". Answers come in English with examples. (Needs internet + your API key.)</p>
@@ -1083,7 +1116,7 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
 
   <!-- ============ GRAMMAR & VERBS ============ -->
   <div id="grammar" class="hidden">
-    <button class="back-link" id="grammarQuitBtn">← Back to menu</button>
+    <button class="back-link" id="grammarQuitBtn">← Back</button>
     <div class="panel">
       <p class="section-title">🔤 Grammar &amp; Verbs</p>
       <div id="grammarHome">
@@ -1137,7 +1170,7 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
 
   <!-- ============ WRITING CORRECTION ============ -->
   <div id="write" class="hidden">
-    <button class="back-link" id="writeQuitBtn">← Back to menu</button>
+    <button class="back-link" id="writeQuitBtn">← Back</button>
     <div class="panel">
       <p class="section-title">✍️ Writing</p>
       <p class="sc-intro">Write a few sentences in Spanish and get them corrected, with notes. (Needs internet + your API key.)</p>
@@ -1150,7 +1183,7 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
 
   <!-- ============ READING STORIES ============ -->
   <div id="story" class="hidden">
-    <button class="back-link" id="storyQuitBtn">← Back to menu</button>
+    <button class="back-link" id="storyQuitBtn">← Back</button>
     <div class="panel">
       <div id="storySetup">
         <p class="section-title">📖 Reading</p>
@@ -1173,7 +1206,7 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
 
   <!-- ============ SONGS (sing along) ============ -->
   <div id="songs" class="hidden">
-    <button class="back-link" id="songsQuitBtn">← Back to menu</button>
+    <button class="back-link" id="songsQuitBtn">← Back</button>
     <div class="panel">
       <div id="songsList">
         <p class="section-title">🎵 Songs — sing along</p>
@@ -1231,7 +1264,7 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
 
   <!-- ============ WORD SCRAMBLE ============ -->
   <div id="scramble" class="hidden">
-    <button class="back-link" id="scrambleQuitBtn">← Back to menu</button>
+    <button class="back-link" id="scrambleQuitBtn">← Back</button>
     <div class="panel">
       <div class="hud">
         <span class="pill">🔡 <span id="scrProg">0/0</span></span>
@@ -1259,7 +1292,7 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
 
   <!-- ============ EL / LA GENDER RACE ============ -->
   <div id="gender" class="hidden">
-    <button class="back-link" id="genderQuitBtn">← Back to menu</button>
+    <button class="back-link" id="genderQuitBtn">← Back</button>
     <div class="panel">
       <div id="genderStart" class="order-end">
         <p class="section-title">🚻 el / la Race</p>
@@ -1288,7 +1321,7 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
 
   <!-- ============ TRICKY WORDS (confusables) ============ -->
   <div id="confuse" class="hidden">
-    <button class="back-link" id="confuseQuitBtn">← Back to menu</button>
+    <button class="back-link" id="confuseQuitBtn">← Back</button>
     <div class="panel">
       <div id="confuseStart" class="order-end">
         <p class="section-title">🧩 Tricky Words</p>
@@ -1317,7 +1350,7 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
 
   <!-- ============ DRIVING THEORY TEST ============ -->
   <div id="drive" class="hidden">
-    <button class="back-link" id="driveQuitBtn">← Back to menu</button>
+    <button class="back-link" id="driveQuitBtn">← Back</button>
     <div class="panel">
       <div id="driveStart" class="order-end">
         <p class="section-title">🚗 Driving Theory Test</p>
@@ -1351,7 +1384,7 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
 
   <!-- ============ SPANISH WORDLE ============ -->
   <div id="wordle" class="hidden">
-    <button class="back-link" id="wordleQuitBtn">← Back to menu</button>
+    <button class="back-link" id="wordleQuitBtn">← Back</button>
     <div class="panel">
       <p class="section-title">🟩 Spanish Wordle</p>
       <p class="sc-intro" id="wordleHint">Guess the 5-letter Spanish word in 6 tries.</p>
@@ -1364,7 +1397,7 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
 
   <!-- ============ WORD SEARCH ============ -->
   <div id="search" class="hidden">
-    <button class="back-link" id="searchQuitBtn">← Back to menu</button>
+    <button class="back-link" id="searchQuitBtn">← Back</button>
     <div class="panel">
       <p class="section-title">🔎 Word Search</p>
       <p class="sc-intro">Tap the first and last letter of each word. Find them all!</p>
@@ -1377,7 +1410,7 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
   <!-- ============ STUDY COACH ============ -->
   <!-- ============ SETTINGS ============ -->
   <div id="settings" class="hidden">
-    <button class="back-link" id="settingsQuitBtn">← Back to menu</button>
+    <button class="back-link" id="settingsQuitBtn">← Back</button>
     <div class="panel">
       <p class="section-title">⚙️ Settings</p>
       <div id="settingsBody"></div>
@@ -1436,7 +1469,7 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
   </div>
 
   <div id="coach" class="hidden">
-    <button class="back-link" id="coachQuitBtn">← Back to menu</button>
+    <button class="back-link" id="coachQuitBtn">← Back</button>
     <div class="panel">
       <p class="section-title">🎯 Study Coach</p>
       <div id="coachBody"></div>
@@ -1445,7 +1478,14 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
 
   <!-- ============ PROGRESS ============ -->
   <div id="progress" class="hidden">
-    <button class="back-link" id="progQuitBtn">← Back to menu</button>
+    <div class="tab-top">
+      <span class="tab-title">👤 Me</span>
+      <button id="openSettingsBtn" class="settings-gear" title="Settings" aria-label="Settings">⚙️</button>
+    </div>
+    <button class="btn" id="openCoachBtn">
+      <span class="emoji">🎯</span>
+      <span>Study Coach<small>Daily goals, weak words, what to practise next</small></span>
+    </button>
     <div class="panel">
       <p class="section-title">📊 Your progress</p>
       <div id="progBody"></div>
@@ -1453,6 +1493,13 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
   </div>
 
 </div>
+
+<nav id="tabbar" class="tabbar" aria-label="Main">
+  <button type="button" data-tab="home"><span class="ti">🏠</span>Today</button>
+  <button type="button" data-tab="practice"><span class="ti">🏋️</span>Practice</button>
+  <button type="button" data-tab="mycards"><span class="ti">📚</span>Words</button>
+  <button type="button" data-tab="progress"><span class="ti">👤</span>Me</button>
+</nav>
 
 <div id="wordTip" hidden></div>
 
@@ -4027,7 +4074,7 @@ function applySilentUI() {
   const silent = getSilent();
   const speakBtn = $("speakModeBtn");
   if (speakBtn) speakBtn.classList.toggle("hidden", silent);
-  const listenBtn = document.querySelector('#home [data-mode="listen"]');
+  const listenBtn = document.querySelector('#practice [data-mode="listen"]');
   if (listenBtn) listenBtn.classList.toggle("hidden", silent);
 }
 
@@ -6517,7 +6564,7 @@ document.addEventListener("visibilitychange", () => {
 });
 
 /* Every screen <div>. show() toggles exactly one of them visible. */
-const SCREENS = ["home","game","memory","results","progress","mycards","listen","scenario","player","tutor","grammar","coach","settings","write","story","songs","scramble","gender","confuse","wordle","search","drive"];
+const SCREENS = ["home","practice","game","memory","results","progress","mycards","listen","scenario","player","tutor","grammar","coach","settings","write","story","songs","scramble","gender","confuse","wordle","search","drive"];
 /* Cleanup when LEAVING a screen (timers, players, audio). This is the one
    place it happens, so every way out (quit buttons, tabs, phone Back) is safe. */
 const SCREEN_LEAVE = {
@@ -6528,7 +6575,17 @@ const SCREEN_LEAVE = {
   drive: () => stopDriveTimer()
 };
 /* Rebuild a screen's content each time it is shown. */
-const SCREEN_ENTER = { home: () => buildDashboard(), progress: () => buildProgress(), mycards: () => buildMyCards() };
+const SCREEN_ENTER = {
+  home: () => buildDashboard(),
+  practice: () => { $("practiceFocus").textContent = focusAll() ? "All topics" : selectedCategory; },
+  progress: () => buildProgress(),
+  mycards: () => buildMyCards()
+};
+/* The four bottom tabs. Every other screen hides the tab bar; leaving it
+   (quit buttons, phone Back) returns to the tab you came from. */
+const TAB_SCREENS = { home: 1, practice: 1, mycards: 1, progress: 1 };
+const TAB_OPEN = { mycards: () => openMyCards() };
+let lastTab = "home";
 
 function show(screen) {
   studyFlush();                              // bank time from the screen we're leaving
@@ -6544,7 +6601,16 @@ function show(screen) {
   if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) {} }
   studyStart = STUDY_SCREENS[screen] ? Date.now() : null;
   SCREENS.forEach(s => $(s).classList.toggle("hidden", s !== screen));
+  document.body.classList.toggle("in-tabs", !!TAB_SCREENS[screen]);
+  if (TAB_SCREENS[screen]) {
+    lastTab = screen;
+    document.querySelectorAll("#tabbar [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === screen));
+  }
   if (SCREEN_ENTER[screen]) SCREEN_ENTER[screen]();
+}
+function openTab(tab) {
+  if (tab === currentScreen) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  (TAB_OPEN[tab] || (() => show(tab)))();
 }
 
 /* ============================================================
@@ -6759,7 +6825,45 @@ function nativeListen(opts, setStatus, micBtn, clearMic) {
 /* Leave the current exercise for the home screen: stop the mic and any speech,
    then show home. Used by every plain "quit to menu" button. */
 function goHome() {
-  show("home");   // show() stops the mic + speech and runs the screen's cleanup
+  show(lastTab);   // back to the tab you came from; show() stops mic/speech + cleans up
+}
+
+/* Phone / browser Back. Returns true if it handled the press:
+   close a popup -> go up one level inside a screen -> leave the screen ->
+   go to Today. On Today it returns false so the app can exit. */
+const SUB_BACK = {
+  grammar: () => !$("grammarHome").classList.contains("hidden") ? false : (openGrammar(), true),
+  songs: () => !$("songsList").classList.contains("hidden") ? false : (songStop(), songClearVideo(), openSongs(), true),
+  drive: () => !$("driveStart").classList.contains("hidden") ? false : (stopDriveTimer(), openDrive(), true),
+  confuse: () => !$("confuseStart").classList.contains("hidden") ? false : (openConfuse(), true),
+  gender: () => !$("genderStart").classList.contains("hidden") ? false : (SCREEN_LEAVE.gender(), openGender(), true),
+  story: () => !$("storySetup").classList.contains("hidden") ? false : (openStory(), true),
+  scenario: () => !$("scSetup").classList.contains("hidden") ? false : (stopListening(), openScenario(), true)
+};
+function appBack() {
+  const tip = $("wordTip");
+  if (tip && !tip.hidden) { tip.hidden = true; return true; }
+  const sub = SUB_BACK[currentScreen];
+  if (sub && sub()) return true;
+  if (!TAB_SCREENS[currentScreen]) { goHome(); return true; }
+  if (currentScreen !== "home") { show("home"); return true; }
+  return false;
+}
+function initBackNav() {
+  const C = window.Capacitor;
+  if (isNativeApp() && C && C.isPluginAvailable && C.isPluginAvailable("App")) {
+    C.Plugins.App.addListener("backButton", () => { if (!appBack()) C.Plugins.App.exitApp(); });
+    return;
+  }
+  // Browser / installed web app: one spare history entry catches Back.
+  try {
+    history.replaceState({ av: "root" }, "");
+    history.pushState({ av: "trap" }, "");
+    window.addEventListener("popstate", () => {
+      if (appBack()) history.pushState({ av: "trap" }, "");
+      else history.back();
+    });
+  } catch (e) {}
 }
 function listenOnce(opts) {
   opts = opts || {};
@@ -7805,16 +7909,18 @@ $("playAgainBtn").onclick = () => {
   else startGame(state.mode);
 };
 $("startDailyBtn").onclick = startDaily;
-$("openProgressBtn").onclick = () => show("progress");
-$("progQuitBtn").onclick = goHome;
 $("submitType").onclick = checkTyped;
 $("typeInput").addEventListener("keydown", (e) => {
   if (e.key === "Enter") checkTyped();
 });
 
 /* My Cards wiring */
-$("openMyCardsBtn").onclick = openMyCards;
-$("myCardsQuitBtn").onclick = goHome;
+document.querySelectorAll("#tabbar [data-tab]").forEach(b => { b.onclick = () => openTab(b.dataset.tab); });
+$("practiceTopic").onclick = () => {
+  show("home");
+  const p = $("focusPanel"); p.classList.remove("folded");
+  p.scrollIntoView({ behavior: "smooth", block: "start" });
+};
 $("mcAddBtn").onclick = mcAdd;
 $("mcPracticeBtn").onclick = mcPractice;
 $("aiSuggestBtn").onclick = aiSuggest;
@@ -7949,6 +8055,7 @@ buildChips();
 wireFolds();
 applySilentUI();
 show("home");
+initBackNav();
 try { scheduleReminder(); } catch (e) {}   // re-arm the daily reminder if enabled
 
 /* Register the service worker for offline use (only works over http/https). */
