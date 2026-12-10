@@ -4591,7 +4591,7 @@ function endScramble() {
   const end = $("scrEnd"); end.classList.remove("hidden");
   end.innerHTML = "<p class='section-title'>🔡 Round complete</p><div class='big-score'>" + scr.score + "/" + scr.total + "</div>" +
     "<button class='btn primary center' id='scrAgain'>🔁 Again</button><button class='btn center' id='scrHome'>🏠 Menu</button>";
-  $("scrAgain").onclick = openScramble; $("scrHome").onclick = () => show("home");
+  $("scrAgain").onclick = openScramble; $("scrHome").onclick = goHome;
 }
 
 /* ---- el / la Gender Race ---- */
@@ -4658,7 +4658,7 @@ function endGender() {
   html += "<button class='btn primary center' id='genAgain'>🔁 Again</button><button class='btn center' id='genHome'>🏠 Menu</button>";
   end.innerHTML = html;
   end.querySelectorAll("[data-say]").forEach(b => b.onclick = () => speak(b.dataset.say));
-  $("genAgain").onclick = startGenderRace; $("genHome").onclick = () => show("home");
+  $("genAgain").onclick = startGenderRace; $("genHome").onclick = goHome;
 }
 
 /* ============================================================
@@ -4820,7 +4820,7 @@ function endConfuse() {
   const msg = pct >= 80 ? "¡Excelente! 👏" : pct >= 50 ? "Good work! 💪" : "Keep practicing! 🌱";
   end.innerHTML = "<p class='section-title'>🧩 Round complete</p><div class='big-score'>" + conf.score + "/" + conf.total + "</div><p class='result-msg'>" + msg + "</p>" +
     "<button class='btn primary center' id='confuseAgain'>🔁 Again</button><button class='btn center' id='confuseHome'>🏠 Menu</button>";
-  $("confuseAgain").onclick = startConfuse; $("confuseHome").onclick = () => show("home");
+  $("confuseAgain").onclick = startConfuse; $("confuseHome").onclick = goHome;
 }
 
 /* ============================================================
@@ -6440,19 +6440,35 @@ document.addEventListener("visibilitychange", () => {
   else if (STUDY_SCREENS[currentScreen]) studyStart = Date.now();
 });
 
+/* Every screen <div>. show() toggles exactly one of them visible. */
+const SCREENS = ["home","game","memory","results","progress","mycards","listen","scenario","player","tutor","grammar","coach","settings","write","story","songs","scramble","gender","confuse","wordle","search","drive"];
+/* Cleanup when LEAVING a screen (timers, players, audio). This is the one
+   place it happens, so every way out (quit buttons, tabs, phone Back) is safe. */
+const SCREEN_LEAVE = {
+  gender: () => { if (typeof gen === "object" && gen.timer) { clearInterval(gen.timer); gen.timer = null; } },
+  player: () => { if (player && player.playing) playerPause(); },
+  memory: () => { if (mem.timer) { clearInterval(mem.timer); mem.timer = null; } },
+  songs: () => { songStop(); songClearVideo(); },
+  drive: () => stopDriveTimer()
+};
+/* Rebuild a screen's content each time it is shown. */
+const SCREEN_ENTER = { home: () => buildDashboard(), progress: () => buildProgress(), mycards: () => buildMyCards() };
+
 function show(screen) {
   studyFlush();                              // bank time from the screen we're leaving
+  const prev = currentScreen;
   currentScreen = screen;
+  if (prev !== screen) {
+    if (SCREEN_LEAVE[prev]) { try { SCREEN_LEAVE[prev](); } catch (e) {} }
+    stopListening();
+    window.scrollTo(0, 0);
+  }
   // Cancel any speech (and a pending deferred utterance) from the old screen.
   if (_speakTimer) { clearTimeout(_speakTimer); _speakTimer = null; }
   if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) {} }
   studyStart = STUDY_SCREENS[screen] ? Date.now() : null;
-  ["home","game","memory","results","progress","mycards","listen","scenario","player","tutor","grammar","coach","settings","write","story","songs","scramble","gender","confuse","wordle","search","drive"].forEach(s => $(s).classList.toggle("hidden", s !== screen));
-  if (screen !== "gender" && typeof gen === "object" && gen.timer) { clearInterval(gen.timer); gen.timer = null; }
-  if (screen !== "player" && player && player.playing) { player.playing = false; if (window.speechSynthesis) speechSynthesis.cancel(); clearTimeout(player.timer); if (typeof releaseWakeLock === "function") releaseWakeLock(); }
-  if (screen === "home") buildDashboard();
-  if (screen === "progress") buildProgress();
-  if (screen === "mycards") buildMyCards();
+  SCREENS.forEach(s => $(s).classList.toggle("hidden", s !== screen));
+  if (SCREEN_ENTER[screen]) SCREEN_ENTER[screen]();
 }
 
 /* ============================================================
@@ -6667,9 +6683,7 @@ function nativeListen(opts, setStatus, micBtn, clearMic) {
 /* Leave the current exercise for the home screen: stop the mic and any speech,
    then show home. Used by every plain "quit to menu" button. */
 function goHome() {
-  stopListening();
-  if (window.speechSynthesis) speechSynthesis.cancel();
-  show("home");
+  show("home");   // show() stops the mic + speech and runs the screen's cleanup
 }
 function listenOnce(opts) {
   opts = opts || {};
@@ -7714,13 +7728,9 @@ if (!SPEECH_OK) {
 
 function abortRecog() { stopListening(); }
 $("quitBtn").onclick = goHome;
-$("memQuitBtn").onclick = () => {
-  if (mem.timer) clearInterval(mem.timer);
-  speechSynthesis && speechSynthesis.cancel();
-  show("home");
-};
+$("memQuitBtn").onclick = goHome;
 $("memDoneBtn").onclick = endMemory;
-$("menuBtn").onclick = () => show("home");
+$("menuBtn").onclick = goHome;
 $("playAgainBtn").onclick = () => {
   if (state.srs) startDaily();
   else if (state.mode === "memory") startMemory();
@@ -7728,7 +7738,7 @@ $("playAgainBtn").onclick = () => {
 };
 $("startDailyBtn").onclick = startDaily;
 $("openProgressBtn").onclick = () => show("progress");
-$("progQuitBtn").onclick = () => show("home");
+$("progQuitBtn").onclick = goHome;
 $("submitType").onclick = checkTyped;
 $("typeInput").addEventListener("keydown", (e) => {
   if (e.key === "Enter") checkTyped();
@@ -7736,7 +7746,7 @@ $("typeInput").addEventListener("keydown", (e) => {
 
 /* My Cards wiring */
 $("openMyCardsBtn").onclick = openMyCards;
-$("myCardsQuitBtn").onclick = () => show("home");
+$("myCardsQuitBtn").onclick = goHome;
 $("mcAddBtn").onclick = mcAdd;
 $("mcPracticeBtn").onclick = mcPractice;
 $("aiSuggestBtn").onclick = aiSuggest;
@@ -7754,7 +7764,7 @@ $("openPlayerBtn").onclick = openPlayer;
 $("openTutorBtn").onclick = openTutor;
 $("tutorSendBtn").onclick = () => tutorAsk($("tutorInput").value);
 $("tutorInput").addEventListener("keydown", (e) => { if (e.key === "Enter") tutorAsk($("tutorInput").value); });
-$("tutorQuitBtn").onclick = () => show("home");
+$("tutorQuitBtn").onclick = goHome;
 $("openGrammarBtn").onclick = openGrammar;
 $("grammarQuitBtn").onclick = goHome;
 $("startConjugBtn").onclick = startConjug;
@@ -7768,7 +7778,7 @@ $("tenseNext").onclick = nextTense;
 $("tenseBack").onclick = () => revBack(tenseRev);
 $("tenseQuit").onclick = openGrammar;
 $("openCoachBtn").onclick = openCoach;
-$("coachQuitBtn").onclick = () => show("home");
+$("coachQuitBtn").onclick = goHome;
 $("openSettingsBtn").onclick = openSettings;
 $("settingsQuitBtn").onclick = goHome;
 $("backupSaveBtn").onclick = backupSaveFile;
@@ -7790,7 +7800,7 @@ $("openGenderBtn").onclick = openGender;
 $("genderGoBtn").onclick = startGenderRace;
 $("genderEl").onclick = () => answerGender("el");
 $("genderLa").onclick = () => answerGender("la");
-$("genderQuitBtn").onclick = () => { if (gen.timer) { clearInterval(gen.timer); gen.timer = null; } show("home"); };
+$("genderQuitBtn").onclick = goHome;
 $("openConfuseBtn").onclick = openConfuse;
 $("confuseGoBtn").onclick = startConfuse;
 $("confuseBack").onclick = () => revBack(confuseRev);
@@ -7800,7 +7810,7 @@ $("driveExamBtn").onclick = () => startDrive(true);
 $("drivePracticeBtn").onclick = () => startDrive(false);
 $("driveEnBtn").onclick = () => { driveEn = !driveEn; driveApplyEn(); };
 $("driveBack").onclick = () => revBack(driveRev);
-$("driveQuitBtn").onclick = () => { stopDriveTimer(); goHome(); };
+$("driveQuitBtn").onclick = goHome;
 $("driveCard").onclick = (e) => { if (e.target.closest("button")) return; if (drv.shown) speak(drv.shown.q); };
 $("openWordleBtn").onclick = openWordle;
 $("wordleAgain").onclick = openWordle;
@@ -7812,14 +7822,14 @@ $("searchQuitBtn").onclick = goHome;
 $("openMemoryBtn").onclick = startMemory;
 $("openWriteBtn").onclick = openWrite;
 $("writeCheckBtn").onclick = writeCheck;
-$("writeQuitBtn").onclick = () => show("home");
+$("writeQuitBtn").onclick = goHome;
 $("openStoryBtn").onclick = openStory;
 $("storyGenBtn").onclick = storyGenerate;
 $("storyPlay").onclick = () => { if (story && story.es) speak(story.es); };
 $("storyNewBtn").onclick = openStory;
 $("storyQuitBtn").onclick = goHome;
 $("openSongsBtn").onclick = openSongs;
-$("songsQuitBtn").onclick = () => { songStop(); songClearVideo(); show("home"); };
+$("songsQuitBtn").onclick = goHome;
 $("songAddBtn").onclick = () => showSongForm(null);
 $("songSaveBtn").onclick = saveSong;
 $("songCancelBtn").onclick = openSongs;
@@ -7852,14 +7862,14 @@ $("plShuffle").onclick = () => {
   updatePlayerOpts(); playerRender();
   playerRestart();
 };
-$("playerQuitBtn").onclick = () => { playerPause(); show("home"); };
+$("playerQuitBtn").onclick = goHome;
 $("listenReplay").onclick = () => { if (ord.cur) speak(ord.cur.full); };
 $("orderCheck").onclick = checkOrder;
 $("orderSkip").onclick = orderReveal;
 $("listenBack").onclick = () => revBack(listenRev);
 $("listenQuitBtn").onclick = goHome;
 $("openScenarioBtn").onclick = openScenario;
-$("scenarioQuitBtn").onclick = () => { if (window.speechSynthesis) speechSynthesis.cancel(); scAbort(); show("home"); };
+$("scenarioQuitBtn").onclick = goHome;
 $("scStartBtn").onclick = scStart;
 ["mcEs", "mcEn", "mcEmoji", "mcSentence", "mcSentenceEn"].forEach(id => {
   $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") mcAdd(); });
