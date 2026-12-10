@@ -7802,6 +7802,7 @@ function lessonFeedback(fb, ok, html, quiet) {
   fb.dataset.state = ok == null ? "" : (ok ? "good" : "bad");
   fb.style.color = "";
   fb.innerHTML = html || "";
+  if (ok != null) hideKeyboard(); // the verdict + Next must not sit under the keyboard
   if (ok != null && !quiet) { sfx(ok ? "good" : "bad"); haptic(ok ? "good" : "bad"); }
 }
 function fbSnap(fb) { fb = typeof fb === "string" ? $(fb) : fb; return { html: fb.innerHTML, state: fb.dataset.state || "" }; }
@@ -7846,6 +7847,12 @@ document.addEventListener("focusin", e => {
   setTimeout(() => { try { t.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (err) {} }, 300);
 });
 document.addEventListener("focusout", e => { if (isTextBox(e.target)) document.body.classList.remove("typing"); });
+/* Close the phone keyboard: blur whichever text box has focus. */
+function hideKeyboard() {
+  const a = document.activeElement;
+  if (isTextBox(a)) a.blur();
+  document.body.classList.remove("typing");
+}
 function haptic(kind) {
   if (getSilent() || !navigator.vibrate) return;
   if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return; // browsers block it before a real tap
