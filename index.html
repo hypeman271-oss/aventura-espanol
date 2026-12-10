@@ -451,6 +451,10 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
   :root[data-theme="dark"] .verb-cell.irr .vf { color: var(--streak); }
   .verb-cell.none { visibility: hidden; }
   .verb-nonfinite { display: flex; gap: 8px; margin-top: 8px; }
+  .verb-practice { border: 2px solid var(--line); border-radius: var(--r-lg); padding: 12px; margin: 12px 0 4px; background: var(--sunk); }
+  .verb-practice .sc-diff { margin: 8px 0; }
+  .verb-practice-btns { display: flex; gap: 8px; }
+  .verb-practice-btns .btn { flex: 1; margin: 0; }
   .verb-nonfinite .verb-cell { flex: 1; }
   .confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 100; }
   .stat-grid {
@@ -1068,6 +1072,14 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
       <p class="section-title">📋 Verb Tables</p>
       <div id="verbList">
         <p class="sc-intro" id="verbIntro"></p>
+        <div class="verb-practice">
+          <b>✍️ Practise the forms</b>
+          <div class="sc-diff" id="verbTenseSel"></div>
+          <div class="verb-practice-btns">
+            <button class="btn primary" id="verbPracticeAll" type="button">▶️ All verbs</button>
+            <button class="btn accent2" id="verbPracticeIrr" type="button">▶️ Irregular</button>
+          </div>
+        </div>
         <input id="verbSearch" class="mc-input" type="search" placeholder="Search: Spanish or English…" autocomplete="off" />
         <div id="verbItems" class="verb-items"></div>
       </div>
@@ -4056,6 +4068,7 @@ function showVerbList() {
   $("verbDetail").classList.add("hidden");
   $("verbList").classList.remove("hidden");
   const n = appVerbs().length;
+  renderTenseSel();
   $("verbIntro").textContent = "All " + n + " verbs in the app, in every tense. Tap one to see its forms" +
     (regionPersons().includes(4) ? "." : " (vosotros is hidden for your region; change it in Settings).");
   renderVerbList();
@@ -4112,14 +4125,16 @@ function showVerb(inf) {
     "<div><div class='verb-inf'>" + escapeHtml(inf) + "</div><div class='verb-en' style='color:var(--muted);'>" + escapeHtml(v.en || "") + "</div></div>" +
     "<span style='margin-left:auto;'>" + VERB_BADGE[kind] + "</span></div>" +
     "<p class='verb-note'>" + NOTE[kind] + "Tap any form to hear it.</p>" +
+    "<button class='btn primary center' type='button' id='verbPracticeOne'>▶️ Practise " + escapeHtml(inf) + "</button>" +
     "<div class='verb-nonfinite'>" + cell("gerund (-ing)", c.gerund, c.gerund, c.gerund !== reg.gerund) + cell("participle (he …)", c.participle, c.participle, c.participle !== reg.participle) + "</div>" +
     VERB_TENSES.map(t => table(t[0])).join("");
   $("verbList").classList.add("hidden");
   $("verbDetail").classList.remove("hidden");
+  $("verbPracticeOne").onclick = () => startConjug({ verbs: [v], tense: "mix", from: "verbs", verb: inf });
   window.scrollTo(0, 0);
 }
-const CONJ_TENSES = [["present", "Present"], ["preterite", "Preterite"], ["imperfect", "Imperfect"], ["future", "Future"], ["subjunctive", "Subjunctive"], ["mix", "Mix"]];
-const CONJ_ALL_TENSES = ["present", "preterite", "imperfect", "future", "subjunctive"];
+const CONJ_TENSES = [["present", "Present"], ["preterite", "Preterite"], ["imperfect", "Imperfect"], ["future", "Future"], ["conditional", "Conditional"], ["subjunctive", "Subjunctive"], ["mix", "Mix"]];
+const CONJ_ALL_TENSES = ["present", "preterite", "imperfect", "future", "conditional", "subjunctive"];
 let conjTense = "present";
 let conj = {};
 
@@ -4147,7 +4162,8 @@ function chipRow(container, items, opts) {
   });
 }
 function renderTenseSel() {
-  chipRow("conjTenseSel", CONJ_TENSES, { label: t => t[1], selected: t => t[0] === conjTense, onPick: t => { conjTense = t[0]; renderTenseSel(); } });
+  ["conjTenseSel", "verbTenseSel"].forEach(id =>
+    chipRow(id, CONJ_TENSES, { label: t => t[1], selected: t => t[0] === conjTense, onPick: t => { conjTense = t[0]; renderTenseSel(); } }));
 }
 function renderLessons() {
   $("grammarLessons").innerHTML = GRAMMAR_LESSONS.map((l, i) =>
@@ -4159,16 +4175,25 @@ function renderLessons() {
   });
 }
 const CONJ_ROUND = 10;
-const TENSE_LABEL = { present: "present", preterite: "preterite / past", imperfect: "imperfect / past", future: "future", subjunctive: "subjunctive" };
-function startConjug() {
-  const q = [];
-  // Skip vosotros (index 4) for regions that don't use it (e.g. Colombia).
-  const persons = regionPersons();
-  for (let i = 0; i < CONJ_ROUND; i++) {
-    const t = conjTense === "mix" ? CONJ_ALL_TENSES[Math.floor(Math.random() * CONJ_ALL_TENSES.length)] : conjTense;
-    q.push({ v: Math.floor(Math.random() * CONJUG.length), p: persons[Math.floor(Math.random() * persons.length)], t });
+const TENSE_LABEL = { present: "present", preterite: "preterite / past", imperfect: "imperfect / past", future: "future", conditional: "conditional / would", subjunctive: "subjunctive" };
+/* opts = { verbs: [{inf, en}], tense?, from? }. Default: the core CONJUG
+   verbs with the chosen tense (Grammar). Verb Tables passes all / irregular
+   / one verb and from: "verbs" (Done and Back return there). Forms come from
+   conjugate(), so any verb in the app can be drilled. */
+function startConjug(opts) {
+  opts = opts && opts.verbs ? opts : { verbs: CONJUG.map(v => ({ inf: v.inf, en: v.en })) };
+  const tense = opts.tense || conjTense;
+  const persons = regionPersons(); // vosotros only where it is used
+  const q = [], seen = {};
+  for (let tries = 0; q.length < CONJ_ROUND && tries < 400; tries++) {
+    const t = tense === "mix" ? CONJ_ALL_TENSES[Math.floor(Math.random() * CONJ_ALL_TENSES.length)] : tense;
+    const v = Math.floor(Math.random() * opts.verbs.length), p = persons[Math.floor(Math.random() * persons.length)];
+    if (seen[v + t + p] && tries < 300) continue; // no repeats in a round when there is room
+    seen[v + t + p] = 1;
+    q.push({ v, p, t });
   }
-  conj = { q, i: 0, score: 0 };
+  conj = { q, i: 0, score: 0, verbs: opts.verbs, opts, forms: {} };
+  if (currentScreen !== "grammar") show("grammar");
   $("grammarHome").classList.add("hidden");
   $("conjEnd").classList.add("hidden");
   $("conjugPlay").classList.remove("hidden");
@@ -4178,8 +4203,9 @@ function startConjug() {
 function nextConjug() {
   if (conj.i >= conj.q.length) return endConjug();
   const it = conj.q[conj.i];
-  const verb = CONJUG[it.v];
-  conj.cur = { answer: verb[it.t][it.p], done: false };
+  const verb = conj.verbs[it.v];
+  const forms = conj.forms[verb.inf] || (conj.forms[verb.inf] = conjugate(verb.inf));
+  conj.cur = { answer: forms[it.t][it.p], done: false };
   lessonProg("conjProg", conj.i, conj.q.length);
   $("conjScore").textContent = conj.score;
   $("conjLabel").textContent = "Conjugate (" + TENSE_LABEL[it.t] + ") — " + CONJ_PRON[it.p];
@@ -4198,14 +4224,18 @@ function nextConjug() {
 function checkConjug() {
   const c = conj.cur;
   if (!c || c.done) return;
-  const cjVerb = CONJUG[conj.q[conj.i].v];
+  const cjVerb = conj.verbs[conj.q[conj.i].v];
   const cjWord = [cjVerb.inf, cjVerb.en, emojiFor(cjVerb.inf)];
   const guess = normalize($("conjInput").value);
   if (!guess) return;
   c.done = true;
-  const ok = guess === normalize(c.answer);
+  // Reflexive verbs: "me quejo" or just "quejo" both count.
+  const bare = c.answer.replace(/^(me|te|se|nos|os) /, "");
+  const ok = guess === normalize(c.answer) || guess === normalize(bare);
+  const typed = $("conjInput").value.trim().toLowerCase();
+  const accentTip = ok && typed !== c.answer && typed !== bare ? " · mind the accent" : "";
   const fb = $("conjFeedback");
-  if (ok) { conj.score++; $("conjScore").textContent = conj.score; lessonFeedback(fb, true, escapeHtml("¡Correcto! ✓ " + c.answer)); }
+  if (ok) { conj.score++; $("conjScore").textContent = conj.score; lessonFeedback(fb, true, escapeHtml("¡Correcto! ✓ " + c.answer + accentTip)); }
   else { lessonFeedback(fb, false, escapeHtml("✗ It's: " + c.answer)); }
   speak(c.answer);
   $("conjInput").disabled = true;
@@ -4224,8 +4254,17 @@ function checkConjug() {
 function endConjug() {
   $("conjugPlay").classList.add("hidden");
   logActivity(conj.q.length, conj.score * 10);
+  const fromVerbs = conj.opts.from === "verbs";
   endScreen("conjEnd", { icon: "🔤", title: "Round complete", score: conj.score, total: conj.q.length,
-    onAgain: startConjug, onDone: openGrammar, doneLabel: "📖 Lessons" });
+    onAgain: () => startConjug(conj.opts), onDone: conjExit, doneLabel: fromVerbs ? "📋 Verb tables" : "📖 Lessons" });
+}
+/* Leave the drill: back to Verb Tables (that verb, if one) when started
+   there, else Grammar & Verbs. */
+function conjExit() {
+  const o = conj.opts || {};
+  if (o.from !== "verbs") return openGrammar();
+  openVerbs();
+  if (o.verb) showVerb(o.verb);
 }
 
 /* ---- "Which form fits?" — tense recognition (multiple choice) ----
@@ -7213,7 +7252,12 @@ function goHome() {
    go to Today. On Today it returns false so the app can exit. */
 const SUB_BACK = {
   verbs: () => $("verbDetail").classList.contains("hidden") ? false : (showVerbList(), true),
-  grammar: () => !$("grammarHome").classList.contains("hidden") ? false : (openGrammar(), true),
+  grammar: () => {
+    if (!$("grammarHome").classList.contains("hidden")) return false;
+    const inConj = !$("conjugPlay").classList.contains("hidden") || !$("conjEnd").classList.contains("hidden");
+    if (inConj) conjExit(); else openGrammar();
+    return true;
+  },
   songs: () => !$("songsList").classList.contains("hidden") ? false : (songStop(), songClearVideo(), openSongs(), true),
   drive: () => {
     if (!$("driveStart").classList.contains("hidden")) return false;
@@ -8470,6 +8514,8 @@ $("openGrammarBtn").onclick = openGrammar;
 $("openVerbsBtn").onclick = openVerbs;
 $("grammarVerbsBtn").onclick = openVerbs;
 $("verbSearch").oninput = renderVerbList;
+$("verbPracticeAll").onclick = () => startConjug({ verbs: appVerbs(), from: "verbs" });
+$("verbPracticeIrr").onclick = () => startConjug({ verbs: appVerbs().filter(v => verbKind(v.inf) === "irregular"), from: "verbs" });
 $("verbItems").onclick = e => { const b = e.target.closest("[data-verb]"); if (b) showVerb(b.dataset.verb); };
 $("verbDetail").onclick = e => { const b = e.target.closest("[data-say]"); if (b) speak(b.dataset.say); };
 $("grammarQuitBtn").onclick = goHome;

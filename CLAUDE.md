@@ -77,7 +77,9 @@ consolidate it as part of the change.
   lists every verb in the app; `conjugationInfo(word)` (long-press) reads
   `verbFormIndex()`; `regionPersons()` gives the persons for the region
   (vosotros only for Spain). `CONJUG` is the hand-checked table the engine
-  must match.
+  must match. `startConjug({ verbs, tense?, from? })` is the one typed
+  conjugation drill (Grammar uses the core verbs; Verb Tables passes all /
+  irregular / one verb).
 - **SRS:** `creditReview`, `schedule`, `buildSession`, `saveStore`.
 
 ## Content conventions
