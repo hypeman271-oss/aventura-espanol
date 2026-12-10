@@ -407,6 +407,14 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
   .result-msg { text-align: center; font-size: 1.3rem; margin: 8px 0 20px; }
   .end-hero { font-size: 3.6rem; text-align: center; line-height: 1.1; margin-top: 6px; animation: pop 0.45s ease; }
   .end-title { text-align: center; font-size: 1.45rem; font-weight: 900; margin: 6px 0 4px; }
+  /* In-app confirm sheet (confirmSheet). */
+  .sheet-wrap { position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, 0.45); animation: fadeIn 0.15s ease; }
+  .sheet { width: 100%; max-width: 640px; background: var(--surface); color: var(--text); border-radius: 20px 20px 0 0; padding: 22px 18px calc(16px + env(safe-area-inset-bottom)); animation: fbIn 0.22s ease-out; }
+  .sheet-title { font-size: 1.25rem; font-weight: 900; margin-bottom: 8px; }
+  .sheet-body { color: var(--muted); white-space: pre-line; line-height: 1.45; margin-bottom: 6px; }
+  .sheet-body:empty { display: none; }
+  .btn.danger { background: var(--bad); color: var(--on-color); border-color: transparent; --edge: var(--bad-edge); }
+  @keyframes fadeIn { from { opacity: 0; } }
   .confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 100; }
   .stat-grid {
     display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px;
@@ -2878,9 +2886,9 @@ function mcEdit(i) {
   $("mcEs").focus();
 }
 
-function mcDelete(i) {
+async function mcDelete(i) {
   const c = store.userCards[i]; if (!c) return;
-  if (!confirm("Delete “" + c.es + "”? This also removes its practice history.")) return;
+  if (!(await confirmSheet({ title: "Delete “" + c.es + "”?", body: "This also removes its practice history.", okLabel: "Delete", danger: true }))) return;
   delete store.cards[MY_CARDS_CAT + "||" + c.es];
   store.userCards.splice(i, 1);
   if (mcEditing === i) { mcEditing = null; resetMcForm(); }
@@ -3056,13 +3064,13 @@ function backupPasteMode() {
   t.classList.remove("hidden"); $("backupRestoreText").classList.remove("hidden");
   backupMsg(""); t.focus();
 }
-function restoreBackup(txt) {
+async function restoreBackup(txt) {
   const b = parseBackup((txt || "").trim());
   if (!b) { backupMsg("That is not an Aventura backup — nothing was changed."); return; }
   const NL = String.fromCharCode(10);
   const when = b.exportedAt ? new Date(b.exportedAt).toLocaleString() : "an unknown date";
-  if (!confirm("Restore the backup from " + when + "?" + NL + NL + backupSummary(b.data) + NL + NL +
-    "This replaces the progress on this device. You can undo it afterwards from Settings.")) return;
+  if (!(await confirmSheet({ title: "Restore the backup from " + when + "?", okLabel: "Restore",
+    body: backupSummary(b.data) + NL + NL + "This replaces the progress on this device. You can undo it afterwards from Settings." }))) return;
   lsSet(UNDO_RESTORE_STORE, makeBackup());
   backupKeys().forEach(k => lsRemove(k));
   Object.keys(b.data).forEach(k => lsSet(k, b.data[k]));
@@ -4289,9 +4297,9 @@ function renderSongList() {
     wrap.appendChild(div);
   });
   wrap.querySelectorAll("[data-song-edit]").forEach(b => b.onclick = () => showSongForm(b.dataset.songEdit));
-  wrap.querySelectorAll("[data-song-del]").forEach(b => b.onclick = () => {
+  wrap.querySelectorAll("[data-song-del]").forEach(b => b.onclick = async () => {
     const s = getSongs().find(x => x.id === b.dataset.songDel);
-    if (s && confirm("Delete “" + (s.title || "this song") + "”?")) { setSongs(getSongs().filter(x => x.id !== b.dataset.songDel)); renderSongList(); }
+    if (s && await confirmSheet({ title: "Delete “" + (s.title || "this song") + "”?", okLabel: "Delete", danger: true })) { setSongs(getSongs().filter(x => x.id !== b.dataset.songDel)); renderSongList(); }
   });
 }
 
@@ -6835,13 +6843,21 @@ function goHome() {
 const SUB_BACK = {
   grammar: () => !$("grammarHome").classList.contains("hidden") ? false : (openGrammar(), true),
   songs: () => !$("songsList").classList.contains("hidden") ? false : (songStop(), songClearVideo(), openSongs(), true),
-  drive: () => !$("driveStart").classList.contains("hidden") ? false : (stopDriveTimer(), openDrive(), true),
+  drive: () => {
+    if (!$("driveStart").classList.contains("hidden")) return false;
+    const leave = () => { stopDriveTimer(); openDrive(); };
+    if (drv.exam && !drv.ended && drv.answers.length) {
+      confirmSheet({ title: "Leave the mock exam?", body: "Your answers so far will be lost.", okLabel: "Leave", danger: true }).then(ok => { if (ok) leave(); });
+    } else leave();
+    return true;
+  },
   confuse: () => !$("confuseStart").classList.contains("hidden") ? false : (openConfuse(), true),
   gender: () => !$("genderStart").classList.contains("hidden") ? false : (SCREEN_LEAVE.gender(), openGender(), true),
   story: () => !$("storySetup").classList.contains("hidden") ? false : (openStory(), true),
   scenario: () => !$("scSetup").classList.contains("hidden") ? false : (stopListening(), openScenario(), true)
 };
 function appBack() {
+  if (closeOpenSheet) { closeOpenSheet(); return true; }
   const tip = $("wordTip");
   if (tip && !tip.hidden) { tip.hidden = true; return true; }
   const sub = SUB_BACK[currentScreen];
@@ -7379,6 +7395,31 @@ function haptic(kind) {
   if (getSilent() || !navigator.vibrate) return;
   if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return; // browsers block it before a real tap
   try { navigator.vibrate(kind === "bad" ? [30, 40, 30] : kind === "done" ? [20, 40, 20, 40, 60] : 15); } catch (e) {}
+}
+
+/* In-app confirm sheet - the only way to ask "are you sure?" (instead of the
+   browser's own dialog). o = { title, body?, okLabel?, danger? }.
+   Resolves true (OK) or false (Cancel, tap outside, or phone Back). */
+let closeOpenSheet = null;
+function confirmSheet(o) {
+  return new Promise(resolve => {
+    const wrap = document.createElement("div");
+    wrap.className = "sheet-wrap";
+    wrap.innerHTML = "<div class='sheet' role='dialog' aria-modal='true'><p class='sheet-title'></p><div class='sheet-body'></div>" +
+      "<button class='btn center " + (o.danger ? "danger" : "primary") + "' data-ok type='button'></button>" +
+      "<button class='btn center' data-no type='button'>Cancel</button></div>";
+    wrap.querySelector(".sheet-title").textContent = o.title;
+    wrap.querySelector(".sheet-body").textContent = o.body || "";
+    wrap.querySelector("[data-ok]").textContent = o.okLabel || "OK";
+    const done = v => { wrap.remove(); closeOpenSheet = null; resolve(v); };
+    wrap.querySelector("[data-ok]").onclick = () => done(true);
+    wrap.querySelector("[data-no]").onclick = () => done(false);
+    wrap.onclick = e => { if (e.target === wrap) done(false); };
+    if (closeOpenSheet) closeOpenSheet();
+    closeOpenSheet = () => done(false);
+    document.body.appendChild(wrap);
+    wrap.querySelector("[data-no]").focus();
+  });
 }
 
 /* End of a round: the "done" jingle + vibration, and confetti when perfect. */
@@ -8129,7 +8170,7 @@ $("songTranslateBtn").onclick = songTranslate;
 $("songLoopBtn").onclick = songLoopToggle;
 $("songVocabBtn").onclick = songSaveVocab;
 $("songEditBtn").onclick = () => showSongForm(songState.id);
-$("songDeleteBtn").onclick = () => { if (confirm("Delete this song?")) songDelete(); };
+$("songDeleteBtn").onclick = async () => { if (await confirmSheet({ title: "Delete this song?", okLabel: "Delete", danger: true })) songDelete(); };
 $("plPlay").onclick = playerToggle;
 $("plNext").onclick = () => playerGoto(player.i + 1);
 $("plPrev").onclick = () => playerGoto(player.i - 1);

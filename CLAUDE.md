@@ -30,18 +30,44 @@ consolidate it as part of the change.
   + headers. Build the body, call `aiFetch`, handle the response.
 - **AI JSON reply:** `parseAiJson(text)` - extract a JSON object/array from a
   model reply (tolerates prose/code fences). Returns `null` if unparseable.
-- **Leaving an exercise:** `goHome()` - stop mic + speech, show home. Use for
-  plain "quit to menu" buttons (screens with extra cleanup keep custom ones).
+- **Screens + navigation:** `show(screenId)` toggles the screens in `SCREENS`.
+  Cleanup when leaving a screen (timers, players) lives ONLY in `SCREEN_LEAVE`;
+  rebuilds on entry in `SCREEN_ENTER`. The four bottom tabs are `TAB_SCREENS`
+  (home = Today, practice, mycards = Words, progress = Me); `openTab(tab)`.
+- **Leaving / going back:** `goHome()` returns to the last tab (show() stops
+  the mic + speech and runs the cleanup). `appBack()` is the single "Back"
+  behaviour (phone Back via `initBackNav()`, every lesson ✕ via
+  `[data-close]`): close sheet/word tip -> up one level (`SUB_BACK`) -> leave
+  the screen -> Today. Add a `SUB_BACK` entry for any new sub-view.
+- **Lesson shell (every sequential exercise):** a `.hud` top bar with the
+  `lesson-x` ✕ button + `.progressbar`; `lessonProg(id, done, total)` writes
+  "3/10" and fills the bar; `lessonFeedback(el, ok|false|null, html, quiet?)`
+  is the only way to show a verdict (green/red sheet in `.lesson-foot`, sound,
+  vibration); `fbSnap`/`fbRestore` for review snapshots; `mcqMark(wrap,
+  answer, picked, {collapse?})` marks multiple-choice buttons.
+- **End of a round:** `endScreen(el, { icon, title, score, total?, msg?,
+  extraHtml?, onAgain, onDone?, party? })`; `celebrate(perfect)` for screens
+  with their own results layout.
+- **Feedback effects:** `sfx("good"|"bad"|"done")`, `haptic(kind)`,
+  `confetti()` - all respect Silent mode / reduced motion.
+- **Are-you-sure:** `confirmSheet({ title, body?, okLabel?, danger? })` ->
+  Promise<boolean>. Never use the browser's `confirm()`.
 - **Selectable chip rows:** `chipRow(container, items, { label, selected,
   onPick, className? })` - for any row of `sc-chip` toggle buttons.
 - **Persistence:** `lsGet/lsSet/lsGetJSON/lsSetJSON(key, default)` - the only
-  way to touch `localStorage` (they never throw and give defaults).
+  way to touch `localStorage` (they never throw and give defaults). Defined in
+  the `<head>` script so the theme applies before first paint.
+- **Theme + styling:** colors come from CSS variables (`--bg`, `--surface`,
+  `--line`, `--text`, `--muted`, `--brand`, `--good`, `--bad`, `--gold`,
+  `--games`...), light by default with `:root[data-theme="dark"]` overrides;
+  `getTheme/setTheme/applyTheme`. Never hard-code `#fff` text or white/black
+  rgba fills - use the variables so both themes work. Buttons: `.btn` +
+  `.primary` / `.brand` / `.accent2` / `.games` / `.danger`.
 - **Word data:** `emojiFor(word)` (picture), `glossFor(word)` / `richGloss(word)`
   (meaning, with verb tense/person), `cleanWord`, `stripArticle`,
   `conjugationInfo`. Words live in `VOCAB`; example sentences in `SENTENCES`;
   learned meanings in `USER_GLOSS` / `WORD_GLOSS`; pictures in `WORD_EMOJI`.
 - **Review pager:** `makeRev(backId,nextId)` + `revReset/revPush/revShow/revNext/revBack` - the shared "Back to review earlier steps" controller for every sequential exercise (daily practice, free play, Listening, Scramble, conjugation, tense). Each step registers a restore() closure.
-- **Screens:** `show(screenId)` toggles the fixed list of screen <div>s.
 - **SRS:** `creditReview`, `schedule`, `buildSession`, `saveStore`.
 
 ## Content conventions
@@ -56,5 +82,6 @@ consolidate it as part of the change.
 
 1. Verify the change in the browser (open `index.html`), exercising the real
    feature - not just that it "looks right." Prefer the in-app browser tools.
-2. Check the console: **zero errors**.
+2. Check the console: **zero errors**. Check both the light and dark themes
+   at a phone size (about 390x844).
 3. Commit with a clear message and push (this deploys to GitHub Pages).
