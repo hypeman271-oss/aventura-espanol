@@ -8095,10 +8095,14 @@ function buildChoices(field) {
   // field: "en" -> answers are English (index 1); "es" -> Spanish (index 0)
   const idx = field === "en" ? 1 : 0;
   const correct = state.current[idx];
-  let opts = state.pool.filter(w => w[idx] !== correct).map(w => w[idx]);
+  // Never offer a second right answer (conducir next to manejar, or a second
+  // "orange" for naranja).
+  const syn = new Set(sameMeaningWords(state.current[0]));
+  const ok = v => v !== correct && (idx === 1 ? meaningKey(v) !== meaningKey(correct) : !syn.has(v));
+  let opts = state.pool.map(w => w[idx]).filter(ok);
   if (opts.length < 3) {
     // Top up from all cards so small/custom decks still offer 4 choices.
-    const extra = CARDS.map(c => idx === 1 ? c.en : c.es).filter(v => v !== correct && opts.indexOf(v) < 0);
+    const extra = CARDS.map(c => idx === 1 ? c.en : c.es).filter(v => ok(v) && opts.indexOf(v) < 0);
     opts = opts.concat(shuffle(extra));
   }
   const distractors = shuffle([...new Set(opts)]).slice(0, 3);
@@ -8117,9 +8121,11 @@ function buildChoices(field) {
 
 function buildClozeChoices(answer) {
   // Distractors: other Spanish words from the pool (article stripped).
-  let pool = [...new Set(state.pool.map(w => stripArticle(w[0])))].filter(x => x !== answer);
+  const syn = new Set(sameMeaningWords(state.current[0]).map(stripArticle)); // both would fit the gap
+  const ok = x => x !== answer && !syn.has(x);
+  let pool = [...new Set(state.pool.map(w => stripArticle(w[0])))].filter(ok);
   if (pool.length < 3) {
-    const extra = CARDS.map(c => stripArticle(c.es)).filter(v => v !== answer && pool.indexOf(v) < 0);
+    const extra = CARDS.map(c => stripArticle(c.es)).filter(v => ok(v) && pool.indexOf(v) < 0);
     pool = pool.concat(shuffle(extra));
   }
   const distractors = shuffle([...new Set(pool)]).slice(0, 3);
