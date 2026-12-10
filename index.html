@@ -1239,10 +1239,11 @@
     <div class="panel">
       <div id="driveStart" class="order-end">
         <p class="section-title">🚗 Driving Theory Test</p>
-        <p class="sc-intro">Practise the theory exam for your Colombian driver’s license (el pase), in Spanish: signs, right of way, speed limits, documents and fines. Long-press any word for its meaning, or tap 🇬🇧 for the English.</p>
-        <button class="btn primary center" id="driveExamBtn"><span>📝 Mock exam<small>20 questions · 20 minutes · pass with 80%</small></span></button>
-        <button class="btn center" id="drivePracticeBtn" style="background:rgba(255,255,255,0.15);color:#fff;"><span>📚 Practice<small>10 questions · instant feedback with explanations</small></span></button>
-        <p class="ai-hint" style="margin-top:10px;">Unofficial practice based on the Código Nacional de Tránsito. The official exam format may differ.</p>
+        <p class="sc-intro">Practise the CALE theory exam for your Colombian driver’s license (el pase), in Spanish. Long-press any word for its meaning, or tap 🇬🇧 for the English.</p>
+        <button class="btn primary center" id="driveExamBtn"><span>📝 Mock exam<small>40 questions (28 knowledge + 12 attitudes) · 70 min · 80% in each part</small></span></button>
+        <button class="btn center" id="drivePracticeBtn" style="background:rgba(255,255,255,0.15);color:#fff;"><span>📚 Practice<small>10 questions · instant feedback · choose a topic below</small></span></button>
+        <div class="region-sel" id="driveTopicSel" style="margin-top:6px;"></div>
+        <p class="ai-hint" style="margin-top:10px;">Same format as the official exam (Resolución 20253040037125 de 2025). The official question bank is not public, so these are original questions based on the Código Nacional de Tránsito, with the article cited in each explanation.</p>
       </div>
       <div id="drivePlay" class="hidden">
         <div class="hud">
@@ -2400,7 +2401,30 @@ const WORD_GLOSS = {
   soat: "SOAT (mandatory accident insurance)", tener: "to have", "triángulo": "triangle",
   "tránsito": "traffic / transit", "técnico-mecánica": "vehicle inspection (Col.)", usar: "to use / wear",
   usted: "you (formal)", "vehículo": "vehicle", velocidad: "speed", viene: "is coming",
-  vigentes: "valid / current", "vía": "road", zona: "zone"
+  vigentes: "valid / current", "vía": "road", zona: "zone",
+  abs: "ABS (anti-lock brakes)", acaba: "has just", aceite: "oil", acompañado: "accompanied", adelante: "ahead / front",
+  afecta: "affects", airbag: "airbag", "andén": "sidewalk (Col.)", "anticipación": "advance (ahead of time)",
+  apurado: "in a hurry", arranque: "(it) pulls away / starts", aunque: "even though / even if", carretera: "highway / road",
+  carros: "cars", cedo: "I give way / yield", cervezas: "beers", chaleco: "vest", chaqueta: "jacket", conductor: "driver",
+  contesto: "I answer", contradice: "contradicts", cortos: "short", crucen: "(they) cross", cruzar: "to cross",
+  "cuánta": "how much", "cuántas": "how many", "código": "code", "deberían": "(they) should", dejar: "to leave",
+  dejo: "I leave", demuestra: "shows / proves", "demás": "the others / the rest", derecho: "straight ahead / right",
+  despacio: "slowly", direccional: "turn signal (Col.)", distancia: "distance", duplica: "(you) double", ejemplo: "example",
+  elementos: "items / elements", encendidas: "on (switched on)", enciende: "comes on / turns on", especialmente: "especially",
+  estacionar: "to park", estos: "these", frenos: "brakes", frente: "front (de frente: oncoming)", haya: "there is (subj.)",
+  incluso: "even", intermitente: "flashing", "intersección": "intersection", "km/h": "kilometers per hour", llantas: "tires",
+  llegue: "(I) arrive (subj.)", llevar: "to carry", luces: "lights", "límites": "limits", manejo: "I drive", manera: "way / manner",
+  mayor: "older / greater", motociclista: "motorcyclist", motor: "engine", motos: "motorbikes", "mínima": "minimum",
+  nacional: "national", ni: "nor / or", nivel: "level", normal: "normal", obligatorio: "mandatory", obra: "roadwork / construction",
+  otra: "other / another", otros: "other", par: "pair / couple", paro: "I stop", pasa: "happens / goes", peatones: "pedestrians",
+  perfectamente: "perfectly", persona: "person", pitar: "to honk", pito: "horn (Col.)", poner: "to put", pongo: "I put (on)",
+  "prelación": "priority / right of way", prevalece: "prevails / ranks above", primera: "first", primero: "first",
+  provoca: "provokes", quitarse: "to get out of (the way)", "recalentó": "overheated", redonda: "round",
+  reflectiva: "reflective", reflectivas: "reflective", respeto: "I respect", responder: "to respond / react", revisar: "to check",
+  "sanción": "penalty / sanction", seguir: "to keep going / continue", "según": "according to", sirve: "is it for / serves",
+  sirven: "are they for / serve", sistema: "system", sistemas: "systems", "sueño": "sleepiness / sleep", tablero: "dashboard",
+  tacos: "wheel chocks", todas: "all", tomarme: "to have / drink (myself)", tranquilo: "calm", transitoria: "temporary",
+  trayectos: "trips / journeys", triangulares: "triangular", ve: "sees"
 };
 
 /* Drop a leading Spanish article so cloze options/answers line up. */
@@ -4793,116 +4817,268 @@ function endConfuse() {
 }
 
 /* ============================================================
-   DRIVING THEORY TEST — practice for the Colombian license exam
-   (Codigo Nacional de Transito). Questions are in Spanish; long-press a
-   word for its meaning or toggle English. Mock exam = timed, feedback at
-   the end, pass mark 80%. Practice = instant feedback + explanation.
+   DRIVING THEORY TEST — practice for the Colombian license exam.
+   Format follows Resolución 20253040037125 de 2025 (CALE theory exam):
+   40 questions = 28 knowledge (10 Movilidad segura y sostenible, 6 Normas
+   de tránsito, 6 Señalización e infraestructura, 6 El vehículo) + 12
+   attitude statements (Muy en desacuerdo … Muy de acuerdo), 70 minutes,
+   pass = 80% in knowledge AND 80% in attitudes, scored independently.
+   The official ANSV question bank is not public (its copying is
+   prohibited), so these are ORIGINAL questions; facts and article numbers
+   are from the Código Nacional de Tránsito (Ley 769 de 2002, as amended).
    ============================================================ */
-// [question es, question en, [[correct es, en], [wrong es, en], [wrong es, en]], why (English)]
-const DRIVE_QS = [
-  ["¿Qué significa la luz amarilla del semáforo?", "What does the yellow traffic light mean?",
-    [["Precaución: prepárese para detenerse", "Caution: get ready to stop"], ["Acelere para pasar rápido", "Speed up to get through"], ["Puede seguir sin mirar", "Keep going without looking"]],
-    "Yellow warns that the light is about to turn red: slow down and stop if you can do it safely."],
-  ["¿Qué forma tiene la señal de PARE?", "What shape is the STOP sign?",
-    [["Un octágono rojo", "A red octagon"], ["Un triángulo amarillo", "A yellow triangle"], ["Un círculo azul", "A blue circle"]],
-    "PARE (stop) is always a red octagon."],
-  ["Ante una señal de PARE, usted debe:", "At a STOP sign, you must:",
-    [["Detenerse por completo y luego seguir con cuidado", "Stop completely, then continue carefully"], ["Reducir la velocidad sin detenerse", "Slow down without stopping"], ["Tocar el pito y seguir", "Honk and keep going"]],
-    "At PARE you must come to a complete stop, look, and only then continue."],
-  ["¿Cómo son las señales preventivas?", "What do warning signs look like?",
-    [["Amarillas, en forma de rombo", "Yellow and diamond-shaped"], ["Rojas y redondas", "Red and round"], ["Verdes y rectangulares", "Green and rectangular"]],
-    "Warning signs (preventivas) are yellow diamonds with a black symbol: curves, crossings, slopes…"],
-  ["¿Qué indican las señales reglamentarias?", "What do regulatory signs indicate?",
-    [["Prohibiciones y obligaciones", "Prohibitions and obligations"], ["Lugares turísticos", "Tourist spots"], ["Distancias a otras ciudades", "Distances to other cities"]],
-    "Regulatory signs (reglamentarias), mostly round with a red border, are rules you must obey."],
-  ["¿Cuál es la velocidad máxima en una zona escolar?", "What is the speed limit in a school zone?",
-    [["30 km/h", "30 km/h"], ["60 km/h", "60 km/h"], ["80 km/h", "80 km/h"]],
-    "School and residential zones have a 30 km/h limit."],
-  ["¿Cuál es la velocidad máxima general en la ciudad?", "What is the general speed limit in the city?",
-    [["50 km/h", "50 km/h"], ["80 km/h", "80 km/h"], ["100 km/h", "100 km/h"]],
-    "Since 2022 (Ley 2251) the general urban limit is 50 km/h unless signs say otherwise."],
-  ["¿Por qué lado se debe adelantar a otro vehículo?", "On which side must you overtake another vehicle?",
-    [["Por la izquierda", "On the left"], ["Por la derecha", "On the right"], ["Por la berma", "On the shoulder"]],
-    "You always overtake on the left, never on the right or on the shoulder (berma)."],
-  ["¿Qué significa una línea amarilla continua en el centro de la vía?", "What does a solid yellow center line mean?",
-    [["Prohibido adelantar", "No overtaking"], ["Puede adelantar con cuidado", "You may overtake carefully"], ["Zona de parqueo", "Parking zone"]],
-    "A solid line may not be crossed to overtake; a dashed line allows it when it is safe."],
-  ["¿Quién tiene la prioridad en una glorieta?", "Who has priority in a roundabout?",
-    [["Los vehículos que ya están en la glorieta", "Vehicles already in the roundabout"], ["Los vehículos que van a entrar", "Vehicles about to enter"], ["El vehículo más grande", "The biggest vehicle"]],
-    "Vehicles already circulating in the roundabout (glorieta) have priority; yield before entering."],
-  ["Un peatón está cruzando por la cebra. ¿Qué debe hacer?", "A pedestrian is crossing at the zebra crossing. What must you do?",
-    [["Detenerse y dejarlo pasar", "Stop and let them cross"], ["Tocar el pito para que se apure", "Honk so they hurry"], ["Pasar por detrás de él", "Drive around behind them"]],
-    "Pedestrians on a zebra crossing (cebra) always have priority."],
-  ["Escucha la sirena de una ambulancia detrás de usted. ¿Qué hace?", "You hear an ambulance siren behind you. What do you do?",
-    [["Orillarse a la derecha y cederle el paso", "Pull over to the right and let it pass"], ["Acelerar para no estorbar", "Speed up to stay out of the way"], ["Frenar en seco en su carril", "Brake hard in your lane"]],
-    "Move to the right and let emergency vehicles pass."],
-  ["¿Cuánto alcohol puede tomar antes de manejar?", "How much alcohol can you drink before driving?",
-    [["Nada: las sanciones empiezan con muy poco", "None: penalties start at very low levels"], ["Dos cervezas", "Two beers"], ["Una copa de vino", "One glass of wine"]],
-    "Colombia is very strict (Ley 1696 de 2013): penalties start at very low alcohol levels, so the only safe amount is zero."],
-  ["¿Qué documentos debe tener vigentes para manejar?", "Which documents must be valid for you to drive?",
-    [["Licencia de conducción, licencia de tránsito y SOAT", "Driver’s license, vehicle registration and SOAT"], ["Solo la cédula", "Only your ID card"], ["El pasaporte y una foto", "Your passport and a photo"]],
-    "You need a valid driver’s license, the vehicle registration (licencia de tránsito) and SOAT, plus the técnico-mecánica when the vehicle requires it."],
-  ["¿Qué es el SOAT?", "What is SOAT?",
-    [["El seguro obligatorio para accidentes de tránsito", "Mandatory traffic-accident insurance"], ["Un tipo de multa", "A kind of fine"], ["El examen de la vista", "The eye exam"]],
-    "SOAT is the mandatory insurance that covers injuries in traffic accidents. Driving without it gets you a fine."],
-  ["¿Qué es la revisión técnico-mecánica?", "What is the técnico-mecánica inspection?",
-    [["Una inspección del estado del vehículo", "An inspection of the vehicle’s condition"], ["Un curso de manejo", "A driving course"], ["El pago del peaje", "Paying the toll"]],
-    "The técnico-mecánica checks brakes, lights, tires and emissions. It is required periodically once a vehicle is a few years old."],
-  ["¿Qué es el pico y placa?", "What is pico y placa?",
-    [["Una restricción según el último número de la placa", "A restriction based on the last digit of the plate"], ["Un impuesto anual", "An annual tax"], ["Una zona para parquear gratis", "A free parking zone"]],
-    "In Medellín, pico y placa restricts driving at certain hours depending on the last digit of your plate."],
-  ["¿Puede usar el celular mientras maneja?", "Can you use your phone while driving?",
-    [["Solo con manos libres", "Only hands-free"], ["Sí, si va despacio", "Yes, if you drive slowly"], ["Sí, en un semáforo en rojo", "Yes, at a red light"]],
-    "Holding the phone while driving is prohibited, even when stopped at a red light. Only hands-free use is allowed."],
-  ["¿Quiénes deben usar el cinturón de seguridad?", "Who must wear a seat belt?",
-    [["El conductor y todos los pasajeros", "The driver and all passengers"], ["Solo el conductor", "Only the driver"], ["Solo en carretera", "Only on the highway"]],
-    "Everyone in the vehicle must wear a seat belt."],
-  ["¿Dónde debe viajar un niño de ocho años?", "Where must an eight-year-old child ride?",
-    [["En el asiento de atrás", "In the back seat"], ["En el asiento de adelante", "In the front seat"], ["En las piernas de un adulto", "On an adult’s lap"]],
-    "Children under 10 may not ride in the front seat."],
-  ["En una moto, ¿quién debe usar casco?", "On a motorcycle, who must wear a helmet?",
-    [["El conductor y el acompañante", "The rider and the passenger"], ["Solo el conductor", "Only the rider"], ["Nadie, en la ciudad", "Nobody, in the city"]],
-    "On a motorcycle both the rider and the passenger must wear a helmet."],
-  ["¿Qué categoría de licencia necesita para manejar un carro particular?", "Which license category do you need to drive a private car?",
-    [["B1", "B1"], ["A2", "A2"], ["C1", "C1"]],
-    "A1/A2 are for motorcycles, B1 is for private cars, and C1 is for public-service cars like taxis."],
-  ["¿A qué número llama en una emergencia en Colombia?", "Which number do you call in an emergency in Colombia?",
-    [["123", "123"], ["911", "911"], ["112", "112"]],
-    "123 is Colombia’s national emergency line (police, ambulance, fire)."],
-  ["Tiene un accidente y hay heridos. ¿Qué debe hacer?", "You have an accident and people are injured. What must you do?",
-    [["Llamar al 123 y no mover a los heridos", "Call 123 and do not move the injured"], ["Irse antes de que llegue la policía", "Leave before the police arrive"], ["Mover los carros y seguir", "Move the cars and carry on"]],
-    "Never leave the scene. Call 123, protect the area, and do not move the injured unless they are in danger."],
-  ["¿Qué significa una flecha verde en el semáforo?", "What does a green arrow on the traffic light mean?",
-    [["Puede girar en esa dirección", "You may turn that way"], ["Debe detenerse", "You must stop"], ["Prohibido girar", "No turning"]],
-    "A green arrow allows you to turn in that direction."],
-  ["¿Dónde está prohibido parquear?", "Where is parking prohibited?",
-    [["Sobre el andén o frente a un garaje", "On the sidewalk or in front of a driveway"], ["En un parqueadero público", "In a public parking lot"], ["En su propio garaje", "In your own garage"]],
-    "You may not park on the sidewalk (andén), in front of driveways, at corners or on crosswalks."],
-  ["Un agente de tránsito le indica algo distinto al semáforo. ¿A quién obedece?", "A traffic officer signals something different from the traffic light. Whom do you obey?",
-    [["Al agente", "The officer"], ["Al semáforo", "The traffic light"], ["A ninguno", "Neither"]],
-    "A traffic officer’s (agente de tránsito) signals take priority over traffic lights and signs."],
-  ["¿Qué es un comparendo?", "What is a comparendo?",
-    [["Una orden por una infracción de tránsito", "A ticket for a traffic violation"], ["Un permiso para parquear", "A parking permit"], ["Un descuento en el peaje", "A toll discount"]],
-    "A comparendo is the ticket an officer gives you for an infraction; the multa is the fine you then pay."],
-  ["¿Qué debe hacer antes de cambiar de carril?", "What must you do before changing lanes?",
-    [["Mirar los espejos y poner la direccional", "Check the mirrors and use the turn signal"], ["Tocar el pito", "Honk"], ["Frenar fuerte", "Brake hard"]],
-    "Check your mirrors and blind spot and use the turn signal (direccional) before changing lanes."],
-  ["¿Qué significa un triángulo con borde rojo y la punta hacia abajo?", "What does a triangle with a red border, pointing down, mean?",
-    [["Ceda el paso", "Yield"], ["Pare", "Stop"], ["Prohibido girar", "No turning"]],
-    "An upside-down triangle with a red border means CEDA EL PASO (yield)."],
-  ["Está lloviendo fuerte. ¿Qué debe hacer?", "It is raining hard. What must you do?",
-    [["Reducir la velocidad y dejar más distancia", "Slow down and leave more distance"], ["Prender las estacionarias y seguir igual", "Turn on the hazard lights and carry on"], ["Ir más cerca del carro de adelante", "Follow the car ahead more closely"]],
-    "Rain reduces grip and visibility: slow down and leave more distance."],
-  ["¿Puede pasar un semáforo en rojo si no viene nadie?", "Can you go through a red light if nobody is coming?",
-    [["No, nunca", "No, never"], ["Sí, de noche", "Yes, at night"], ["Sí, si toca el pito", "Yes, if you honk"]],
-    "A red light means stop, always: no exceptions."]
+const DRIVE_TOPICS = [
+  ["mov", "🛡️ Movilidad segura", "Safe & sustainable mobility"],
+  ["norm", "📜 Normas de tránsito", "Traffic rules"],
+  ["sen", "🚦 Señalización", "Signs & road infrastructure"],
+  ["veh", "🔧 El vehículo", "The vehicle"],
+  ["att", "🧠 Actitudes", "Attitudes"]
 ];
-const DRIVE_EXAM_N = 20, DRIVE_EXAM_MIN = 20, DRIVE_PRACTICE_N = 10, DRIVE_PASS = 0.8;
+const DRIVE_EXAM_MIX = { mov: 10, norm: 6, sen: 6, veh: 6, att: 12 };
+const DRIVE_EXAM_MIN = 70, DRIVE_PRACTICE_N = 10, DRIVE_PASS = 0.8;
+const ATT_OPTS = [["Muy en desacuerdo", "Strongly disagree"], ["En desacuerdo", "Disagree"], ["De acuerdo", "Agree"], ["Muy de acuerdo", "Strongly agree"]];
+
+// Knowledge: { t, q, en, o: [[correct es, en], [wrong es, en], [wrong es, en]], why }
+// Attitude:  { t: "att", q, en, good: "agree" | "disagree", why }
+const DRIVE_QS = [
+  // ---------- Movilidad segura y sostenible ----------
+  { t: "mov", q: "¿Desde qué nivel de alcohol en la sangre hay sanción para un conductor?", en: "From what blood alcohol level is a driver penalized?",
+    o: [["Desde 20 mg por cada 100 ml (grado cero)", "From 20 mg per 100 ml (grade zero)"], ["Desde 80 mg por cada 100 ml", "From 80 mg per 100 ml"], ["Solo si el conductor está borracho", "Only if the driver is drunk"]],
+    why: "Ley 1696 de 2013: sanctions start at grado cero (20–39 mg of ethanol per 100 ml of blood), with license suspension and the vehicle immobilized. In practice: if you drink, do not drive." },
+  { t: "mov", q: "¿Cuándo puede usar el celular mientras maneja?", en: "When may you use your phone while driving?",
+    o: [["Solo con un dispositivo de manos libres", "Only with a hands-free device"], ["Cuando va despacio", "When driving slowly"], ["Cuando está en un semáforo en rojo", "When stopped at a red light"]],
+    why: "Art. 131, infraction C.38: using a phone while driving is fined unless you use hands-free accessories." },
+  { t: "mov", q: "¿Quiénes deben usar el cinturón de seguridad?", en: "Who must wear a seat belt?",
+    o: [["El conductor y todos los ocupantes", "The driver and all occupants"], ["Solo el conductor", "Only the driver"], ["Solo en carretera", "Only on the highway"]],
+    why: "Art. 82 requires it for the driver and front-seat passengers, and infraction C.06 fines any occupant who does not wear it." },
+  { t: "mov", q: "¿Dónde debe viajar un niño de ocho años?", en: "Where must an eight-year-old child ride?",
+    o: [["En el asiento de atrás", "In the back seat"], ["En el asiento de adelante", "In the front seat"], ["En las piernas de un adulto", "On an adult’s lap"]],
+    why: "Art. 82: children under 10 may not ride in the front seat." },
+  { t: "mov", q: "En una moto, ¿quién debe usar casco?", en: "On a motorcycle, who must wear a helmet?",
+    o: [["El conductor y el acompañante", "The rider and the passenger"], ["Solo el conductor", "Only the rider"], ["Nadie, en la ciudad", "Nobody, in the city"]],
+    why: "Arts. 94 and 96: both the rider and the passenger must wear a helmet; without it the motorcycle is immobilized." },
+  { t: "mov", q: "A 70 km/h, ¿qué distancia mínima debe dejar con el vehículo de adelante?", en: "At 70 km/h, what minimum distance must you leave to the vehicle ahead?",
+    o: [["25 metros", "25 meters"], ["10 metros", "10 meters"], ["5 metros", "5 meters"]],
+    why: "Art. 108: up to 30 km/h → 10 m; 30–60 km/h → 20 m; 60–80 km/h → 25 m; over 80 km/h → 30 m. Leave more in rain or bad conditions." },
+  { t: "mov", q: "A 50 km/h, ¿qué distancia mínima debe dejar con el vehículo de adelante?", en: "At 50 km/h, what minimum distance must you leave to the vehicle ahead?",
+    o: [["20 metros", "20 meters"], ["10 metros", "10 meters"], ["50 metros", "50 meters"]],
+    why: "Art. 108: up to 30 km/h → 10 m; 30–60 km/h → 20 m; 60–80 km/h → 25 m; over 80 km/h → 30 m." },
+  { t: "mov", q: "¿Quién debe cruzar la calle acompañado de una persona mayor de 16 años?", en: "Who must cross the street accompanied by someone over 16?",
+    o: [["Un niño menor de seis años", "A child under six"], ["Un adolescente de 15 años", "A 15-year-old"], ["Cualquier peatón de noche", "Any pedestrian at night"]],
+    why: "Art. 59: children under six (and also people under the influence, the elderly, or blind people) must cross accompanied by someone over 16." },
+  { t: "mov", q: "Tiene un accidente y hay heridos. ¿Qué debe hacer?", en: "You have an accident and people are injured. What must you do?",
+    o: [["Quedarse, llamar al 123 y no mover a los heridos", "Stay, call 123 and do not move the injured"], ["Irse antes de que llegue la policía", "Leave before the police arrive"], ["Mover los carros y seguir", "Move the cars and carry on"]],
+    why: "123 is Colombia’s national emergency line. Never leave the scene; protect the area and do not move the injured unless they are in immediate danger." },
+  { t: "mov", q: "Está lloviendo fuerte. ¿Qué debe hacer?", en: "It is raining hard. What must you do?",
+    o: [["Reducir la velocidad y dejar más distancia", "Slow down and leave more distance"], ["Prender las estacionarias y seguir igual", "Turn on the hazard lights and carry on"], ["Ir más cerca del carro de adelante", "Follow the car ahead more closely"]],
+    why: "Art. 108 says following distances must be adjusted to road and weather conditions: in rain, slow down and leave more space." },
+  { t: "mov", q: "Si duplica la velocidad, ¿qué pasa con la distancia que necesita para frenar?", en: "If you double your speed, what happens to the distance you need to brake?",
+    o: [["Aumenta mucho más del doble", "It grows to much more than double"], ["Sigue igual", "It stays the same"], ["Se reduce a la mitad", "It is cut in half"]],
+    why: "Braking distance grows with the square of speed: at double the speed you need about four times the distance to stop." },
+  { t: "mov", q: "Siente mucho sueño mientras maneja en carretera. ¿Qué debe hacer?", en: "You feel very sleepy while driving on the highway. What should you do?",
+    o: [["Parar en un lugar seguro y descansar", "Stop somewhere safe and rest"], ["Abrir la ventana y seguir", "Open the window and keep going"], ["Acelerar para llegar más rápido", "Speed up to arrive sooner"]],
+    why: "Fatigue slows your reactions like alcohol does. The only real fix is to stop safely and rest." },
+  { t: "mov", q: "¿Cuándo debe usar chaleco o chaqueta reflectiva un motociclista?", en: "When must a motorcyclist wear a reflective vest or jacket?",
+    o: [["Entre las 6 de la tarde y las 6 de la mañana, y con mala visibilidad", "Between 6 p.m. and 6 a.m., and in poor visibility"], ["Solo en carretera", "Only on the highway"], ["Nunca, es opcional", "Never, it is optional"]],
+    why: "Art. 94: reflective vests or jackets must be visible between 18:00 and 6:00 and whenever visibility is poor." },
+  { t: "mov", q: "Antes de girar a la derecha en la ciudad, ¿qué debe revisar especialmente?", en: "Before turning right in the city, what must you especially check?",
+    o: [["Motos y bicicletas en el punto ciego", "Motorbikes and bicycles in your blind spot"], ["La emisora de radio", "The radio station"], ["El nivel de gasolina", "The fuel level"]],
+    why: "Motorcycles and bicycles ride on the right (art. 94) and easily hide in your blind spot. Check the mirrors and turn your head before turning." },
+
+  // ---------- Normas de tránsito ----------
+  { t: "norm", q: "¿Por qué lado se debe adelantar a otro vehículo?", en: "On which side must you overtake another vehicle?",
+    o: [["Por la izquierda", "On the left"], ["Por la derecha", "On the right"], ["Por la berma", "On the shoulder"]],
+    why: "Art. 68: overtake using the lane on your left. Overtaking on the shoulder (berma), in a tunnel, on a bridge or on a curve is infraction D.6." },
+  { t: "norm", q: "¿Dónde está prohibido adelantar?", en: "Where is overtaking prohibited?",
+    o: [["En curvas, intersecciones y cerca de pasos peatonales", "On curves, at intersections and near crosswalks"], ["En una recta con buena visibilidad", "On a straight road with good visibility"], ["En una vía de doble calzada", "On a divided highway"]],
+    why: "Art. 73 lists intersections, curves or slopes, the vicinity of crosswalks and solid center lines; infraction D.6 adds bridges, tunnels and the shoulder." },
+  { t: "norm", q: "¿Quién tiene la prelación en una glorieta?", en: "Who has priority in a roundabout?",
+    o: [["Los vehículos que ya están en la glorieta", "Vehicles already in the roundabout"], ["Los vehículos que van a entrar", "Vehicles about to enter"], ["El vehículo más grande", "The biggest vehicle"]],
+    why: "Art. 70: a vehicle inside a roundabout (glorieta) has priority over those entering, as long as it is moving." },
+  { t: "norm", q: "En una intersección sin señales ni semáforo, ¿quién tiene la prelación?", en: "At an intersection with no signs or lights, who has priority?",
+    o: [["El vehículo que viene por la derecha", "The vehicle coming from the right"], ["El vehículo más rápido", "The fastest vehicle"], ["El que pite primero", "Whoever honks first"]],
+    why: "Art. 70: at intersections without signs (except roundabouts) the vehicle on the right has priority." },
+  { t: "norm", q: "Va a girar a la izquierda y viene un carro de frente que sigue derecho. ¿Quién pasa primero?", en: "You are turning left and an oncoming car is going straight. Who goes first?",
+    o: [["El que sigue derecho", "The one going straight"], ["Usted, porque ya puso la direccional", "You, because you already signaled"], ["El que llegue primero", "Whoever gets there first"]],
+    why: "Art. 70: when one vehicle turns left, the oncoming vehicle going straight has priority." },
+  { t: "norm", q: "Escucha la sirena de una ambulancia detrás de usted. ¿Qué hace?", en: "You hear an ambulance siren behind you. What do you do?",
+    o: [["Orillarse a la derecha y detenerse", "Pull over to the right and stop"], ["Acelerar para no estorbar", "Speed up to stay out of the way"], ["Frenar en seco en su carril", "Brake hard in your lane"]],
+    why: "Art. 64: give way to emergency vehicles by pulling over to the right side of the road and stopping." },
+  { t: "norm", q: "¿Cuál es la velocidad máxima general en la ciudad?", en: "What is the general speed limit in the city?",
+    o: [["50 km/h", "50 km/h"], ["80 km/h", "80 km/h"], ["100 km/h", "100 km/h"]],
+    why: "Art. 106 (as changed by Ley 2251 de 2022): the urban limit may not exceed 50 km/h unless a road section is specifically signed higher." },
+  { t: "norm", q: "¿Cuál es la velocidad máxima en una zona escolar?", en: "What is the speed limit in a school zone?",
+    o: [["30 km/h", "30 km/h"], ["60 km/h", "60 km/h"], ["80 km/h", "80 km/h"]],
+    why: "Art. 106: school and residential zones have a limit of up to 30 km/h." },
+  { t: "norm", q: "¿Cuál es la velocidad máxima en una carretera nacional, si no hay otra señal?", en: "What is the speed limit on a national highway, if there is no other sign?",
+    o: [["90 km/h", "90 km/h"], ["120 km/h", "120 km/h"], ["60 km/h", "60 km/h"]],
+    why: "Art. 107: on national and departmental roads the cap is 90 km/h; 120 km/h is allowed only on divided highways without pedestrian crossings." },
+  { t: "norm", q: "¿Puede girar a la derecha con el semáforo en rojo?", en: "May you turn right on a red light?",
+    o: [["Sí, si no hay señal que lo prohíba y respetando al peatón", "Yes, unless a sign prohibits it, and yielding to pedestrians"], ["No, nunca", "No, never"], ["Sí, sin detenerse", "Yes, without stopping"]],
+    why: "Art. 118: a right turn on red is allowed, giving priority to pedestrians, unless a special sign prohibits it." },
+  { t: "norm", q: "¿A qué distancia mínima de una intersección puede estacionar en la ciudad?", en: "How far from an intersection must you be to park in the city?",
+    o: [["5 metros", "5 meters"], ["1 metro", "1 meter"], ["50 centímetros", "50 centimeters"]],
+    why: "Art. 75: park no more than 30 cm from the curb and at least 5 m from the intersection." },
+  { t: "norm", q: "¿Dónde está prohibido parquear?", en: "Where is parking prohibited?",
+    o: [["Sobre el andén o frente a un hidrante", "On the sidewalk or in front of a fire hydrant"], ["En un parqueadero público", "In a public parking lot"], ["En su propio garaje", "In your own garage"]],
+    why: "Art. 76 prohibits parking on sidewalks and green areas, on curves, in double rows, and in front of hydrants and driveways." },
+  { t: "norm", q: "En la ciudad, ¿con cuánta anticipación debe poner la direccional antes de girar?", en: "In the city, how far ahead must you signal before turning?",
+    o: [["Al menos 30 metros antes", "At least 30 meters before"], ["Justo al girar", "Right as you turn"], ["No es necesario", "It is not necessary"]],
+    why: "Art. 67: signal at least 30 m before turning in urban areas and 60 m on highways. Not signaling is infraction C.07." },
+  { t: "norm", q: "¿Entre qué horas deben ir encendidas las luces del carro?", en: "Between what hours must your car lights be on?",
+    o: [["Desde las 6 de la tarde hasta las 6 de la mañana", "From 6 p.m. to 6 a.m."], ["Solo después de medianoche", "Only after midnight"], ["Solo en carretera", "Only on the highway"]],
+    why: "Art. 86: lights on from 18:00 to 6:00 and whenever visibility is poor; in the city use low beams (luz media)." },
+  { t: "norm", q: "¿Qué documentos debe tener vigentes para manejar?", en: "Which documents must be valid for you to drive?",
+    o: [["Licencia de conducción, licencia de tránsito y SOAT", "Driver’s license, vehicle registration and SOAT"], ["Solo la cédula", "Only your ID card"], ["El pasaporte y una foto", "Your passport and a photo"]],
+    why: "Art. 34: no vehicle may circulate without its licencia de tránsito; art. 42: SOAT is mandatory; infraction B.1: driving without carrying your license. Authorities can also check them digitally (art. 17)." },
+  { t: "norm", q: "¿Qué es el pico y placa?", en: "What is pico y placa?",
+    o: [["Una restricción según el último número de la placa", "A restriction based on the last digit of the plate"], ["Un impuesto anual", "An annual tax"], ["Una zona para parquear gratis", "A free parking zone"]],
+    why: "In Medellín it restricts driving at certain hours depending on your plate. Driving at prohibited hours is infraction C.14 and the vehicle is immobilized." },
+
+  // ---------- Señalización e infraestructura ----------
+  { t: "sen", q: "¿Qué significa la luz amarilla del semáforo?", en: "What does the yellow traffic light mean?",
+    o: [["No arrancar ni acelerar: prepararse para detenerse", "Do not start or speed up: get ready to stop"], ["Acelerar para pasar rápido", "Speed up to get through"], ["Seguir sin mirar", "Keep going without looking"]],
+    why: "Art. 118: you must not start moving on amber, nor increase your speed during it." },
+  { t: "sen", q: "¿Qué forma tiene la señal de PARE?", en: "What shape is the STOP sign?",
+    o: [["Un octágono rojo", "A red octagon"], ["Un triángulo amarillo", "A yellow triangle"], ["Un círculo azul", "A blue circle"]],
+    why: "PARE (stop) is always a red octagon, so you can recognize it even from behind." },
+  { t: "sen", q: "Ante una señal de PARE, usted debe:", en: "At a STOP sign, you must:",
+    o: [["Detenerse por completo y luego seguir con cuidado", "Stop completely, then continue carefully"], ["Reducir la velocidad sin detenerse", "Slow down without stopping"], ["Tocar el pito y seguir", "Honk and keep going"]],
+    why: "At PARE you must stop completely. Not stopping is infraction D.4, one of the most expensive fines." },
+  { t: "sen", q: "¿Cómo son las señales preventivas?", en: "What do warning signs look like?",
+    o: [["Amarillas, en forma de rombo", "Yellow and diamond-shaped"], ["Rojas y redondas", "Red and round"], ["Verdes y rectangulares", "Green and rectangular"]],
+    why: "Warning signs (preventivas) are yellow diamonds with a black symbol: curves, crossings, slopes…" },
+  { t: "sen", q: "¿Qué indican las señales reglamentarias?", en: "What do regulatory signs indicate?",
+    o: [["Prohibiciones y obligaciones", "Prohibitions and obligations"], ["Lugares turísticos", "Tourist spots"], ["Distancias a otras ciudades", "Distances to other cities"]],
+    why: "Regulatory signs (reglamentarias), mostly round with a red border, are rules you must obey." },
+  { t: "sen", q: "¿Qué indica una señal redonda con borde rojo y un número, por ejemplo 30?", en: "What does a round sign with a red border and a number, e.g. 30, indicate?",
+    o: [["La velocidad máxima permitida", "The maximum speed allowed"], ["La distancia al próximo pueblo", "The distance to the next town"], ["El número de la vía", "The road number"]],
+    why: "It is a regulatory sign: the number is the maximum speed in km/h." },
+  { t: "sen", q: "¿Qué significa un triángulo con borde rojo y la punta hacia abajo?", en: "What does a triangle with a red border, pointing down, mean?",
+    o: [["Ceda el paso", "Yield"], ["Pare", "Stop"], ["Prohibido girar", "No turning"]],
+    why: "An upside-down triangle with a red border means CEDA EL PASO (yield)." },
+  { t: "sen", q: "¿Qué significa una línea amarilla continua en el centro de la vía?", en: "What does a solid yellow center line mean?",
+    o: [["Prohibido adelantar", "No overtaking"], ["Puede adelantar con cuidado", "You may overtake carefully"], ["Zona de parqueo", "Parking zone"]],
+    why: "Art. 73: overtaking is prohibited where there is a solid center line; a dashed line allows it when it is safe." },
+  { t: "sen", q: "¿Qué significa un semáforo en rojo intermitente?", en: "What does a flashing red light mean?",
+    o: [["Lo mismo que una señal de PARE", "The same as a STOP sign"], ["Que puede seguir sin frenar", "That you can go on without braking"], ["Que el semáforo está dañado y no importa", "That the light is broken and does not matter"]],
+    why: "Art. 118: a flashing red light is treated as a PARE sign. Flashing yellow is used on the road that has priority." },
+  { t: "sen", q: "¿Qué significa un semáforo en amarillo intermitente?", en: "What does a flashing yellow light mean?",
+    o: [["Su vía tiene prelación, pero debe pasar con precaución", "Your road has priority, but proceed with caution"], ["Debe detenerse por completo", "You must stop completely"], ["Está prohibido seguir", "You may not continue"]],
+    why: "Art. 118: flashing yellow is used on roads with priority (go carefully); flashing red, on the roads that cross them (treat as PARE)." },
+  { t: "sen", q: "¿Qué orden prevalece sobre todas las demás señales?", en: "Which instruction ranks above all other signals?",
+    o: [["Las señales y órdenes de un agente de tránsito", "A traffic officer’s signals and orders"], ["Los semáforos", "Traffic lights"], ["Las líneas pintadas en la vía", "Lines painted on the road"]],
+    why: "Art. 111: first a traffic officer’s orders, then temporary signs, then traffic lights, then vertical signs, then road markings." },
+  { t: "sen", q: "Una señal transitoria de obra contradice el semáforo. ¿Cuál obedece?", en: "A temporary roadwork sign contradicts the traffic light. Which do you obey?",
+    o: [["La señal transitoria", "The temporary sign"], ["El semáforo", "The traffic light"], ["La que más le convenga", "Whichever suits you"]],
+    why: "Art. 111: temporary signs rank above traffic lights, vertical signs and road markings; only an officer’s orders rank higher." },
+  { t: "sen", q: "¿Puede seguir derecho con el semáforo en rojo si no viene nadie?", en: "May you go straight through a red light if nobody is coming?",
+    o: [["No: debe detenerse", "No: you must stop"], ["Sí, de noche", "Yes, at night"], ["Sí, si toca el pito", "Yes, if you honk"]],
+    why: "Infraction D.4: not stopping at a red light, a PARE sign or a flashing red light (30 daily minimum wages)." },
+
+  // ---------- El vehículo ----------
+  { t: "veh", q: "¿Cuál de estos elementos es obligatorio en el equipo de carretera?", en: "Which of these items is required in the roadside kit?",
+    o: [["Un extintor", "A fire extinguisher"], ["Un GPS", "A GPS"], ["Una nevera portátil", "A portable cooler"]],
+    why: "Art. 30: a jack, a lug wrench (cruceta), two reflective triangles, a first-aid kit, a fire extinguisher, two wheel chocks, basic tools, a spare tire and a flashlight." },
+  { t: "veh", q: "¿Cuántas señales triangulares reflectivas debe llevar en el carro?", en: "How many reflective warning triangles must you carry?",
+    o: [["Dos", "Two"], ["Una", "One"], ["Ninguna", "None"]],
+    why: "Art. 30: the roadside kit includes two reflective triangle signs (or flashing yellow lamps)." },
+  { t: "veh", q: "¿Para qué sirven los tacos del equipo de carretera?", en: "What are the chocks in the roadside kit for?",
+    o: [["Para bloquear las llantas y que el carro no se mueva", "To block the wheels so the car does not move"], ["Para limpiar el parabrisas", "To clean the windshield"], ["Para medir el aceite", "To check the oil"]],
+    why: "Art. 30 requires two chocks (tacos) to block the vehicle, for example when changing a tire on a slope." },
+  { t: "veh", q: "Según el código, ¿qué sistemas deben funcionar perfectamente en su vehículo?", en: "According to the code, which systems must work perfectly in your vehicle?",
+    o: [["Frenos, dirección, suspensión, luces y pito", "Brakes, steering, suspension, lights and horn"], ["Solo el aire acondicionado", "Only the air conditioning"], ["La radio y el GPS", "The radio and the GPS"]],
+    why: "Art. 28: brakes, steering, suspension, visual and audible signals and exhaust must work perfectly; tires, windows and mirrors must be in good condition." },
+  { t: "veh", q: "¿Qué es la revisión técnico-mecánica?", en: "What is the técnico-mecánica inspection?",
+    o: [["Una inspección del estado del vehículo", "An inspection of the vehicle’s condition"], ["Un curso de manejo", "A driving course"], ["El pago del peaje", "Paying the toll"]],
+    why: "Art. 51: it checks the body, emissions, mechanical and electrical systems, lights, brakes, tires and safety elements. Skipping it is infraction C.35 and the vehicle is immobilized." },
+  { t: "veh", q: "Un carro particular nuevo, ¿cuándo hace su primera revisión técnico-mecánica?", en: "When does a new private car get its first técnico-mecánica?",
+    o: [["A los 5 años de matriculado", "5 years after registration"], ["Al mes de comprarlo", "One month after buying it"], ["Nunca", "Never"]],
+    why: "Under current rules (Ley 2294 de 2023), new private cars have their first inspection at 5 years; new motorcycles at 2 years. After that it is periodic." },
+  { t: "veh", q: "¿Qué es el SOAT?", en: "What is SOAT?",
+    o: [["El seguro obligatorio para accidentes de tránsito", "Mandatory traffic-accident insurance"], ["Un tipo de multa", "A kind of fine"], ["El examen de la vista", "The eye exam"]],
+    why: "Art. 42: every vehicle must have valid SOAT. Driving without it is infraction D.2 and the vehicle is immobilized." },
+  { t: "veh", q: "¿Cuándo se puede usar el pito?", en: "When may you use the horn?",
+    o: [["Solo para prevenir accidentes o en emergencias", "Only to prevent accidents or in emergencies"], ["Para saludar a los amigos", "To greet friends"], ["Para que el carro de adelante arranque", "To make the car ahead move"]],
+    why: "Art. 104: the horn may be used only to prevent accidents and in emergencies; loud air horns (cornetas) are banned in urban areas." },
+  { t: "veh", q: "En moto, ¿cuándo deben ir encendidas las luces?", en: "On a motorcycle, when must the lights be on?",
+    o: [["Siempre, de día y de noche", "Always, day and night"], ["Solo de noche", "Only at night"], ["Solo con lluvia", "Only in the rain"]],
+    why: "Art. 96: motorcycles must ride with front and rear lights on at all times." },
+  { t: "veh", q: "Se enciende la luz roja de presión de aceite en el tablero. ¿Qué hace?", en: "The red oil-pressure warning light comes on. What do you do?",
+    o: [["Detenerse en un lugar seguro y apagar el motor", "Stop somewhere safe and turn off the engine"], ["Seguir hasta llegar a casa", "Keep driving home"], ["Acelerar para que suba la presión", "Speed up to raise the pressure"]],
+    why: "A red warning light means a serious problem. Without oil pressure the engine can be destroyed within minutes: stop safely and check." },
+  { t: "veh", q: "El motor se recalentó. ¿Qué NO debe hacer?", en: "The engine overheated. What must you NOT do?",
+    o: [["Abrir la tapa del radiador con el motor caliente", "Open the radiator cap while the engine is hot"], ["Parar en un lugar seguro", "Stop somewhere safe"], ["Esperar a que se enfríe", "Wait for it to cool down"]],
+    why: "The coolant is under pressure and can cause severe burns. Wait for the engine to cool before opening anything." },
+  { t: "veh", q: "¿Para qué sirve el sistema ABS?", en: "What is the ABS system for?",
+    o: [["Evita que las ruedas se bloqueen al frenar, para poder seguir girando", "It stops the wheels locking when braking, so you can still steer"], ["Hace que el carro gaste menos gasolina", "It makes the car use less fuel"], ["Enciende las luces automáticamente", "It turns on the lights automatically"]],
+    why: "ABS keeps the wheels from locking under hard braking so you keep steering control: brake firmly and steer." },
+  { t: "veh", q: "Si el carro tiene airbag, ¿debe usar el cinturón?", en: "If the car has an airbag, must you wear the seat belt?",
+    o: [["Sí: el airbag funciona junto con el cinturón", "Yes: the airbag works together with the belt"], ["No, el airbag es suficiente", "No, the airbag is enough"], ["Solo en carretera", "Only on the highway"]],
+    why: "Airbags are designed to work with seat belts; without the belt the airbag itself can injure you." },
+
+  // ---------- Actitudes (scored on the safe side of the scale) ----------
+  { t: "att", q: "Respeto los límites de velocidad aunque vaya tarde.", en: "I respect speed limits even when I am late.", good: "agree",
+    why: "Arriving a few minutes late is always better than the risk of speeding." },
+  { t: "att", q: "Si el semáforo acaba de cambiar a rojo y no viene nadie, está bien pasar.", en: "If the light just turned red and nobody is coming, it is fine to go.", good: "disagree",
+    why: "A red light means stop, always (infraction D.4)." },
+  { t: "att", q: "Tomarme un par de cervezas no afecta mi manera de manejar.", en: "A couple of beers do not affect the way I drive.", good: "disagree",
+    why: "Even small amounts of alcohol slow your reactions, and Colombia sanctions from grado cero." },
+  { t: "att", q: "Contesto el celular mientras manejo si la llamada es importante.", en: "I answer the phone while driving if the call is important.", good: "disagree",
+    why: "If it is important, pull over safely first or use hands-free." },
+  { t: "att", q: "Cuando otro conductor me provoca, prefiero no responder y seguir tranquilo.", en: "When another driver provokes me, I prefer not to react and stay calm.", good: "agree",
+    why: "Staying calm avoids conflicts and crashes; aggression multiplies the risk." },
+  { t: "att", q: "Cedo el paso a los peatones aunque crucen despacio.", en: "I give way to pedestrians even if they cross slowly.", good: "agree",
+    why: "Pedestrians have priority (art. 63), and many are children, elderly or have disabilities." },
+  { t: "att", q: "Si voy apurado, puedo adelantar en una curva con cuidado.", en: "If I am in a hurry, I can overtake on a curve carefully.", good: "disagree",
+    why: "Overtaking on curves is prohibited (art. 73): you cannot see oncoming traffic." },
+  { t: "att", q: "Me pongo el cinturón incluso para trayectos cortos.", en: "I wear my seat belt even on short trips.", good: "agree",
+    why: "Many crashes happen close to home: buckle up every time." },
+  { t: "att", q: "Es normal pitar para que el carro de adelante arranque más rápido.", en: "It is normal to honk so the car ahead moves faster.", good: "disagree",
+    why: "The horn is only for preventing accidents or emergencies (art. 104)." },
+  { t: "att", q: "Antes de un viaje largo reviso las llantas, los frenos y las luces.", en: "Before a long trip I check the tires, brakes and lights.", good: "agree",
+    why: "Art. 28 requires brakes, lights and tires in good condition; a quick check prevents breakdowns and crashes." },
+  { t: "att", q: "Si estoy muy cansado, paro a descansar aunque llegue más tarde.", en: "If I am very tired, I stop to rest even if I arrive later.", good: "agree",
+    why: "Fatigue slows your reactions like alcohol does." },
+  { t: "att", q: "Las motos deberían quitarse del camino de los carros.", en: "Motorbikes should get out of the way of cars.", good: "disagree",
+    why: "Everyone shares the road; motorcyclists are vulnerable and must be respected." },
+  { t: "att", q: "Dejo suficiente distancia con el vehículo de adelante.", en: "I leave enough distance to the vehicle ahead.", good: "agree",
+    why: "Art. 108 sets minimum distances; more space gives you time to react." },
+  { t: "att", q: "Si nadie me ve, no pasa nada por parquear sobre el andén.", en: "If nobody sees me, parking on the sidewalk is no big deal.", good: "disagree",
+    why: "Sidewalks are for pedestrians; parking there is prohibited (art. 76) and pushes them into the street." },
+  { t: "att", q: "Uso la direccional aunque no haya otros carros cerca.", en: "I use my turn signal even when no other cars are near.", good: "agree",
+    why: "Signals also warn pedestrians, cyclists and motorcyclists you may not have seen." },
+  { t: "att", q: "Manejar rápido demuestra que soy buen conductor.", en: "Driving fast shows that I am a good driver.", good: "disagree",
+    why: "A good driver is predictable and safe, not fast." }
+];
+
 let drv = {};
-let driveEn = false;   // English shown? Kept for the session.
+let driveEn = false;            // English shown? Kept for the session.
+let drivePracticeTopic = "all"; // Practice topic chip
 const driveRev = makeRev("driveBack", "driveNext");
 
+function driveTopicName(t) { const x = DRIVE_TOPICS.find(d => d[0] === t); return x ? x[1] : ""; }
+function driveBank(t) { return DRIVE_QS.filter(q => q.t === t); }
+/* One playable item: shuffled options for knowledge; the fixed 4-point scale
+   for attitudes, where either answer on the safe side counts as correct. */
+function driveItem(q) {
+  if (q.t === "att") {
+    const ans = q.good === "agree" ? [ATT_OPTS[2][0], ATT_OPTS[3][0]] : [ATT_OPTS[0][0], ATT_OPTS[1][0]];
+    return { q: q, ans: ans, opts: ATT_OPTS.slice() };
+  }
+  return { q: q, ans: q.o[0][0], opts: shuffle(q.o.slice()) };
+}
+function driveIsRight(item, choice) { return Array.isArray(item.ans) ? item.ans.indexOf(choice) >= 0 : choice === item.ans; }
+
+function renderDriveTopics() {
+  chipRow("driveTopicSel", [["all", "🎲 Todo"]].concat(DRIVE_TOPICS), {
+    label: t => t[1], selected: t => t[0] === drivePracticeTopic,
+    onPick: t => { drivePracticeTopic = t[0]; renderDriveTopics(); }
+  });
+}
 function openDrive() {
+  stopDriveTimer();
+  renderDriveTopics();
   $("driveStart").classList.remove("hidden");
   $("drivePlay").classList.add("hidden");
   $("driveEnd").classList.add("hidden");
@@ -4910,8 +5086,15 @@ function openDrive() {
 }
 function startDrive(exam) {
   stopDriveTimer();
-  const pool = shuffle(DRIVE_QS.slice()).slice(0, exam ? DRIVE_EXAM_N : DRIVE_PRACTICE_N);
-  drv = { exam: exam, pool: pool.map(q => ({ q: q, ans: q[2][0][0], opts: shuffle(q[2].slice()) })), i: 0, score: 0, answers: [] };
+  let qs;
+  if (exam) {
+    qs = [];
+    Object.keys(DRIVE_EXAM_MIX).forEach(t => { qs = qs.concat(shuffle(driveBank(t)).slice(0, DRIVE_EXAM_MIX[t])); });
+    qs = shuffle(qs);
+  } else {
+    qs = shuffle(drivePracticeTopic === "all" ? DRIVE_QS.slice() : driveBank(drivePracticeTopic)).slice(0, DRIVE_PRACTICE_N);
+  }
+  drv = { exam: exam, pool: qs.map(driveItem), i: 0, score: 0, answers: [] };
   drv.total = drv.pool.length;
   $("driveStart").classList.add("hidden");
   $("driveEnd").classList.add("hidden");
@@ -4933,8 +5116,9 @@ function driveTick() {
 /* Draw a question: Spanish text with long-press lookup, plus its English. */
 function driveShowQ(q) {
   drv.shown = q;
-  renderLookupSentence($("driveQ"), q[0], { es: q[0], en: q[1] });
-  $("driveQEn").textContent = q[1];
+  renderLookupSentence($("driveQ"), q.q, { es: q.q, en: q.en });
+  $("driveQEn").textContent = q.en;
+  $("driveLabel").textContent = driveTopicName(q.t) + " · tap to hear";
   driveApplyEn();
 }
 function driveApplyEn() {
@@ -4947,7 +5131,6 @@ function nextDrive() {
   const item = drv.pool[drv.i]; drv.cur = item; item.done = false; item.choice = null;
   $("driveProg").textContent = (drv.i + 1) + "/" + drv.total;
   $("driveScore").textContent = drv.score;
-  $("driveLabel").textContent = (drv.exam ? "📝 Mock exam" : "📚 Practice") + " · tap to hear";
   $("driveFeedback").textContent = "";
   const note = $("driveNote"); note.textContent = ""; note.classList.add("hidden");
   $("driveNext").classList.add("hidden");
@@ -4975,17 +5158,17 @@ function pickDrive(btn, choice) {
     return;
   }
   item.done = true; item.choice = choice;
-  const ok = choice === item.ans;
+  const ok = driveIsRight(item, choice);
   if (ok) drv.score++;
   drv.answers.push({ item: item, choice: choice, ok: ok });
   mcqMark($("driveOptions"), item.ans, btn);
   const fb = $("driveFeedback");
-  if (ok) { fb.style.color = "var(--good)"; fb.textContent = "¡Correcto! ✓"; }
-  else { fb.style.color = "var(--bad)"; fb.textContent = "✗ Incorrecto"; }
+  if (ok) { fb.style.color = "var(--good)"; fb.textContent = item.q.t === "att" ? "✓ Safe attitude" : "¡Correcto! ✓"; }
+  else { fb.style.color = "var(--bad)"; fb.textContent = item.q.t === "att" ? "✗ Not the safe attitude" : "✗ Incorrecto"; }
   $("driveScore").textContent = drv.score;
   const html = driveExplain(item.q);
   const n = $("driveNote"); n.innerHTML = html; n.classList.remove("hidden");
-  speak(item.ans);
+  if (item.q.t !== "att") speak(item.ans);
   drv.i++;
   const q = item.q, snap = { optionsHtml: $("driveOptions").innerHTML, fbText: fb.textContent, fbColor: fb.style.color };
   revPush(driveRev, () => {
@@ -4999,17 +5182,21 @@ function pickDrive(btn, choice) {
 function driveCommit() {
   const item = drv.cur; if (!item || item.done || item.choice == null) return;
   item.done = true;
-  const ok = item.choice === item.ans;
+  const ok = driveIsRight(item, item.choice);
   if (ok) drv.score++;
   drv.answers.push({ item: item, choice: item.choice, ok: ok });
   drv.i++;
   nextDrive();
 }
-/* The correct answer + why, shared by practice feedback and the results review. */
+/* The right answer + why, shared by practice feedback and the results review. */
 function driveExplain(q) {
-  return "<b>" + escapeHtml(q[2][0][0]) + "</b> — " + escapeHtml(q[2][0][1]) +
-    "<br><span style='opacity:.85;'>" + escapeHtml(q[3]) + "</span>";
+  const head = q.t === "att"
+    ? "<b>Safe answer: " + (q.good === "agree" ? "De acuerdo / Muy de acuerdo" : "En desacuerdo / Muy en desacuerdo") + "</b>"
+    : "<b>" + escapeHtml(q.o[0][0]) + "</b> — " + escapeHtml(q.o[0][1]);
+  return head + "<br><span style='opacity:.85;'>" + escapeHtml(q.why) + "</span>";
 }
+/* "x/y" score for a subset of answers. */
+function driveTally(list) { return { ok: list.filter(a => a.ok).length, n: list.length }; }
 function endDrive(timeUp) {
   stopDriveTimer();
   if (!drv.pool || drv.ended) return;
@@ -5017,17 +5204,32 @@ function endDrive(timeUp) {
   drv.pool.slice(drv.answers.length).forEach(item => drv.answers.push({ item: item, choice: null, ok: false }));
   $("drivePlay").classList.add("hidden");
   logActivity(drv.answers.filter(a => a.choice != null).length, drv.score * 10);
+  const know = driveTally(drv.answers.filter(a => a.item.q.t !== "att"));
+  const att = driveTally(drv.answers.filter(a => a.item.q.t === "att"));
+  const passK = !know.n || know.ok / know.n >= DRIVE_PASS, passA = !att.n || att.ok / att.n >= DRIVE_PASS;
   const pct = Math.round(drv.score / drv.total * 100);
-  const pass = drv.score / drv.total >= DRIVE_PASS;
   let html = "<p class='section-title'>" + (drv.exam ? "📝 Mock exam" : "📚 Practice") + " complete</p>";
   if (timeUp) html += "<p class='sc-intro'>⏱ Time is up — unanswered questions count as wrong.</p>";
-  html += "<div class='big-score'>" + drv.score + "/" + drv.total + "</div><p class='result-msg'>" +
-    (drv.exam ? (pass ? "✅ ¡Aprobado! " + pct + "%" : "❌ No aprobado — " + pct + "% (you need " + Math.round(DRIVE_PASS * 100) + "%)")
-              : (pct >= 80 ? "¡Excelente! 👏" : pct >= 50 ? "Good work! 💪" : "Keep practicing! 🌱")) + "</p>";
+  html += "<div class='big-score'>" + drv.score + "/" + drv.total + "</div>";
+  if (drv.exam) {
+    const need = n => Math.ceil(n * DRIVE_PASS);
+    html += "<p class='result-msg'>" + (passK && passA ? "✅ ¡Aprobado!" : "❌ No aprobado") + "</p>" +
+      "<div class='coach-tile drv-review'>" +
+      (passK ? "✅" : "❌") + " <b>Conocimientos</b> " + know.ok + "/" + know.n + " (need " + need(know.n) + ")<br>" +
+      (passA ? "✅" : "❌") + " <b>Actitudes</b> " + att.ok + "/" + att.n + " (need " + need(att.n) + ")" +
+      "<div style='margin-top:8px;opacity:.85;font-size:.85rem;'>" +
+      DRIVE_TOPICS.filter(t => t[0] !== "att").map(t => {
+        const s = driveTally(drv.answers.filter(a => a.item.q.t === t[0]));
+        return escapeHtml(t[1]) + ": " + s.ok + "/" + s.n;
+      }).join("<br>") + "</div>" +
+      "<div style='margin-top:6px;opacity:.7;font-size:.78rem;'>Like the real exam, you need 80% in each part separately.</div></div>";
+  } else {
+    html += "<p class='result-msg'>" + (pct >= 80 ? "¡Excelente! 👏" : pct >= 50 ? "Good work! 💪" : "Keep practicing! 🌱") + "</p>";
+  }
   const wrong = drv.answers.filter(a => !a.ok);
   if (wrong.length) {
     html += "<p class='section-title' style='font-size:1rem;margin-top:10px;'>Review your mistakes</p>" + wrong.map(a =>
-      "<div class='coach-tile drv-review'><b>" + escapeHtml(a.item.q[0]) + "</b><br><span style='opacity:.7;font-size:.85rem;'>" + escapeHtml(a.item.q[1]) + "</span>" +
+      "<div class='coach-tile drv-review'><b>" + escapeHtml(a.item.q.q) + "</b><br><span style='opacity:.7;font-size:.85rem;'>" + escapeHtml(a.item.q.en) + "</span>" +
       "<div style='margin-top:6px;color:var(--bad);'>✗ " + (a.choice ? escapeHtml(a.choice) : "(no answer)") + "</div>" +
       "<div style='margin-top:4px;'>✓ " + driveExplain(a.item.q) + "</div></div>").join("");
   }
@@ -6881,12 +7083,14 @@ function speakPrompt() {
 /* Mark a multiple-choice row after answering: disable every button, colour the
    correct one green and the picked wrong one red, dim the rest. Buttons match
    on data-answer when set (e.g. options with an English subtitle), else text.
-   Used by every multiple-choice exercise. */
+   `answer` may be an array when several answers are right (e.g. both "agree"
+   options on an attitude scale). Used by every multiple-choice exercise. */
 function mcqMark(wrap, answer, pickedBtn) {
+  const right = v => Array.isArray(answer) ? answer.indexOf(v) >= 0 : v === answer;
   wrap.querySelectorAll("button").forEach(b => {
     b.disabled = true;
     const val = b.dataset.answer != null ? b.dataset.answer : b.textContent;
-    if (val === answer) b.style.cssText = "background:var(--good);color:#fff;";
+    if (right(val)) b.style.cssText = "background:var(--good);color:#fff;";
     else if (b === pickedBtn) b.style.cssText = "background:var(--bad);color:#fff;";
     else b.style.opacity = "0.5";
   });
@@ -7554,7 +7758,7 @@ $("drivePracticeBtn").onclick = () => startDrive(false);
 $("driveEnBtn").onclick = () => { driveEn = !driveEn; driveApplyEn(); };
 $("driveBack").onclick = () => revBack(driveRev);
 $("driveQuitBtn").onclick = () => { stopDriveTimer(); goHome(); };
-$("driveCard").onclick = (e) => { if (e.target.closest("button")) return; if (drv.shown) speak(drv.shown[0]); };
+$("driveCard").onclick = (e) => { if (e.target.closest("button")) return; if (drv.shown) speak(drv.shown.q); };
 $("openWordleBtn").onclick = openWordle;
 $("wordleAgain").onclick = openWordle;
 $("wordleQuitBtn").onclick = goHome;
