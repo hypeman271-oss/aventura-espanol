@@ -59,12 +59,6 @@
 
   .hidden { display: none !important; }
 
-  .subtitle {
-    text-align: center;
-    opacity: 0.85;
-    margin: 8px 0 28px;
-    font-size: 1.05rem;
-  }
 
   .panel {
     background: var(--card);
@@ -303,7 +297,7 @@
   .stat-box .num { font-size: 1.8rem; font-weight: 800; color: var(--accent); }
   .stat-box .lbl { font-size: 0.85rem; opacity: 0.8; }
 
-  .home-top { display: flex; justify-content: flex-end; margin-bottom: 2px; }
+  .home-top { display: flex; justify-content: flex-end; margin-bottom: 12px; }
   .settings-gear {
     width: 40px; height: 40px;
     border: none; border-radius: 50%; background: rgba(255,255,255,0.15);
@@ -679,7 +673,6 @@
   <!-- ============ HOME ============ -->
   <div id="home">
     <div class="home-top"><button id="openSettingsBtn" class="settings-gear" title="Settings" aria-label="Settings">⚙️</button></div>
-    <p class="subtitle">Learn Spanish the smart way — a little every day.</p>
 
     <div class="panel fold" id="dashboard" data-fold="dashboard">
       <button class="fold-head" type="button"><span>📅 Today's practice</span><span class="fold-chev">▾</span></button>
