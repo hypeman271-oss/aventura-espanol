@@ -367,6 +367,9 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
     max-height: 72vh; overflow-y: auto;
   }
   .lesson-foot .feedback:empty { display: none; }
+  /* While typing, the on-screen keyboard shrinks the view: let the bar sit
+     under the answer box instead of floating over it. */
+  body.typing .lesson-foot { position: static; }
   /* Answered: the whole bar becomes a tinted sheet (verdict, why, Continue). */
   .lesson-foot:has(.feedback[data-state="good"]), .lesson-foot:has(.feedback[data-state="bad"]) {
     margin-top: 14px; padding-top: 6px; animation: fbIn 0.22s ease-out;
@@ -7807,6 +7810,17 @@ function sfx(kind) {
   } catch (e) {}
 }
 /* Vibration to match (phones only). Off in Silent mode. */
+/* Typing (every screen): mark body.typing while a text box has focus (the
+   lesson bar then stops floating over it) and keep the box in view above the
+   phone keyboard. */
+const isTextBox = t => t && t.matches && t.matches("input:not([type=range]):not([type=checkbox]), textarea");
+document.addEventListener("focusin", e => {
+  if (!isTextBox(e.target)) return;
+  document.body.classList.add("typing");
+  const t = e.target;
+  setTimeout(() => { try { t.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (err) {} }, 300);
+});
+document.addEventListener("focusout", e => { if (isTextBox(e.target)) document.body.classList.remove("typing"); });
 function haptic(kind) {
   if (getSilent() || !navigator.vibrate) return;
   if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return; // browsers block it before a real tap
