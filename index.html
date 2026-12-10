@@ -405,6 +405,9 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
     color: var(--gold-ink);
   }
   .result-msg { text-align: center; font-size: 1.3rem; margin: 8px 0 20px; }
+  .end-hero { font-size: 3.6rem; text-align: center; line-height: 1.1; margin-top: 6px; animation: pop 0.45s ease; }
+  .end-title { text-align: center; font-size: 1.45rem; font-weight: 900; margin: 6px 0 4px; }
+  .confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 100; }
   .stat-grid {
     display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px;
   }
@@ -3461,18 +3464,7 @@ function showListenNext() {
 function endListen() {
   $("listenPlay").classList.add("hidden");
   logActivity(ord.total, ord.score * 10); // count toward streak, XP, activity chart
-  const end = $("listenEnd");
-  end.classList.remove("hidden");
-  const pct = Math.round(ord.score / ord.total * 100);
-  const msg = pct >= 80 ? "¡Excelente! 👏" : pct >= 50 ? "Good work! 💪" : "Keep practicing! 🌱";
-  end.innerHTML =
-    "<p class='section-title'>🎧 Round complete</p>" +
-    "<div class='big-score'>" + ord.score + "/" + ord.total + "</div>" +
-    "<p class='result-msg'>" + msg + "</p>" +
-    "<button class='btn primary center' id='listenAgain'>🔁 Again</button>" +
-    "<button class='btn center' id='listenHome'>🏠 Menu</button>";
-  $("listenAgain").onclick = startListen;
-  $("listenHome").onclick = goHome;
+  endScreen("listenEnd", { icon: "🎧", title: "Round complete", score: ord.score, total: ord.total, onAgain: startListen });
 }
 
 /* ============================================================
@@ -3896,15 +3888,8 @@ function checkConjug() {
 function endConjug() {
   $("conjugPlay").classList.add("hidden");
   logActivity(conj.q.length, conj.score * 10);
-  const end = $("conjEnd");
-  end.classList.remove("hidden");
-  end.innerHTML =
-    "<p class='section-title'>🔤 Round complete</p>" +
-    "<div class='big-score'>" + conj.score + "/" + conj.q.length + "</div>" +
-    "<button class='btn primary center' id='conjAgain'>🔁 Again</button>" +
-    "<button class='btn center' id='conjBackLessons'>📖 Lessons</button>";
-  $("conjAgain").onclick = startConjug;
-  $("conjBackLessons").onclick = openGrammar;
+  endScreen("conjEnd", { icon: "🔤", title: "Round complete", score: conj.score, total: conj.q.length,
+    onAgain: startConjug, onDone: openGrammar, doneLabel: "📖 Lessons" });
 }
 
 /* ---- "Which form fits?" — tense recognition (multiple choice) ----
@@ -4007,15 +3992,8 @@ function pickTense(btn, choice) {
 function endTense() {
   $("tensePlay").classList.add("hidden");
   logActivity(tense.q.length, tense.score * 10);
-  const end = $("tenseEnd");
-  end.classList.remove("hidden");
-  end.innerHTML =
-    "<p class='section-title'>🎯 Round complete</p>" +
-    "<div class='big-score'>" + tense.score + "/" + tense.q.length + "</div>" +
-    "<button class='btn primary center' id='tenseAgain'>🔁 Again</button>" +
-    "<button class='btn center' id='tenseBackLessons'>📖 Lessons</button>";
-  $("tenseAgain").onclick = startTense;
-  $("tenseBackLessons").onclick = openGrammar;
+  endScreen("tenseEnd", { icon: "🎯", title: "Round complete", score: tense.score, total: tense.q.length,
+    onAgain: startTense, onDone: openGrammar, doneLabel: "📖 Lessons" });
 }
 
 /* ============================================================
@@ -4764,10 +4742,7 @@ function checkScramble() {
 function endScramble() {
   $("scrPlay").classList.add("hidden");
   logActivity(scr.total, scr.score * 10);
-  const end = $("scrEnd"); end.classList.remove("hidden");
-  end.innerHTML = "<p class='section-title'>🔡 Round complete</p><div class='big-score'>" + scr.score + "/" + scr.total + "</div>" +
-    "<button class='btn primary center' id='scrAgain'>🔁 Again</button><button class='btn center' id='scrHome'>🏠 Menu</button>";
-  $("scrAgain").onclick = openScramble; $("scrHome").onclick = goHome;
+  endScreen("scrEnd", { icon: "🔡", title: "Round complete", score: scr.score, total: scr.total, onAgain: openScramble });
 }
 
 /* ---- el / la Gender Race ---- */
@@ -4817,9 +4792,9 @@ function endGender() {
   if (gen.timer) { clearInterval(gen.timer); gen.timer = null; }
   $("genderPlay").classList.add("hidden");
   logActivity(gen.score, gen.score * 5);
-  const end = $("genderEnd"); end.classList.remove("hidden");
+  const end = $("genderEnd");
   const miss = gen.wrong || [];
-  let html = "<p class='section-title'>🚻 ¡Tiempo!</p><div class='big-score'>" + gen.score + "</div><p class='result-msg'>correct in 45 seconds</p>";
+  let html = "";
   if (miss.length) {
     html += "<p class='section-title' style='margin-top:14px;'>📝 Review these — tap to hear</p><div class='mc-list' style='text-align:left;'>" +
       miss.map(w =>
@@ -4831,10 +4806,9 @@ function endGender() {
   } else {
     html += "<p class='result-msg'>Perfect — no mistakes! 🎉</p>";
   }
-  html += "<button class='btn primary center' id='genAgain'>🔁 Again</button><button class='btn center' id='genHome'>🏠 Menu</button>";
-  end.innerHTML = html;
+  endScreen(end, { icon: "🚻", title: "¡Tiempo!", score: gen.score, msg: "correct in 45 seconds", extraHtml: html,
+    onAgain: startGenderRace, party: gen.score > 0 && !miss.length });
   end.querySelectorAll("[data-say]").forEach(b => b.onclick = () => speak(b.dataset.say));
-  $("genAgain").onclick = startGenderRace; $("genHome").onclick = goHome;
 }
 
 /* ============================================================
@@ -4990,12 +4964,7 @@ function pickConfuse(btn, choice) {
 function endConfuse() {
   $("confusePlay").classList.add("hidden");
   logActivity(conf.total, conf.score * 10);
-  const end = $("confuseEnd"); end.classList.remove("hidden");
-  const pct = Math.round(conf.score / conf.total * 100);
-  const msg = pct >= 80 ? "¡Excelente! 👏" : pct >= 50 ? "Good work! 💪" : "Keep practicing! 🌱";
-  end.innerHTML = "<p class='section-title'>🧩 Round complete</p><div class='big-score'>" + conf.score + "/" + conf.total + "</div><p class='result-msg'>" + msg + "</p>" +
-    "<button class='btn primary center' id='confuseAgain'>🔁 Again</button><button class='btn center' id='confuseHome'>🏠 Menu</button>";
-  $("confuseAgain").onclick = startConfuse; $("confuseHome").onclick = goHome;
+  endScreen("confuseEnd", { icon: "🧩", title: "Round complete", score: conf.score, total: conf.total, onAgain: startConfuse });
 }
 
 /* ============================================================
@@ -5425,14 +5394,10 @@ function endDrive(timeUp) {
   const know = driveTally(drv.answers.filter(a => a.item.q.t !== "att"));
   const att = driveTally(drv.answers.filter(a => a.item.q.t === "att"));
   const passK = !know.n || know.ok / know.n >= DRIVE_PASS, passA = !att.n || att.ok / att.n >= DRIVE_PASS;
-  const pct = Math.round(drv.score / drv.total * 100);
-  let html = "<p class='section-title'>" + (drv.exam ? "📝 Mock exam" : "📚 Practice") + " complete</p>";
-  if (timeUp) html += "<p class='sc-intro'>⏱ Time is up — unanswered questions count as wrong.</p>";
-  html += "<div class='big-score'>" + drv.score + "/" + drv.total + "</div>";
+  let html = timeUp ? "<p class='sc-intro'>⏱ Time is up — unanswered questions count as wrong.</p>" : "";
   if (drv.exam) {
     const need = n => Math.ceil(n * DRIVE_PASS);
-    html += "<p class='result-msg'>" + (passK && passA ? "✅ ¡Aprobado!" : "❌ No aprobado") + "</p>" +
-      "<div class='coach-tile drv-review'>" +
+    html += "<div class='coach-tile drv-review'>" +
       (passK ? "✅" : "❌") + " <b>Conocimientos</b> " + know.ok + "/" + know.n + " (need " + need(know.n) + ")<br>" +
       (passA ? "✅" : "❌") + " <b>Actitudes</b> " + att.ok + "/" + att.n + " (need " + need(att.n) + ")" +
       "<div style='margin-top:8px;opacity:.85;font-size:.85rem;'>" +
@@ -5441,8 +5406,6 @@ function endDrive(timeUp) {
         return escapeHtml(t[1]) + ": " + s.ok + "/" + s.n;
       }).join("<br>") + "</div>" +
       "<div style='margin-top:6px;opacity:.7;font-size:.78rem;'>Like the real exam, you need 80% in each part separately.</div></div>";
-  } else {
-    html += "<p class='result-msg'>" + (pct >= 80 ? "¡Excelente! 👏" : pct >= 50 ? "Good work! 💪" : "Keep practicing! 🌱") + "</p>";
   }
   const wrong = drv.answers.filter(a => !a.ok);
   if (wrong.length) {
@@ -5451,11 +5414,10 @@ function endDrive(timeUp) {
       "<div style='margin-top:6px;color:var(--bad);'>✗ " + (a.choice ? escapeHtml(a.choice) : "(no answer)") + "</div>" +
       "<div style='margin-top:4px;'>✓ " + driveExplain(a.item.q) + "</div></div>").join("");
   }
-  html += "<button class='btn primary center' id='driveAgain'>🔁 Again</button><button class='btn center' id='driveMenu'>🏠 Menu</button>";
-  const end = $("driveEnd"); end.innerHTML = html; end.classList.remove("hidden");
-  const wasExam = drv.exam;
-  $("driveAgain").onclick = () => startDrive(wasExam);
-  $("driveMenu").onclick = goHome;
+  const wasExam = drv.exam, passed = passK && passA;
+  endScreen("driveEnd", { icon: wasExam ? (passed ? "🏅" : "📝") : "🚗", title: (wasExam ? "Mock exam" : "Practice") + " complete",
+    score: drv.score, total: drv.total, msg: wasExam ? (passed ? "✅ ¡Aprobado!" : "❌ No aprobado") : undefined,
+    extraHtml: html, onAgain: () => startDrive(wasExam), party: wasExam && passed });
 }
 
 /* ---- Spanish Wordle ---- */
@@ -5505,7 +5467,7 @@ function wordleEnter() {
   const rank = { miss: 0, near: 1, hit: 2 };
   for (let c = 0; c < wdl.len; c++) { const cell = $("wc" + wdl.row + "_" + c); cell.textContent = guess[c]; cell.classList.add(res[c]); const cur = wdl.keyState[guess[c]]; if (!cur || rank[res[c]] > rank[cur]) wdl.keyState[guess[c]] = res[c]; }
   buildWordleKeys();
-  if (guess === target) { wdl.done = true; lessonFeedback("wordleMsg", true, "¡Correcto! 🎉"); speak(target.toLowerCase()); logActivity(1, 20); $("wordleAgain").classList.remove("hidden"); return; }
+  if (guess === target) { wdl.done = true; lessonFeedback("wordleMsg", true, "¡Correcto! 🎉", true); celebrate(true); speak(target.toLowerCase()); logActivity(1, 20); $("wordleAgain").classList.remove("hidden"); return; }
   wdl.row++; wdl.cur = "";
   if (wdl.row >= 6) { wdl.done = true; lessonFeedback("wordleMsg", false, "The word was: <b>" + escapeHtml(target.toLowerCase()) + "</b>"); speak(target.toLowerCase()); logActivity(1, 0); $("wordleAgain").classList.remove("hidden"); }
 }
@@ -5581,6 +5543,7 @@ function searchTap(r, c) {
     $("searchAgain").classList.remove("hidden");
     const msg = document.createElement("p"); msg.className = "result-msg"; msg.textContent = "🎉 ¡Todas encontradas!"; msg.style.marginTop = "10px";
     $("searchClues").after(msg);
+    celebrate(true);
   }
 }
 
@@ -6105,33 +6068,18 @@ function chatEnd() {
   const userTurns = chat.turns.filter(t => t.speaker === "you").length;
   logActivity(userTurns, userTurns * 10);
   $("scPlay").classList.add("hidden");
-  const end = $("scEnd");
-  end.classList.remove("hidden");
-  end.innerHTML =
-    "<p class='section-title'>💬 ¡Buena charla!</p>" +
-    "<div class='big-score'>" + userTurns + "</div>" +
-    "<p class='result-msg'>things you said in Spanish 🎉</p>" +
-    "<button class='btn primary center' id='scAgain'>🔁 New conversation</button>" +
-    "<button class='btn center' id='scHome'>🏠 Menu</button>";
-  $("scAgain").onclick = () => { $("scEnd").classList.add("hidden"); $("scSetup").classList.remove("hidden"); };
-  $("scHome").onclick = goHome;
+  endScreen("scEnd", { icon: "💬", title: "¡Buena charla!", score: userTurns, msg: "things you said in Spanish 🎉",
+    againLabel: "🔁 New conversation", onAgain: scNewConversation, party: userTurns > 0 });
 }
 
 function scEnd() {
   $("scPlay").classList.add("hidden");
   const total = sc.turns.filter(t => t.speaker === "you").length || 1;
   logActivity(total, sc.score * 10); // count toward streak, XP, activity chart
-  const end = $("scEnd");
-  end.classList.remove("hidden");
-  end.innerHTML =
-    "<p class='section-title'>💬 ¡Conversación completa!</p>" +
-    "<div class='big-score'>" + sc.score + "/" + total + "</div>" +
-    "<p class='result-msg'>Lines you nailed 🎉</p>" +
-    "<button class='btn primary center' id='scAgain'>🔁 New conversation</button>" +
-    "<button class='btn center' id='scHome'>🏠 Menu</button>";
-  $("scAgain").onclick = () => { $("scEnd").classList.add("hidden"); $("scSetup").classList.remove("hidden"); };
-  $("scHome").onclick = goHome;
+  endScreen("scEnd", { icon: "💬", title: "¡Conversación completa!", score: sc.score, total: total, msg: "Lines you nailed 🎉",
+    againLabel: "🔁 New conversation", onAgain: scNewConversation });
 }
+function scNewConversation() { $("scEnd").classList.add("hidden"); $("scSetup").classList.remove("hidden"); }
 
 /* Date helpers (local time). */
 function dateKey(ts) {
@@ -6362,6 +6310,7 @@ function endSrs() {
   $("statAccuracy").textContent = acc + "%";              $("lblAccuracy").textContent = "Accuracy";
   $("statHigh").textContent = store.meta.streak;          $("lblHigh").textContent = "Day streak 🔥";
   $("resultMsg").textContent = nextDueMsg();
+  celebrate(state.srsStats.graded > 0 && acc === 100);
 }
 
 /* Home-screen "Today" dashboard. */
@@ -7432,6 +7381,62 @@ function haptic(kind) {
   try { navigator.vibrate(kind === "bad" ? [30, 40, 30] : kind === "done" ? [20, 40, 20, 40, 60] : 15); } catch (e) {}
 }
 
+/* End of a round: the "done" jingle + vibration, and confetti when perfect. */
+function celebrate(perfect) {
+  sfx("done"); haptic("done");
+  if (perfect) confetti();
+}
+/* A short burst of confetti on a canvas that removes itself. Skipped when the
+   phone asks for reduced motion. */
+function confetti() {
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = document.createElement("canvas");
+  c.className = "confetti";
+  const W = c.width = window.innerWidth, H = c.height = window.innerHeight;
+  document.body.appendChild(c);
+  const ctx = c.getContext("2d");
+  const colors = ["#58cc02", "#1cb0f6", "#ffc800", "#ff4b4b", "#ce82ff", "#ff9600"];
+  const bits = Array.from({ length: 90 }, () => ({
+    x: W / 2 + (Math.random() - 0.5) * W * 0.4, y: H * 0.38,
+    vx: (Math.random() - 0.5) * 10, vy: -Math.random() * 12 - 4,
+    r: Math.random() * 6 + 5, a: Math.random() * 6, spin: (Math.random() - 0.5) * 0.3,
+    color: colors[Math.floor(Math.random() * colors.length)]
+  }));
+  const LIFE = 1700, t0 = performance.now();
+  (function frame(t) {
+    const el = t - t0;
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalAlpha = Math.max(0, 1 - el / LIFE);
+    bits.forEach(b => {
+      b.vy += 0.35; b.x += b.vx; b.y += b.vy; b.a += b.spin;
+      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a);
+      ctx.fillStyle = b.color; ctx.fillRect(-b.r / 2, -b.r / 4, b.r, b.r / 2);
+      ctx.restore();
+    });
+    if (el < LIFE) requestAnimationFrame(frame); else c.remove();
+  })(t0);
+}
+/* One end-of-round screen for every exercise. o = { icon, title, score,
+   total?, msg?, extraHtml?, onAgain, againLabel?, onDone?, doneLabel?, party? }.
+   Without msg, a message is picked from the score. Celebrates on a perfect
+   score (or when party is set). */
+function endScreen(el, o) {
+  el = typeof el === "string" ? $(el) : el;
+  const pct = o.total ? Math.round((o.score / o.total) * 100) : null;
+  const msg = o.msg != null ? o.msg : pct == null ? "" : pct === 100 ? "¡Perfecto! 🌟" : pct >= 80 ? "¡Excelente! 👏" : pct >= 50 ? "Good work! 💪" : "Keep practicing! 🌱";
+  el.innerHTML = "<div class='end-hero'>" + (o.icon || "🎉") + "</div>" +
+    "<p class='end-title'>" + o.title + "</p>" +
+    "<div class='big-score'>" + o.score + (o.total ? "/" + o.total : "") + "</div>" +
+    (msg ? "<p class='result-msg'>" + msg + "</p>" : "") + (o.extraHtml || "") +
+    "<button class='btn primary center' data-end='again'>" + (o.againLabel || "🔁 Again") + "</button>" +
+    "<button class='btn center' data-end='done'>" + (o.doneLabel || "Done") + "</button>";
+  el.classList.remove("hidden");
+  el.querySelector("[data-end=again]").onclick = o.onAgain;
+  el.querySelector("[data-end=done]").onclick = o.onDone || goHome;
+  window.scrollTo(0, 0);
+  celebrate(o.party || (o.total > 0 && o.score === o.total));
+}
+
 /* Mark a multiple-choice answer: right option(s) green, a wrong pick red, the
    rest dimmed - or hidden with { collapse: true } so the reveal fits. */
 function mcqMark(wrap, answer, pickedBtn, opts) {
@@ -7830,6 +7835,7 @@ function endGame() {
 
   $("resultTitle").textContent = title;
   $("resultMsg").textContent = msg;
+  celebrate(state.correct > 0 && accuracy === 100);
 }
 
 /* ============================================================
@@ -7978,6 +7984,7 @@ function endMemory() {
   else if (efficiency >= 45) msg = "Well done — ¡muy bien! 💪";
   else msg = "Matched them all! ¡Otra vez para mejorar! 🌱";
   $("resultMsg").textContent = msg;
+  celebrate(true);
 }
 
 /* ============================================================
