@@ -1274,6 +1274,24 @@
       <p class="section-title">⚙️ Settings</p>
       <div id="settingsBody"></div>
       <div class="coach-tile">
+        <h3>💾 Backup &amp; restore</h3>
+        <p class="ai-hint" id="backupInfo" style="opacity:.95;font-weight:600;margin-bottom:6px;"></p>
+        <p class="ai-hint">Your progress is saved only on this device. Make a backup to keep it safe or to move it to another phone, tablet or browser. Your API key is never included.</p>
+        <div class="ai-row" style="margin-top:8px;">
+          <button id="backupSaveBtn" class="btn primary center" style="flex:1;">💾 Save backup file</button>
+          <button id="backupCopyBtn" class="btn center" style="background:rgba(255,255,255,0.15);color:#fff;flex:1;">📋 Copy backup</button>
+        </div>
+        <div class="ai-row">
+          <button id="backupFileBtn" class="btn center" style="background:rgba(255,255,255,0.15);color:#fff;flex:1;">📂 Restore from file</button>
+          <button id="backupPasteBtn" class="btn center" style="background:rgba(255,255,255,0.15);color:#fff;flex:1;">📥 Paste a backup</button>
+        </div>
+        <input type="file" id="backupFile" accept=".json,application/json,text/plain" class="hidden" />
+        <textarea id="backupText" class="mc-input hidden" style="height:110px;font-family:monospace;font-size:0.72rem;margin-top:6px;"></textarea>
+        <button id="backupRestoreText" class="btn primary center hidden" style="margin-top:6px;">Restore this backup</button>
+        <button id="backupUndoBtn" class="btn center hidden" style="background:rgba(255,255,255,0.15);color:#fff;margin-top:6px;">↩️ Undo last restore</button>
+        <div id="backupStatus" class="ai-status"></div>
+      </div>
+      <div class="coach-tile">
         <h3>🔑 AI features &amp; key</h3>
         <p class="ai-hint">Powers the tutor, conversations, stories, writing feedback and flashcard suggestions. Your key is stored only in this browser and sent directly to Anthropic — never to anyone else. Get a key at console.anthropic.com; usage is billed to your account.</p>
         <input id="aiKey" class="mc-input" type="password" placeholder="Anthropic API key (sk-ant-…)" autocomplete="off" />
@@ -2152,6 +2170,12 @@ function lsGet(key, def) { try { const v = localStorage.getItem(key); return v =
 function lsSet(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
 function lsGetJSON(key, def) { try { const v = localStorage.getItem(key); return v == null ? def : JSON.parse(v); } catch (e) { return def; } }
 function lsSetJSON(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+function lsRemove(key) { try { localStorage.removeItem(key); } catch (e) {} }
+function lsKeys(prefix) {
+  const out = [];
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf(prefix) === 0) out.push(k); } } catch (e) {}
+  return out;
+}
 function getHigh() { return +lsGet("aventura_high", "0") || 0; }
 function setHigh(v) { lsSet("aventura_high", v); }
 
@@ -2478,7 +2502,7 @@ function blankStore() {
 let store = loadStore();
 function loadStore() {
   try {
-    const s = JSON.parse(localStorage.getItem(SRS_KEY));
+    const s = lsGetJSON(SRS_KEY, null);
     if (!s || typeof s !== "object") return blankStore();
     s.cards = s.cards || {};
     s.userCards = Array.isArray(s.userCards) ? s.userCards : [];
@@ -2678,7 +2702,9 @@ function aiFetch(body) {
   });
 }
 
-function aiMsg(t) { const el = $("setStatus"); if (el) el.textContent = t; }
+function statusMsg(id, t) { const el = $(id); if (el) el.textContent = t; }
+function aiMsg(t) { statusMsg("setStatus", t); }
+function backupMsg(t) { statusMsg("backupStatus", t); }
 function refreshAiSettingsUI() {
   const has = !!getApiKey();
   if ($("aiModel")) $("aiModel").value = getApiModel();
@@ -2696,24 +2722,108 @@ function saveAiSettings() {
   refreshAiSettingsUI();
 }
 
-function dbgCopy() {
-  const txt = dbgText();
-  const view = $("dbgView");
+/* Copy text to the clipboard, also showing it in a textarea (view) so it can be
+   copied by hand where the clipboard API is unavailable. say() reports status. */
+function copyText(txt, view, okMsg, say) {
   if (view) { view.classList.remove("hidden"); view.value = txt; try { view.focus(); view.select(); } catch (e) {} }
-  const fallback = "Log shown below — long-press to select and copy.";
+  const fallback = "Shown below — long-press to select and copy.";
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(function () { aiMsg("Debug log copied ✓"); }, function () { aiMsg(fallback); });
+      navigator.clipboard.writeText(txt).then(function () { say(okMsg); }, function () { say(fallback); });
       return;
     }
   } catch (e) {}
-  aiMsg(fallback);
+  say(fallback);
 }
+function dbgCopy() { copyText(dbgText(), $("dbgView"), "Debug log copied ✓", aiMsg); }
 function clearAiKey() {
-  try { localStorage.removeItem(API_KEY_STORE); } catch (e) {}
+  lsRemove(API_KEY_STORE);
   $("aiKey").value = "";
   aiMsg("Key cleared from this browser.");
   refreshAiSettingsUI();
+}
+
+/* ---- Backup & restore. Progress lives only on this device, so let the learner
+   save it and move it to another phone, tablet or browser. Everything under the
+   "aventura" prefix is included EXCEPT the API key (a secret) and the backup
+   bookkeeping keys. Restore keeps an undo snapshot, replaces local data and
+   reloads so every in-memory structure is rebuilt from storage. ---- */
+const BACKUP_APP = "aventura-espanol";
+const LAST_BACKUP_STORE = "aventura_last_backup";
+const UNDO_RESTORE_STORE = "aventura_undo_restore";
+const BACKUP_SKIP = [API_KEY_STORE, LAST_BACKUP_STORE, UNDO_RESTORE_STORE];
+function backupKeys() { return lsKeys("aventura").filter(k => BACKUP_SKIP.indexOf(k) < 0); }
+function makeBackup() {
+  const data = {};
+  backupKeys().forEach(k => { data[k] = lsGet(k, ""); });
+  return JSON.stringify({ app: BACKUP_APP, version: 1, exportedAt: new Date().toISOString(), data: data });
+}
+function parseBackup(txt) {
+  let b = null;
+  try { b = JSON.parse(txt); } catch (e) { return null; }
+  if (!b || b.app !== BACKUP_APP || !b.data || typeof b.data !== "object") return null;
+  const data = {};
+  Object.keys(b.data).forEach(k => {
+    if (k.indexOf("aventura") === 0 && BACKUP_SKIP.indexOf(k) < 0 && typeof b.data[k] === "string") data[k] = b.data[k];
+  });
+  return { data: data, exportedAt: b.exportedAt };
+}
+function backupSummary(data) {
+  let st = null;
+  try { st = JSON.parse(data[SRS_KEY] || "null"); } catch (e) {}
+  const learned = st && st.cards ? Object.keys(st.cards).length : 0;
+  const mine = st && Array.isArray(st.userCards) ? st.userCards.length : 0;
+  const streak = st && st.meta ? (st.meta.streak || 0) : 0;
+  return learned + " words learned, " + mine + " of your own cards, " + streak + "-day streak";
+}
+function refreshBackupUI() {
+  const last = lsGet(LAST_BACKUP_STORE, "");
+  statusMsg("backupInfo", "On this device: " + backupSummary({ [SRS_KEY]: lsGet(SRS_KEY, "null") }) + ". " +
+    (last ? "Last backup " + new Date(last).toLocaleDateString() + "." : "Never backed up."));
+  $("backupSaveBtn").classList.toggle("hidden", isNativeApp());   // native shell cannot download files
+  $("backupUndoBtn").classList.toggle("hidden", !lsGet(UNDO_RESTORE_STORE, ""));
+  $("backupText").classList.add("hidden");
+  $("backupRestoreText").classList.add("hidden");
+  backupMsg("");
+}
+function markBackedUp() { lsSet(LAST_BACKUP_STORE, new Date().toISOString()); const keep = $("backupStatus").textContent; refreshBackupUI(); backupMsg(keep); }
+function backupSaveFile() {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([makeBackup()], { type: "application/json" }));
+  a.download = "aventura-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  markBackedUp();
+  backupMsg("Backup file saved ✓ — keep it somewhere safe (Drive, or email it to yourself).");
+}
+function backupCopy() {
+  markBackedUp();
+  copyText(makeBackup(), $("backupText"), "Backup copied ✓ — paste it into a note or an email to yourself.", backupMsg);
+}
+function backupPasteMode() {
+  const t = $("backupText");
+  t.value = ""; t.placeholder = "Paste your backup text here";
+  t.classList.remove("hidden"); $("backupRestoreText").classList.remove("hidden");
+  backupMsg(""); t.focus();
+}
+function restoreBackup(txt) {
+  const b = parseBackup((txt || "").trim());
+  if (!b) { backupMsg("That is not an Aventura backup — nothing was changed."); return; }
+  const NL = String.fromCharCode(10);
+  const when = b.exportedAt ? new Date(b.exportedAt).toLocaleString() : "an unknown date";
+  if (!confirm("Restore the backup from " + when + "?" + NL + NL + backupSummary(b.data) + NL + NL +
+    "This replaces the progress on this device. You can undo it afterwards from Settings.")) return;
+  lsSet(UNDO_RESTORE_STORE, makeBackup());
+  backupKeys().forEach(k => lsRemove(k));
+  Object.keys(b.data).forEach(k => lsSet(k, b.data[k]));
+  location.reload();
+}
+function restoreFromFile(file) {
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => restoreBackup(String(r.result || ""));
+  r.onerror = () => backupMsg("Could not read that file.");
+  r.readAsText(file);
 }
 
 const AI_SYSTEM =
@@ -3731,7 +3841,7 @@ function buildCoach() {
 /* ============================================================
    SETTINGS — every preference in one place (reached from home)
    ============================================================ */
-function openSettings() { buildSettings(); refreshAiSettingsUI(); aiMsg(""); show("settings"); }
+function openSettings() { buildSettings(); refreshAiSettingsUI(); refreshBackupUI(); aiMsg(""); show("settings"); }
 function buildSettings() {
   $("settingsBody").innerHTML = "";
   renderRegionTile();
@@ -6006,10 +6116,8 @@ function stopListening() {
    speech recogniser instead of the browser one. The native recogniser has no
    "start listening" earcon and works offline. Feature-detected, so the web
    build on GitHub Pages is completely unaffected. */
-function nativeMic() {
-  return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()
-    && Capacitor.Plugins && Capacitor.Plugins.SpeechRecognition);
-}
+function isNativeApp() { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); }
+function nativeMic() { return isNativeApp() && !!(Capacitor.Plugins && Capacitor.Plugins.SpeechRecognition); }
 function nativeListen(opts, setStatus, micBtn, clearMic) {
   const SR = Capacitor.Plugins.SpeechRecognition;
   stopListening();
@@ -7123,6 +7231,13 @@ $("openCoachBtn").onclick = openCoach;
 $("coachQuitBtn").onclick = () => show("home");
 $("openSettingsBtn").onclick = openSettings;
 $("settingsQuitBtn").onclick = goHome;
+$("backupSaveBtn").onclick = backupSaveFile;
+$("backupCopyBtn").onclick = backupCopy;
+$("backupFileBtn").onclick = () => $("backupFile").click();
+$("backupFile").onchange = (e) => { restoreFromFile(e.target.files[0]); e.target.value = ""; };
+$("backupPasteBtn").onclick = backupPasteMode;
+$("backupRestoreText").onclick = () => restoreBackup($("backupText").value);
+$("backupUndoBtn").onclick = () => restoreBackup(lsGet(UNDO_RESTORE_STORE, ""));
 
 /* Word games wiring */
 $("openScrambleBtn").onclick = openScramble;
