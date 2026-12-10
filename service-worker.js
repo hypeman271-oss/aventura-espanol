@@ -1,8 +1,8 @@
 /* Offline support for ¡Aventura Español!
    Network-first so updates show whenever you're online, with a cached
    fallback so the app still opens with no connection. */
-const CACHE = "aventura-v3";
-const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
+const CACHE = "aventura-v4";
+const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./fonts/nunito-latin.woff2"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
