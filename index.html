@@ -503,10 +503,7 @@
   .ai-text { min-height: 96px; resize: vertical; font-family: inherit; line-height: 1.4; }
   .ai-row { display: flex; gap: 8px; margin-top: 10px; align-items: stretch; }
   .ai-row .btn { margin: 0; }
-  .ai-gear { flex: 0 0 auto; width: 52px; border: none; border-radius: 14px; background: rgba(255,255,255,0.15); color: #fff; font-size: 1.2rem; cursor: pointer; }
-  .ai-gear:hover { background: rgba(255,255,255,0.28); }
   .ai-status { min-height: 18px; font-size: 0.85rem; text-align: center; margin-top: 8px; opacity: 0.95; }
-  .ai-settings { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
   .ai-hint { font-size: 0.78rem; opacity: 0.75; line-height: 1.45; }
   .ai-suggestions { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
   .ai-found { font-weight: 700; margin: 6px 0; }
@@ -697,6 +694,9 @@
         <div class="btn-row">
           <button class="btn center" id="openTutorBtn" style="background:rgba(255,255,255,0.15);color:#fff;">🎓 Ask a Tutor</button>
           <button class="btn center" id="openCoachBtn" style="background:rgba(255,255,255,0.15);color:#fff;">🎯 Coach</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn center" id="openSettingsBtn" style="background:rgba(255,255,255,0.15);color:#fff;">⚙️ Settings</button>
         </div>
         <p class="dash-next" id="dashNext"></p>
       </div>
@@ -891,32 +891,8 @@
         <textarea id="aiText" class="mc-input ai-text" placeholder="Paste a Spanish conversation, lesson, or subtitles here — AI will suggest flashcards."></textarea>
         <div class="ai-row">
           <button id="aiSuggestBtn" class="btn primary center" style="flex:1;">✨ Suggest flashcards</button>
-          <button id="aiSettingsBtn" class="ai-gear" title="AI settings">⚙️</button>
         </div>
         <div id="aiStatus" class="ai-status"></div>
-        <div id="aiSettings" class="ai-settings hidden">
-          <p class="ai-hint">Uses the Anthropic API. Your key is stored only in this browser and sent directly to Anthropic — never to anyone else. Get a key at console.anthropic.com; usage is billed to your account.</p>
-          <input id="aiKey" class="mc-input" type="password" placeholder="Anthropic API key (sk-ant-…)" autocomplete="off" />
-          <select id="aiModel" class="mc-input">
-            <option value="claude-opus-5">Claude Opus 5 — best quality</option>
-            <option value="claude-sonnet-5">Claude Sonnet 5 — cheaper</option>
-            <option value="claude-haiku-4-5">Claude Haiku 4.5 — cheapest</option>
-          </select>
-          <input id="speechUrl" class="mc-input" type="text" placeholder="Pronunciation backend URL (optional)" autocomplete="off" style="margin-top:8px;" />
-          <p class="ai-hint">Optional: a Cloudflare Worker URL for cloud pronunciation scoring in the Speak exercise. Blank = use the built-in browser recognizer.</p>
-          <div class="ai-row" style="margin-top:4px;">
-            <label class="ai-hint" style="flex:1;display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;"><input type="checkbox" id="dbgToggle" /> Keep a debug log (for troubleshooting)</label>
-          </div>
-          <div class="ai-row">
-            <button id="dbgCopy" class="btn center" style="background:rgba(255,255,255,0.15);color:#fff;flex:1;">📋 Copy debug log</button>
-            <button id="dbgClear" class="btn center" style="background:rgba(255,255,255,0.15);color:#fff;flex:0 0 auto;width:80px;">Clear</button>
-          </div>
-          <textarea id="dbgView" class="mc-input hidden" readonly style="height:120px;font-family:monospace;font-size:0.72rem;white-space:pre;overflow:auto;margin-top:6px;"></textarea>
-          <div class="ai-row">
-            <button id="aiSaveKey" class="btn primary center" style="flex:1;">Save</button>
-            <button id="aiClearKey" class="btn center" style="background:rgba(255,255,255,0.15);color:#fff;flex:0 0 auto;width:90px;">Clear key</button>
-          </div>
-        </div>
         <div id="aiSuggestions" class="ai-suggestions"></div>
       </div>
 
@@ -1286,6 +1262,48 @@
   </div>
 
   <!-- ============ STUDY COACH ============ -->
+  <!-- ============ SETTINGS ============ -->
+  <div id="settings" class="hidden">
+    <button class="back-link" id="settingsQuitBtn">← Back to menu</button>
+    <div class="panel">
+      <p class="section-title">⚙️ Settings</p>
+      <div id="settingsBody"></div>
+      <div class="coach-tile">
+        <h3>🔑 AI features &amp; key</h3>
+        <p class="ai-hint">Powers the tutor, conversations, stories, writing feedback and flashcard suggestions. Your key is stored only in this browser and sent directly to Anthropic — never to anyone else. Get a key at console.anthropic.com; usage is billed to your account.</p>
+        <input id="aiKey" class="mc-input" type="password" placeholder="Anthropic API key (sk-ant-…)" autocomplete="off" />
+        <select id="aiModel" class="mc-input">
+          <option value="claude-opus-5">Claude Opus 5 — best quality</option>
+          <option value="claude-sonnet-5">Claude Sonnet 5 — cheaper</option>
+          <option value="claude-haiku-4-5">Claude Haiku 4.5 — cheapest</option>
+        </select>
+        <div class="ai-row" style="margin-top:8px;">
+          <button id="aiSaveKey" class="btn primary center" style="flex:1;">Save</button>
+          <button id="aiClearKey" class="btn center" style="background:rgba(255,255,255,0.15);color:#fff;flex:0 0 auto;width:90px;">Clear key</button>
+        </div>
+        <div id="setStatus" class="ai-status"></div>
+      </div>
+      <div class="coach-tile">
+        <h3>🎙️ Pronunciation scoring (optional)</h3>
+        <input id="speechUrl" class="mc-input" type="text" placeholder="Pronunciation backend URL" autocomplete="off" />
+        <p class="ai-hint" style="margin-top:8px;">A Cloudflare Worker URL for cloud pronunciation scoring in the Speak exercise. Blank = use the built-in browser recognizer. (Tap Save above after pasting.)</p>
+      </div>
+      <div class="coach-tile">
+        <h3>🛠️ Troubleshooting</h3>
+        <label class="ai-hint" style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;"><input type="checkbox" id="dbgToggle" /> Keep a debug log (for mic / speech issues)</label>
+        <div class="ai-row" style="margin-top:8px;">
+          <button id="dbgCopy" class="btn center" style="background:rgba(255,255,255,0.15);color:#fff;flex:1;">📋 Copy debug log</button>
+          <button id="dbgClear" class="btn center" style="background:rgba(255,255,255,0.15);color:#fff;flex:0 0 auto;width:80px;">Clear</button>
+        </div>
+        <textarea id="dbgView" class="mc-input hidden" readonly style="height:120px;font-family:monospace;font-size:0.72rem;white-space:pre;overflow:auto;margin-top:6px;"></textarea>
+      </div>
+      <div class="coach-tile">
+        <h3>ℹ️ About</h3>
+        <p style="opacity:.8;font-size:.85rem;line-height:1.5;">¡Aventura Español! — learn Colombian Spanish a little every day. Your progress and cards are saved on this device.</p>
+      </div>
+    </div>
+  </div>
+
   <div id="coach" class="hidden">
     <button class="back-link" id="coachQuitBtn">← Back to menu</button>
     <div class="panel">
@@ -2655,6 +2673,7 @@ function aiFetch(body) {
   });
 }
 
+function aiMsg(t) { const el = $("setStatus"); if (el) el.textContent = t; }
 function refreshAiSettingsUI() {
   const has = !!getApiKey();
   if ($("aiModel")) $("aiModel").value = getApiModel();
@@ -2668,8 +2687,7 @@ function saveAiSettings() {
   if (k) lsSet(API_KEY_STORE, k); lsSet(API_MODEL_STORE, m);
   if ($("speechUrl")) lsSet(SPEECH_URL_STORE, $("speechUrl").value.trim());
   $("aiKey").value = "";
-  $("aiStatus").textContent = (k || getApiKey()) ? "Settings saved ✓" : "Model saved — add a key to generate.";
-  $("aiSettings").classList.add("hidden");
+  aiMsg((k || getApiKey()) ? "Settings saved ✓" : "Model saved — add a key to generate.");
   refreshAiSettingsUI();
 }
 
@@ -2680,16 +2698,16 @@ function dbgCopy() {
   const fallback = "Log shown below — long-press to select and copy.";
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(function () { $("aiStatus").textContent = "Debug log copied ✓"; }, function () { $("aiStatus").textContent = fallback; });
+      navigator.clipboard.writeText(txt).then(function () { aiMsg("Debug log copied ✓"); }, function () { aiMsg(fallback); });
       return;
     }
   } catch (e) {}
-  $("aiStatus").textContent = fallback;
+  aiMsg(fallback);
 }
 function clearAiKey() {
   try { localStorage.removeItem(API_KEY_STORE); } catch (e) {}
   $("aiKey").value = "";
-  $("aiStatus").textContent = "Key cleared from this browser.";
+  aiMsg("Key cleared from this browser.");
   refreshAiSettingsUI();
 }
 
@@ -2757,7 +2775,7 @@ async function aiSuggest() {
   const status = $("aiStatus");
   if (!text) { status.textContent = "Paste some text first."; return; }
   if (!navigator.onLine) { status.textContent = "Generating cards needs an internet connection. You can still add cards by hand below."; return; }
-  if (!getApiKey()) { status.textContent = "Add your Anthropic API key in ⚙️ settings first."; $("aiSettings").classList.remove("hidden"); refreshAiSettingsUI(); return; }
+  if (!getApiKey()) { status.textContent = "Add your Anthropic API key in Settings (⚙️) first."; return; }
   status.textContent = "✨ Reading your text…";
   $("aiSuggestBtn").disabled = true;
   $("aiSuggestions").innerHTML = "";
@@ -3658,9 +3676,6 @@ function buildCoach() {
   const body = $("coachBody");
   if (learned.length < 3) {
     body.innerHTML = "<p class='prog-empty'>Do a bit of daily practice first, then your coach will spot your weak words and topics and tell you what to focus on. 🌱</p>";
-    renderRegionTile();
-    renderSilentTile();
-    renderReminderTile();
     return;
   }
   // Weakest words: lowest accuracy among cards seen a few times, then most lapses.
@@ -3706,21 +3721,33 @@ function buildCoach() {
     saveStore();
     startDaily();
   };
+}
+
+/* ============================================================
+   SETTINGS — every preference in one place (reached from home)
+   ============================================================ */
+function openSettings() { buildSettings(); refreshAiSettingsUI(); aiMsg(""); show("settings"); }
+function buildSettings() {
+  $("settingsBody").innerHTML = "";
   renderRegionTile();
   renderSilentTile();
   renderReminderTile();
+}
+function settingsTile(html) {
+  const tile = document.createElement("div");
+  tile.className = "coach-tile";
+  tile.innerHTML = html;
+  $("settingsBody").appendChild(tile);
+  return tile;
 }
 
 /* Spanish variety selector (default Colombia). Controls AI language, the
    text-to-speech / microphone voice, and whether vosotros is practised. */
 function renderRegionTile() {
   const cur = getRegion();
-  const tile = document.createElement("div");
-  tile.className = "coach-tile";
-  tile.innerHTML = "<h3>🌎 Spanish variety</h3><div class='region-sel' id='regionSel'></div>" +
-    "<p style='opacity:.7;font-size:.8rem;margin-top:8px;line-height:1.4;'>Swipe to see all options. Sets the accent (voice), the AI's dialect (conversations, stories, tutor…), and skips vosotros for Latin American varieties.</p>";
-  $("coachBody").appendChild(tile);
-  chipRow(tile.querySelector("#regionSel"), Object.keys(REGIONS), { label: k => REGIONS[k].name, selected: k => k === cur, onPick: k => { setRegion(k); buildCoach(); } });
+  const tile = settingsTile("<h3>🌎 Spanish variety</h3><div class='region-sel' id='regionSel'></div>" +
+    "<p style='opacity:.7;font-size:.8rem;margin-top:8px;line-height:1.4;'>Swipe to see all options. Sets the accent (voice), the AI's dialect (conversations, stories, tutor…), and skips vosotros for Latin American varieties.</p>");
+  chipRow(tile.querySelector("#regionSel"), Object.keys(REGIONS), { label: k => REGIONS[k].name, selected: k => k === cur, onPick: k => { setRegion(k); buildSettings(); } });
 }
 
 /* ============================================================
@@ -3745,13 +3772,10 @@ function applySilentUI() {
 
 function renderSilentTile() {
   const on = getSilent();
-  const tile = document.createElement("div");
-  tile.className = "coach-tile";
-  tile.innerHTML =
+  settingsTile(
     "<h3>🔇 Silent mode</h3>" +
     "<label style='display:flex;gap:8px;align-items:center;'><input type='checkbox' id='silentOn'" + (on ? " checked" : "") + "/> Practise without sound or mic</label>" +
-    "<p style='opacity:.7;font-size:.8rem;margin-top:8px;line-height:1.4;'>Turns off spoken audio and skips the speaking and listening exercises, so you can study in class, on the bus, or anywhere quiet.</p>";
-  $("coachBody").appendChild(tile);
+    "<p style='opacity:.7;font-size:.8rem;margin-top:8px;line-height:1.4;'>Turns off spoken audio and skips the speaking and listening exercises, so you can study in class, on the bus, or anywhere quiet.</p>");
   $("silentOn").onchange = (e) => { setSilent(e.target.checked); applySilentUI(); };
 }
 
@@ -3759,9 +3783,7 @@ function renderReminderTile() {
   const r = getReminder();
   const supported = "Notification" in window;
   const perm = supported ? Notification.permission : "unsupported";
-  const tile = document.createElement("div");
-  tile.className = "coach-tile";
-  tile.innerHTML =
+  settingsTile(
     "<h3>🔔 Daily reminder</h3>" +
     (supported
       ? "<div style='display:flex;gap:8px;align-items:center;flex-wrap:wrap;'>" +
@@ -3771,19 +3793,18 @@ function renderReminderTile() {
         "<p style='opacity:.7;font-size:.8rem;margin-top:8px;line-height:1.4;'>" +
         (perm === "denied" ? "Notifications are blocked in your browser settings." :
           "Reminds you to practise while the app is open. Reliable background reminders when the app is fully closed need a supported phone browser (Android Chrome) — otherwise leave the app open.") + "</p>"
-      : "<p style='opacity:.7;font-size:.85rem;'>This browser doesn't support notifications.</p>");
-  $("coachBody").appendChild(tile);
+      : "<p style='opacity:.7;font-size:.85rem;'>This browser doesn't support notifications.</p>"));
   if (supported) {
     $("remOn").onchange = (e) => {
       const on = e.target.checked;
       if (on && Notification.permission !== "granted") {
-        Notification.requestPermission().then(p => { const rr = getReminder(); rr.on = (p === "granted"); setReminder(rr); scheduleReminder(); renderCoachRefresh(); });
+        Notification.requestPermission().then(p => { const rr = getReminder(); rr.on = (p === "granted"); setReminder(rr); scheduleReminder(); renderSettingsRefresh(); });
       } else { const rr = getReminder(); rr.on = on; setReminder(rr); scheduleReminder(); }
     };
     $("remTime").onchange = (e) => { const rr = getReminder(); rr.time = e.target.value; setReminder(rr); scheduleReminder(); };
   }
 }
-function renderCoachRefresh() { if (!$("coach").classList.contains("hidden")) buildCoach(); }
+function renderSettingsRefresh() { if (!$("settings").classList.contains("hidden")) buildSettings(); }
 
 function scheduleReminder() {
   const r = getReminder();
@@ -5787,7 +5808,7 @@ function show(screen) {
   if (_speakTimer) { clearTimeout(_speakTimer); _speakTimer = null; }
   if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) {} }
   studyStart = STUDY_SCREENS[screen] ? Date.now() : null;
-  ["home","game","memory","results","progress","mycards","listen","scenario","player","tutor","grammar","coach","write","story","songs","scramble","gender","confuse","wordle","search"].forEach(s => $(s).classList.toggle("hidden", s !== screen));
+  ["home","game","memory","results","progress","mycards","listen","scenario","player","tutor","grammar","coach","settings","write","story","songs","scramble","gender","confuse","wordle","search"].forEach(s => $(s).classList.toggle("hidden", s !== screen));
   if (screen !== "gender" && typeof gen === "object" && gen.timer) { clearInterval(gen.timer); gen.timer = null; }
   if (screen !== "player" && player && player.playing) { player.playing = false; if (window.speechSynthesis) speechSynthesis.cancel(); clearTimeout(player.timer); if (typeof releaseWakeLock === "function") releaseWakeLock(); }
   if (screen === "home") buildDashboard();
@@ -7066,12 +7087,11 @@ $("myCardsQuitBtn").onclick = () => show("home");
 $("mcAddBtn").onclick = mcAdd;
 $("mcPracticeBtn").onclick = mcPractice;
 $("aiSuggestBtn").onclick = aiSuggest;
-$("aiSettingsBtn").onclick = () => { $("aiSettings").classList.toggle("hidden"); refreshAiSettingsUI(); };
 $("aiSaveKey").onclick = saveAiSettings;
 $("aiClearKey").onclick = clearAiKey;
-$("dbgToggle").onchange = function () { _dbgOn = this.checked; lsSet(DBG_KEY, _dbgOn ? "1" : "0"); $("aiStatus").textContent = _dbgOn ? "Debug log on." : "Debug log off."; };
+$("dbgToggle").onchange = function () { _dbgOn = this.checked; lsSet(DBG_KEY, _dbgOn ? "1" : "0"); aiMsg(_dbgOn ? "Debug log on." : "Debug log off."); };
 $("dbgCopy").onclick = dbgCopy;
-$("dbgClear").onclick = function () { _dbg.length = 0; const v = $("dbgView"); if (v) { v.value = ""; v.classList.add("hidden"); } $("aiStatus").textContent = "Debug log cleared."; };
+$("dbgClear").onclick = function () { _dbg.length = 0; const v = $("dbgView"); if (v) { v.value = ""; v.classList.add("hidden"); } aiMsg("Debug log cleared."); };
 
 /* Activities wiring */
 $("openListenBtn").onclick = startListen;
@@ -7096,6 +7116,8 @@ $("tenseBack").onclick = () => revBack(tenseRev);
 $("tenseQuit").onclick = openGrammar;
 $("openCoachBtn").onclick = openCoach;
 $("coachQuitBtn").onclick = () => show("home");
+$("openSettingsBtn").onclick = openSettings;
+$("settingsQuitBtn").onclick = goHome;
 
 /* Word games wiring */
 $("openScrambleBtn").onclick = openScramble;
