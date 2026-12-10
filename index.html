@@ -517,13 +517,20 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
     color: var(--text); font-size: 1.35rem; cursor: pointer; touch-action: manipulation;
   }
   .settings-gear:hover { background: var(--fill-2); }
+  /* Secondary pill button: the top "← Back" and small in-lesson actions
+     (Back (review), Skip, Clear, Show English). */
   .back-link {
-    background: none; border: none; color: var(--muted);
-    cursor: pointer; font-family: inherit; font-size: 0.95rem; font-weight: 700;
-    margin-bottom: 14px; padding: 10px 6px; min-height: 44px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 44px; padding: 8px 18px; margin-bottom: 14px;
+    background: var(--surface); color: var(--text);
+    border: 2px solid var(--line); border-radius: var(--r-pill);
+    box-shadow: 0 3px 0 var(--line);
+    cursor: pointer; font-family: inherit; font-size: 0.95rem; font-weight: 800;
+    transition: transform 0.06s ease, box-shadow 0.06s ease, background 0.15s ease;
   }
-  .back-link:hover { color: var(--text); text-decoration: underline; }
-  .back-link.block { display: block; margin: 8px auto 0; }
+  .back-link:hover { background: var(--fill); }
+  .back-link:active { transform: translateY(3px); box-shadow: 0 0 0 var(--line); }
+  .back-link.block { display: flex; margin: 10px auto 0; }
 
   /* ---- Confetti pop ---- */
   @keyframes pop {
