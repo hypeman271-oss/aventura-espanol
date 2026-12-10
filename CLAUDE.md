@@ -22,7 +22,10 @@ consolidate it as part of the change.
 ## Shared helpers - use these, don't hand-roll equivalents
 
 - **Speech output (TTS):** `speak(text, lang?, rate?, onend?, onboundary?)` -
-  the only way to speak. Respects Silent mode and voice warm-up.
+  the only way to speak; `stopSpeaking()` the only way to silence it. Respects
+  Silent mode. In the Android app the WebView has no `speechSynthesis`, so
+  `speak` uses the native TextToSpeech plugin there (`nativeTts()`); never
+  call `speechSynthesis` directly.
 - **Speech input (mic):** `listenOnce({ status, micBtn, onFinal, ... })` and
   `stopListening()` - the only way to use the microphone. `onFinal(alts)`
   receives the transcript alternatives; do the site-specific matching there.
@@ -68,6 +71,13 @@ consolidate it as part of the change.
   `conjugationInfo`. Words live in `VOCAB`; example sentences in `SENTENCES`;
   learned meanings in `USER_GLOSS` / `WORD_GLOSS`; pictures in `WORD_EMOJI`.
 - **Review pager:** `makeRev(backId,nextId)` + `revReset/revPush/revShow/revNext/revBack` - the shared "Back to review earlier steps" controller for every sequential exercise (daily practice, free play, Listening, Scramble, conjugation, tense). Each step registers a restore() closure.
+- **Verbs:** `conjugate(inf)` is the one conjugation engine (all tenses,
+  imperative, gerund, participle, reflexives; irregulars in `G_YO`,
+  `PRET_STRONG`, `FUT_STEM`, `VERB_OVERRIDE`, stem-change lists). `appVerbs()`
+  lists every verb in the app; `conjugationInfo(word)` (long-press) reads
+  `verbFormIndex()`; `regionPersons()` gives the persons for the region
+  (vosotros only for Spain). `CONJUG` is the hand-checked table the engine
+  must match.
 - **SRS:** `creditReview`, `schedule`, `buildSession`, `saveStore`.
 
 ## Content conventions

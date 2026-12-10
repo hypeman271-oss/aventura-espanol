@@ -421,6 +421,37 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
   .sheet-body:empty { display: none; }
   .btn.danger { background: var(--bad); color: var(--on-color); border-color: transparent; --edge: var(--bad-edge); }
   @keyframes fadeIn { from { opacity: 0; } }
+  /* Verb Tables */
+  .verb-items { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .verb-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 10px 14px; text-align: left;
+    background: var(--surface); color: var(--text); border: 2px solid var(--line); border-radius: var(--r-md); font-family: inherit; font-size: 1rem; cursor: pointer; }
+  .verb-item:active { background: var(--fill); }
+  .verb-item b { font-weight: 900; }
+  .verb-item .verb-en { color: var(--muted); flex: 1; font-size: 0.9rem; }
+  .verb-badge { font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: var(--r-pill); background: var(--fill); color: var(--muted); white-space: nowrap; }
+  .verb-badge.irr { background: color-mix(in srgb, var(--streak) 18%, transparent); color: var(--streak-edge); }
+  :root[data-theme="dark"] .verb-badge.irr { color: var(--streak); }
+  .verb-head { display: flex; align-items: center; gap: 12px; margin: 4px 0 6px; }
+  .verb-head .verb-inf { font-size: 1.6rem; font-weight: 900; }
+  .verb-say { width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--line); background: var(--fill); font-size: 1.3rem; cursor: pointer; flex: none; }
+  .verb-note { color: var(--muted); font-size: 0.85rem; line-height: 1.45; margin: 6px 0 10px; }
+  .verb-note .irr-sample { color: var(--streak-edge); font-weight: 900; }
+  :root[data-theme="dark"] .verb-note .irr-sample { color: var(--streak); }
+  .verb-tense { border: 2px solid var(--line); border-radius: var(--r-lg); padding: 10px 12px 12px; margin-top: 12px; background: var(--surface); }
+  .verb-tense-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 8px; }
+  .verb-tense-h b { font-size: 1.05rem; }
+  .verb-tense-h span { color: var(--muted); font-size: 0.82rem; }
+  .verb-cols { display: flex; gap: 8px; }
+  .verb-col { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .verb-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 6px 10px; min-height: 48px; text-align: left;
+    border: none; border-radius: var(--r-sm); background: var(--fill); color: var(--text); font-family: inherit; cursor: pointer; }
+  .verb-cell .vp { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+  .verb-cell .vf { font-size: 1rem; font-weight: 800; overflow-wrap: anywhere; }
+  .verb-cell.irr .vf { color: var(--streak-edge); }
+  :root[data-theme="dark"] .verb-cell.irr .vf { color: var(--streak); }
+  .verb-cell.none { visibility: hidden; }
+  .verb-nonfinite { display: flex; gap: 8px; margin-top: 8px; }
+  .verb-nonfinite .verb-cell { flex: 1; }
   .confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 100; }
   .stat-grid {
     display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px;
@@ -889,6 +920,10 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
         <span class="emoji">🔤</span>
         <span>Grammar &amp; Verbs<small>Mini-lessons + verb conjugation practice</small></span>
       </button>
+      <button class="btn" id="openVerbsBtn">
+        <span class="emoji">📋</span>
+        <span>Verb Tables<small>Every form of every verb in the app</small></span>
+      </button>
       <button class="btn" id="openConfuseBtn">
         <span class="emoji">🧩</span>
         <span>Tricky Words<small>Near-synonyms: clave vs contraseña, por vs para…</small></span>
@@ -1023,6 +1058,20 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
       </p>
       <div class="mem-grid" id="memGrid"></div>
       <button class="btn primary center hidden" id="memDoneBtn" style="margin-top:16px;">See results →</button>
+    </div>
+  </div>
+
+  <!-- ============ VERB TABLES ============ -->
+  <div id="verbs" class="hidden">
+    <button class="back-link" data-close type="button">← Back</button>
+    <div class="panel">
+      <p class="section-title">📋 Verb Tables</p>
+      <div id="verbList">
+        <p class="sc-intro" id="verbIntro"></p>
+        <input id="verbSearch" class="mc-input" type="search" placeholder="Search: Spanish or English…" autocomplete="off" />
+        <div id="verbItems" class="verb-items"></div>
+      </div>
+      <div id="verbDetail" class="hidden"></div>
     </div>
   </div>
 
@@ -1181,6 +1230,7 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
         <button class="btn primary center" id="startConjugBtn" style="margin-top:12px;">▶️ Practise conjugation</button>
         <p class="sc-intro" style="margin:18px 0 6px;">Tense practice — read the time clue, then pick the verb form that fits:</p>
         <button class="btn accent2 center" id="startTenseBtn">🎯 Which form fits?</button>
+        <button class="btn center" id="grammarVerbsBtn" style="margin-top:12px;">📋 Verb tables: every form of every verb</button>
       </div>
       <div id="tensePlay" class="hidden">
         <div class="hud">
@@ -2655,47 +2705,19 @@ function glossFor(word) {
    accidentally matching the present "compro". Uses the built-in CONJUG table
    for irregulars, then regular -ar/-er/-ir endings gated on the infinitive
    being a word we can already translate (avoids false positives). */
-const TENSE_NAMES = { present: "present", preterite: "preterite (past)", imperfect: "imperfect (past)", future: "future", subjunctive: "subjunctive" };
+const TENSE_NAMES = { present: "present", preterite: "preterite (past)", imperfect: "imperfect (past)", future: "future", conditional: "conditional", subjunctive: "subjunctive" };
 function englishInfOf(inf) { return VOCAB_WORD_EN[inf] || WORD_GLOSS[inf] || USER_GLOSS[inf] || null; }
 function conjugationInfo(word) {
   const w = cleanWord(word);
   if (!w || w.length < 3) return null;
-  // 1) Exact match in the conjugation table (covers irregular verbs precisely).
-  for (const v of CONJUG) {
-    for (const t of ["present", "preterite", "imperfect", "future", "subjunctive"]) {
-      const i = (v[t] || []).indexOf(w);
-      if (i >= 0) return { inf: v.inf, en: v.en, tense: t, person: i };
-    }
-  }
-  // 2) Future = whole infinitive + ending.
-  const FUT = [["emos", 3], ["éis", 4], ["án", 5], ["é", 0], ["ás", 1], ["á", 2]];
-  for (const [end, p] of FUT) {
-    if (w.endsWith(end)) {
-      const inf = w.slice(0, w.length - end.length);
-      if (/(ar|er|ir)$/.test(inf) && englishInfOf(inf)) return { inf, en: englishInfOf(inf), tense: "future", person: p };
-    }
-  }
-  // 3) Regular preterite / imperfect endings (distinctive, low false-positive).
-  const AR = s => [s + "ar"], ERIR = s => [s + "er", s + "ir"];
-  const RULES = [
-    ["aron", "preterite", 5, AR], ["asteis", "preterite", 4, AR], ["aste", "preterite", 1, AR], ["ó", "preterite", 2, AR], ["é", "preterite", 0, AR],
-    ["ieron", "preterite", 5, ERIR], ["isteis", "preterite", 4, ERIR], ["iste", "preterite", 1, ERIR], ["ió", "preterite", 2, ERIR], ["í", "preterite", 0, ERIR],
-    ["ábamos", "imperfect", 3, AR], ["abais", "imperfect", 4, AR], ["abas", "imperfect", 1, AR], ["aban", "imperfect", 5, AR], ["aba", "imperfect", 2, AR],
-    ["íamos", "imperfect", 3, ERIR], ["íais", "imperfect", 4, ERIR], ["ías", "imperfect", 1, ERIR], ["ían", "imperfect", 5, ERIR], ["ía", "imperfect", 2, ERIR]
-  ];
-  for (const [end, tense, p, mk] of RULES) {
-    if (w.endsWith(end) && w.length - end.length >= 2) {
-      const stem = w.slice(0, w.length - end.length);
-      for (const inf of mk(stem)) { const e = englishInfOf(inf); if (e) return { inf, en: e, tense, person: p }; }
-    }
-  }
-  return null;
+  const hit = verbFormIndex()[w];
+  return hit ? Object.assign({}, hit) : null;
 }
 /* A richer gloss for the long-press tooltip: verb forms show tense + person. */
 function richGloss(word) {
   const c = conjugationInfo(word);
   if (c) {
-    const ppl = (c.tense === "imperfect" && c.person === 2) ? "yo / él / ella" : CONJ_PRON[c.person];
+    const ppl = (c.tense === "imperfect" || c.tense === "conditional") && (c.person === 0 || c.person === 2) ? "yo / él / ella" : CONJ_PRON[c.person];
     return c.en + " · " + TENSE_NAMES[c.tense] + " (" + ppl + ") — from " + c.inf;
   }
   return glossFor(word);
@@ -3519,7 +3541,7 @@ function openPlayer() {
    never end up with two playback loops running at once. */
 function playerRestart() {
   player.gen = (player.gen || 0) + 1;
-  if (window.speechSynthesis) speechSynthesis.cancel();
+  stopSpeaking();
   clearTimeout(player.timer);
   if (player.playing) playerRunStep();
 }
@@ -3535,20 +3557,6 @@ function playerRender() {
   $("plEs").classList.toggle("active", player.playing && step === "es");
 }
 
-function playerSpeak(text, lang, rate, onend) {
-  if (!("speechSynthesis" in window)) { player.timer = setTimeout(onend, 500); return; }
-  try {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = lang; u.rate = rate;
-    const base = lang.slice(0, 2).toLowerCase();
-    const v = speechSynthesis.getVoices().find(vo => vo.lang && vo.lang.toLowerCase().startsWith(base));
-    if (v) u.voice = v;
-    u.onend = onend; u.onerror = onend;
-    speechSynthesis.speak(u);
-  } catch (e) { player.timer = setTimeout(onend, 500); }
-}
-
 function playerRunStep() {
   if (!player.playing) return;
   const ph = player.pool[player.i];
@@ -3561,7 +3569,7 @@ function playerRunStep() {
   // Spanish uses the chosen speed; English rides ~0.15 faster (capped) so it stays natural.
   const spanishRate = player.rate || 0.9;
   const rate = step === "en" ? Math.min(1.1, spanishRate + 0.15) : spanishRate;
-  playerSpeak(text, lang, rate, () => {
+  speak(text, lang, rate, () => {
     if (!player.playing || player.gen !== gen) return;
     const gap = step === "es" ? 1200 : 500; // longer pause after Spanish to repeat
     player.timer = setTimeout(() => {
@@ -3613,7 +3621,7 @@ function playerPlay() {
 function playerPause() {
   player.playing = false;
   player.gen = (player.gen || 0) + 1; // invalidate any pending callbacks
-  if (window.speechSynthesis) speechSynthesis.cancel();
+  stopSpeaking();
   clearTimeout(player.timer);
   releaseWakeLock();
   $("plPlay").textContent = "▶️";
@@ -3796,6 +3804,320 @@ const CONJUG = [
     subjunctive: ["vea", "veas", "vea", "veamos", "veáis", "vean"] }
 ];
 const CONJ_PRON = ["yo", "tú", "él / ella", "nosotros", "vosotros", "ellos / ellas"];
+/* Persons practised/shown for the chosen region: vosotros (index 4) only
+   where it is used (Spain). */
+function regionPersons() { return (REGIONS[getRegion()] || REGIONS.co).vosotros ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 5]; }
+
+/* ============================================================
+   VERB ENGINE - conjugates any Spanish verb: regular endings, stem changes
+   (e>ie, o>ue, e>i, u>ue), spelling changes (pagué, saqué, crucé, protejo,
+   sigo, conozco, incluyo), irregular stems (tuve, hice, tendré, pongo...),
+   fully irregular verbs and reflexives (me quejo, quéjate). It is the one
+   place that knows how verbs inflect: the Verb Tables screen and the
+   long-press lookup (conjugationInfo) both use it. CONJUG above is the
+   hand-checked table it is tested against.
+   ============================================================ */
+const VERB_TENSES = [
+  ["present", "Present", "what you do / are doing"],
+  ["preterite", "Preterite", "finished past: did"],
+  ["imperfect", "Imperfect", "past: used to / was …ing"],
+  ["future", "Future", "will"],
+  ["conditional", "Conditional", "would"],
+  ["subjunctive", "Present subjunctive", "after quiero que, ojalá, para que…"],
+  ["imperative", "Commands", "affirmative; for “don't” use no + subjunctive"]
+];
+const VE = {
+  ar: { present: ["o", "as", "a", "amos", "áis", "an"], preterite: ["é", "aste", "ó", "amos", "asteis", "aron"],
+        imperfect: ["aba", "abas", "aba", "ábamos", "abais", "aban"], subjunctive: ["e", "es", "e", "emos", "éis", "en"] },
+  er: { present: ["o", "es", "e", "emos", "éis", "en"], preterite: ["í", "iste", "ió", "imos", "isteis", "ieron"],
+        imperfect: ["ía", "ías", "ía", "íamos", "íais", "ían"], subjunctive: ["a", "as", "a", "amos", "áis", "an"] },
+  ir: { present: ["o", "es", "e", "imos", "ís", "en"], preterite: ["í", "iste", "ió", "imos", "isteis", "ieron"],
+        imperfect: ["ía", "ías", "ía", "íamos", "íais", "ían"], subjunctive: ["a", "as", "a", "amos", "áis", "an"] }
+};
+const VE_FUT = ["é", "ás", "á", "emos", "éis", "án"], VE_COND = ["ía", "ías", "ía", "íamos", "íais", "ían"];
+const VE_STRONG = ["e", "iste", "o", "imos", "isteis", "ieron"];
+const _ws = str => str.split(" ");
+const STEM_IE = _ws("empezar comenzar pensar cerrar despertar sentar recomendar calentar nevar atravesar temblar regar negar fregar confesar gobernar apretar querer entender perder defender encender tender preferir sentir mentir divertir convertir advertir hervir sugerir referir requerir tener venir");
+const STEM_UE = _ws("dormir morir poder volver devolver envolver resolver disolver mover llover doler soler contar encontrar mostrar demostrar recordar costar soñar probar comprobar almorzar acostar volar sonar colgar rogar torcer");
+const STEM_I = _ws("medir pedir seguir conseguir perseguir repetir servir vestir teñir elegir corregir competir impedir despedir rendir decir");
+const ACCENT_IUAR = _ws("enviar confiar enfriar esquiar guiar variar vaciar criar ampliar desafiar actuar continuar graduar situar evaluar");
+/* Irregular stems matched on the end of the infinitive, so compounds follow
+   (detener -> detuve, mantendré). Order matters: longest first. */
+const G_YO = [["tener", "teng"], ["venir", "veng"], ["poner", "pong"], ["salir", "salg"], ["valer", "valg"], ["hacer", "hag"],
+  ["decir", "dig"], ["traer", "traig"], ["caer", "caig"], ["oír", "oig"]];
+const PRET_STRONG = [["tener", "tuv"], ["estar", "estuv"], ["andar", "anduv"], ["poder", "pud"], ["poner", "pus"], ["saber", "sup"],
+  ["caber", "cup"], ["haber", "hub"], ["querer", "quis"], ["venir", "vin"], ["hacer", "hic"], ["decir", "dij"], ["traer", "traj"], ["ducir", "duj"]];
+const FUT_STEM = [["tener", "tendr"], ["poner", "pondr"], ["venir", "vendr"], ["salir", "saldr"], ["valer", "valdr"], ["poder", "podr"],
+  ["saber", "sabr"], ["caber", "cabr"], ["haber", "habr"], ["querer", "querr"], ["hacer", "har"], ["decir", "dir"]];
+const TU_IMP = [["tener", "ten"], ["venir", "ven"], ["poner", "pon"], ["salir", "sal"], ["hacer", "haz"], ["decir", "di"], ["ser", "sé"], ["ir", "ve"]];
+const PARTICIPLE = [["hacer", "hecho"], ["decir", "dicho"], ["poner", "puesto"], ["escribir", "escrito"], ["abrir", "abierto"],
+  ["cubrir", "cubierto"], ["volver", "vuelto"], ["solver", "suelto"], ["romper", "roto"], ["morir", "muerto"], ["imprimir", "impreso"], ["freír", "frito"]];
+const EXACT_ONLY = { poder: 1, saber: 1, caber: 1, haber: 1, querer: 1, estar: 1, andar: 1, ser: 1, ir: 1, ver: 1, valer: 1, salir: 1 };
+/* Whole tenses that no rule produces. */
+const VERB_OVERRIDE = {
+  ser: { present: _ws("soy eres es somos sois son"), preterite: _ws("fui fuiste fue fuimos fuisteis fueron"),
+         imperfect: _ws("era eras era éramos erais eran"), subjunctive: _ws("sea seas sea seamos seáis sean") },
+  ir: { present: _ws("voy vas va vamos vais van"), preterite: _ws("fui fuiste fue fuimos fuisteis fueron"),
+        imperfect: _ws("iba ibas iba íbamos ibais iban"), subjunctive: _ws("vaya vayas vaya vayamos vayáis vayan"), gerund: "yendo" },
+  estar: { present: _ws("estoy estás está estamos estáis están"), subjunctive: _ws("esté estés esté estemos estéis estén") },
+  dar: { present: _ws("doy das da damos dais dan"), preterite: _ws("di diste dio dimos disteis dieron"),
+         subjunctive: _ws("dé des dé demos deis den") },
+  ver: { present: _ws("veo ves ve vemos veis ven"), preterite: _ws("vi viste vio vimos visteis vieron"),
+         imperfect: _ws("veía veías veía veíamos veíais veían"), subjunctive: _ws("vea veas vea veamos veáis vean"), participle: "visto" },
+  haber: { present: _ws("he has ha hemos habéis han"), subjunctive: _ws("haya hayas haya hayamos hayáis hayan"), imperative: null },
+  saber: { present: _ws("sé sabes sabe sabemos sabéis saben"), subjunctive: _ws("sepa sepas sepa sepamos sepáis sepan") },
+  caber: { present: _ws("quepo cabes cabe cabemos cabéis caben"), subjunctive: _ws("quepa quepas quepa quepamos quepáis quepan") },
+  oír: { present: _ws("oigo oyes oye oímos oís oyen") },
+  poder: { gerund: "pudiendo" }
+};
+const _noAcc = w => w.normalize("NFD").replace(/[\u0301]/g, "").normalize("NFC");
+const _endMatch = (inf, list) => { for (const [end, val] of list) if (inf === end || (!EXACT_ONLY[end] && inf.endsWith(end))) return [inf.slice(0, inf.length - end.length), val]; return null; };
+
+/* Stress-aware enclitics: ("levanta","te") -> "levántate", ("vestí","os") -> "vestíos". */
+function _nuclei(w) {
+  const out = [], v = "aeiouáéíóúü", strong = "aeoáéó";
+  for (let i = 0; i < w.length; i++) {
+    if (!v.includes(w[i])) continue;
+    if (w[i] === "u" && i > 0 && (w[i - 1] === "q" || w[i - 1] === "g") && w[i + 1] && "eéií".includes(w[i + 1])) continue;
+    const last = out[out.length - 1];
+    const joins = last && last.end === i - 1 && !(strong.includes(w[i - 1]) && strong.includes(w[i])) && !"íú".includes(w[i]) && !"íú".includes(w[i - 1]);
+    if (joins) { last.end = i; last.idx.push(i); } else out.push({ end: i, idx: [i] });
+  }
+  return out;
+}
+function _stressIdx(w) {
+  const acc = w.search(/[áéíóú]/);
+  if (acc >= 0) return acc;
+  const n = _nuclei(w);
+  if (!n.length) return -1;
+  const nuc = /[aeiouns]$/.test(w) && n.length > 1 ? n[n.length - 2] : n[n.length - 1];
+  const st = nuc.idx.find(i => "aeo".includes(w[i]));
+  return st != null ? st : nuc.idx[nuc.idx.length - 1];
+}
+function addEnclitic(form, pron, dropLast) {
+  const at = _stressIdx(form);
+  const plain = _noAcc(form).slice(0, form.length - (dropLast || 0)) + pron;
+  if (at < 0 || _stressIdx(plain) === at) return plain;
+  const ACC = { a: "á", e: "é", i: "í", o: "ó", u: "ú" };
+  return plain.slice(0, at) + (ACC[plain[at]] || plain[at]) + plain.slice(at + 1);
+}
+
+/* Conjugate an infinitive. Returns { inf, reflexive, present, preterite,
+   imperfect, future, conditional, subjunctive (6 forms each, yo..ellos),
+   imperative (6, yo = null), gerund, participle, stemChange }.
+   mode "spelled" = as if regular (only the spelling changes that keep the
+   sound: pagué, protejo, sigo); mode "plain" = bare regular endings. Those
+   two are what the Verb Tables compare against to mark irregular forms. */
+function conjugate(infinitive, mode) {
+  const inf0 = (infinitive || "").toLowerCase().trim();
+  const reflexive = /(ar|er|ir|ír)se$/.test(inf0);
+  const inf = reflexive ? inf0.slice(0, -2) : inf0;
+  const type = _noAcc(inf).slice(-2);              // ar | er | ir
+  const base = _noAcc(inf).slice(0, -2);           // habl, ten, o (oír)
+  const E = VE[type];
+  const OV = mode ? {} : VERB_OVERRIDE[inf] || {};
+  const change = mode ? null : STEM_IE.includes(inf) || _endMatch(inf, [["tener", 1], ["venir", 1]]) ? "ie"
+    : STEM_UE.includes(inf) ? "ue" : STEM_I.includes(inf) || _endMatch(inf, [["decir", 1]]) ? "i" : inf === "jugar" ? "ue" : null;
+  const swapLast = (stem, from, to) => { const k = stem.lastIndexOf(from); return k < 0 ? stem : stem.slice(0, k) + to + stem.slice(k + from.length); };
+  let boot = base;                                  // stressed-stem forms: piens-, duerm-, pid-
+  if (change === "ie") boot = swapLast(base, "e", "ie");
+  else if (change === "ue") boot = inf === "jugar" ? swapLast(base, "u", "ue") : swapLast(base, "o", "ue");
+  else if (change === "i") boot = swapLast(base, "e", "i");
+  let weak = base;                                  // -ir second change: sint-, durm-, pid-
+  if (type === "ir" && change) weak = change === "ue" ? swapLast(base, "o", "u") : swapLast(base, "e", "i");
+  const accentIU = !mode && ACCENT_IUAR.includes(inf);
+  if (accentIU) boot = base.replace(/([iu])([^aeiou]*)$/, (m, v, t) => (v === "i" ? "í" : "ú") + t);
+  const uir = !mode && type === "ir" && /[^gq]uir$/.test(inf);
+  const vowelStem = !mode && type !== "ar" && /[aeiou]$/.test(base) && !/[gq]u$/.test(base); // ca-er, le-er, o-ír, inclu-ir
+  const softStem = !mode && /(ñ|ll)$/.test(base);                                           // teñir: tiñó, tiñendo
+  // Consonant changes before a / o (yo + subjunctive of -er/-ir).
+  const beforeAO = stem => {
+    if (mode === "plain") return stem;
+    if (/guir$/.test(inf)) return stem.replace(/gu$/, "g");
+    if (/g(er|ir)$/.test(inf)) return stem.replace(/g$/, "j");
+    if (/[aeiou]c(er|ir)$/.test(inf)) return mode || /(hacer|decir)$/.test(inf) ? stem : stem.replace(/c$/, "zc");
+    if (/c(er|ir)$/.test(inf)) return stem.replace(/c$/, "z");
+    if (uir) return stem + "y";
+    return stem;
+  };
+  // Consonant changes before e (-ar: pagué, saqué, crucé, averigüé).
+  const beforeE = stem => type !== "ar" || mode === "plain" ? stem : stem.replace(/gu$/, "gü").replace(/c$/, "qu").replace(/g$/, "gu").replace(/z$/, "c");
+  const join = (stem, end) => /^[eé]/.test(end) ? beforeE(stem) + end : stem + end;
+  const gYo = mode ? null : _endMatch(inf, G_YO);
+  const yoStem = gYo ? gYo[0] + gYo[1] : beforeAO(boot);
+  const r = { inf: inf0, reflexive, stemChange: change };
+
+  r.present = OV.present || E.present.map((e, p) =>
+    p === 0 ? (gYo ? yoStem : beforeAO(boot)) + "o"
+    : p === 3 || p === 4 ? base + e
+    : (uir ? base + "y" : boot) + e);
+
+  const strong = mode ? null : _endMatch(inf, PRET_STRONG);
+  if (OV.preterite) r.preterite = OV.preterite;
+  else if (strong) {
+    const st = strong[0] + strong[1];
+    r.preterite = VE_STRONG.map((e, p) => p === 2 && /c$/.test(st) ? st.slice(0, -1) + "zo" : p === 5 && /j$/.test(st) ? st + "eron" : st + e);
+  } else r.preterite = E.preterite.map((e, p) => {
+    if (type === "ar") return p === 0 ? join(base, e) : base + e;
+    if (vowelStem) {
+      if (p === 2) return base + "yó";
+      if (p === 5) return base + "yeron";
+      return uir ? base + e : base + e.replace(/^i/, "í");
+    }
+    const stem = (p === 2 || p === 5) ? weak : base;
+    return stem + (softStem && (p === 2 || p === 5) ? e.replace(/^i/, "") : e);
+  });
+
+  r.imperfect = OV.imperfect || E.imperfect.map(e => base + e);
+  const fut = mode ? null : _endMatch(inf, FUT_STEM);
+  const futStem = fut ? fut[0] + fut[1] : _noAcc(inf);
+  r.future = VE_FUT.map(e => futStem + e);
+  r.conditional = VE_COND.map(e => futStem + e);
+
+  r.subjunctive = OV.subjunctive || E.subjunctive.map((e, p) => {
+    if (p === 3 || p === 4) {
+      const stem = gYo ? yoStem : type === "ar" ? base : beforeAO(weak);
+      return join(stem, e);
+    }
+    return join(type === "ar" ? boot : yoStem, e);
+  });
+
+  if ("imperative" in OV && OV.imperative === null) r.imperative = null;
+  else {
+    const tuIrr = mode ? null : _endMatch(inf, TU_IMP);
+    let tu = tuIrr ? tuIrr[0] + tuIrr[1] : r.present[2];
+    if (tuIrr && tuIrr[0] && /^(ten|ven|pon)$/.test(tuIrr[1])) tu = tuIrr[0] + tuIrr[1].replace("e", "é").replace("o", "ó");
+    const vos = inf === "ir" ? "id" : _noAcc(inf).slice(0, -1) + (inf.endsWith("ír") ? "íd" : "d");
+    r.imperative = [null, tu, r.subjunctive[2], inf === "ir" ? "vamos" : r.subjunctive[3], vos, r.subjunctive[5]];
+  }
+
+  r.gerund = OV.gerund || (type === "ar" ? base + "ando" : vowelStem ? base + "yendo" : weak + (softStem ? "endo" : "iendo"));
+  const irrPart = mode ? null : _endMatch(inf, PARTICIPLE);
+  r.participle = OV.participle || (irrPart ? irrPart[0] + irrPart[1]
+    : type === "ar" ? base + "ado" : vowelStem && !uir ? base + "ído" : base + "ido");
+
+  if (reflexive) {
+    const PRON = ["me", "te", "se", "nos", "os", "se"];
+    ["present", "preterite", "imperfect", "future", "conditional", "subjunctive"].forEach(t => { r[t] = r[t].map((f, p) => PRON[p] + " " + f); });
+    if (r.imperative) r.imperative = r.imperative.map((f, p) => {
+      if (!f) return f;
+      if (p === 1) return addEnclitic(f, "te");
+      if (p === 2 || p === 5) return addEnclitic(f, "se");
+      if (p === 3) return addEnclitic(f, "nos", 1);
+      return inf === "ir" ? "idos" : addEnclitic(f, "os", 1);
+    });
+    r.gerund = addEnclitic(r.gerund, "se");
+  }
+  return r;
+}
+/* Every verb the app knows: the CONJUG table, any dictionary word whose
+   meaning starts with "to …", and your own cards. Cached until the
+   dictionaries grow. */
+let _verbCache = null, _verbCacheKey = "";
+function appVerbs() {
+  const cards = (store && store.userCards) || [];
+  const key = Object.keys(USER_GLOSS).length + "|" + cards.length;
+  if (_verbCache && _verbCacheKey === key) return _verbCache;
+  const re = /^[a-záéíóúñü]+(ar|er|ir|ír)(se)?$/, isTo = en => /^\(?to /i.test(en || "");
+  const map = {};
+  CONJUG.forEach(v => { map[v.inf] = v.en; });
+  [VOCAB_WORD_EN, WORD_GLOSS, USER_GLOSS].forEach(d => Object.keys(d).forEach(k => { if (!map[k] && re.test(k) && isTo(d[k])) map[k] = d[k]; }));
+  cards.forEach(c => { const k = cleanWord(c.es); if (!map[k] && re.test(k) && isTo(c.en)) map[k] = c.en; });
+  _verbCacheKey = key;
+  return (_verbCache = Object.keys(map).sort((a, b) => a.localeCompare(b, "es")).map(inf => ({ inf, en: map[inf] })));
+}
+/* Reverse index: a single-word verb form -> { inf, en, tense, person }.
+   Present + subjunctive only for the CONJUG verbs (so "para" is not read as
+   "parar"), past / future / conditional for every verb. */
+let _formIndex = null, _formIndexKey = "";
+function verbFormIndex() {
+  const verbs = appVerbs();
+  if (_formIndex && _formIndexKey === _verbCacheKey) return _formIndex;
+  const idx = {}, core = {};
+  CONJUG.forEach(v => { core[v.inf] = 1; });
+  const add = (v, tenses) => {
+    const c = conjugate(v.inf);
+    tenses.forEach(t => (c[t] || []).forEach((f, p) => {
+      const w = f && f.split(" ").pop();
+      if (w && !idx[w]) idx[w] = { inf: v.inf, en: v.en, tense: t, person: p };
+    }));
+  };
+  verbs.filter(v => core[v.inf]).forEach(v => add(v, ["present", "preterite", "imperfect", "future", "subjunctive", "conditional"]));
+  verbs.filter(v => !core[v.inf]).forEach(v => add(v, ["preterite", "imperfect", "future", "conditional"]));
+  _formIndexKey = _verbCacheKey;
+  return (_formIndex = idx);
+}
+
+/* ---- Verb Tables screen ---- */
+let verbSel = null;
+function openVerbs() { show("verbs"); showVerbList(); }
+function showVerbList() {
+  verbSel = null;
+  $("verbDetail").classList.add("hidden");
+  $("verbList").classList.remove("hidden");
+  const n = appVerbs().length;
+  $("verbIntro").textContent = "All " + n + " verbs in the app, in every tense. Tap one to see its forms" +
+    (regionPersons().includes(4) ? "." : " (vosotros is hidden for your region; change it in Settings).");
+  renderVerbList();
+}
+function renderVerbList() {
+  const q = _noAcc(($("verbSearch").value || "").toLowerCase().trim());
+  const list = appVerbs().filter(v => !q || _noAcc(v.inf).includes(q) || _noAcc((v.en || "").toLowerCase()).includes(q));
+  $("verbItems").innerHTML = list.length ? list.map(v =>
+    "<button class='verb-item' type='button' data-verb='" + escapeHtml(v.inf) + "'><b>" + escapeHtml(v.inf) + "</b>" +
+    "<span class='verb-en'>" + escapeHtml(v.en) + "</span>" +
+    VERB_BADGE[verbKind(v.inf)] + "</button>").join("")
+    : "<p class='sc-intro'>No verb matches “" + escapeHtml(q) + "”.</p>";
+}
+/* "irregular" (breaks the pattern), "spelling" (regular apart from a
+   spelling change that keeps the sound) or "regular". */
+const VERB_COMPARE = ["present", "preterite", "imperfect", "future", "conditional", "subjunctive"];
+const _kindCache = {};
+function verbKind(inf) {
+  if (inf in _kindCache) return _kindCache[inf];
+  const c = conjugate(inf), sp = conjugate(inf, "spelled"), pl = conjugate(inf, "plain");
+  const differs = ref => VERB_COMPARE.some(t => ref[t].some((f, p) => c[t][p] !== f)) || c.gerund !== ref.gerund || c.participle !== ref.participle;
+  return (_kindCache[inf] = differs(sp) ? "irregular" : differs(pl) ? "spelling" : "regular");
+}
+const VERB_BADGE = { irregular: "<span class='verb-badge irr'>irregular</span>", spelling: "<span class='verb-badge'>spelling change</span>", regular: "<span class='verb-badge'>regular</span>" };
+function showVerb(inf) {
+  verbSel = inf;
+  const v = appVerbs().find(x => x.inf === inf) || { inf, en: glossFor(inf) || "" };
+  const c = conjugate(inf), reg = conjugate(inf, "spelled"), persons = regionPersons();
+  const LABEL = ["yo", "tú", "él / ella / usted", "nosotros", "vosotros", "ellos / ustedes"];
+  const SAY = ["yo", "tú", "él", "nosotros", "vosotros", "ellos"];
+  const IMP_LABEL = [null, "tú", "usted", "nosotros", "vosotros", "ustedes"];
+  const cell = (label, form, say, irr) => form
+    ? "<button class='verb-cell" + (irr ? " irr" : "") + "' type='button' data-say='" + escapeHtml(say) + "'><span class='vp'>" + label + "</span><span class='vf'>" + escapeHtml(form) + "</span></button>"
+    : "<span class='verb-cell none'></span>";
+  const table = t => {
+    const forms = c[t];
+    if (!forms) return "";
+    const imp = t === "imperative";
+    const one = p => persons.includes(p) ? cell(imp ? IMP_LABEL[p] : LABEL[p], forms[p], imp ? forms[p] : SAY[p] + " " + forms[p], !imp && reg[t][p] !== forms[p]) : cell("", null); // keep rows aligned (vosotros slot)
+    const meta = VERB_TENSES.find(x => x[0] === t);
+    return "<div class='verb-tense'><div class='verb-tense-h'><b>" + meta[1] + "</b><span>" + meta[2] + "</span></div>" +
+      "<div class='verb-cols'><div class='verb-col'>" + [0, 1, 2].map(one).join("") + "</div>" +
+      "<div class='verb-col'>" + [3, 4, 5].map(one).join("") + "</div></div></div>";
+  };
+  const CH = { ie: "e → ie", ue: v.inf === "jugar" ? "u → ue" : "o → ue", i: "e → i" };
+  const kind = verbKind(inf), irr = kind === "irregular";
+  const NOTE = {
+    irregular: "Forms in <span class='irr-sample'>orange</span> break the regular pattern" + (c.stemChange ? " (stem change " + CH[c.stemChange] + ")" : "") + ". ",
+    spelling: "Regular, but the spelling changes in some forms to keep the same sound (" + escapeHtml(VERB_COMPARE.map(t => c[t].find((f, p) => f !== conjugate(inf, "plain")[t][p])).find(Boolean) || "") + "). ",
+    regular: "Follows the regular -" + _noAcc(inf).replace(/se$/, "").slice(-2) + " pattern. "
+  };
+  $("verbDetail").innerHTML =
+    "<div class='verb-head'><button class='verb-say' type='button' data-say='" + escapeHtml(inf) + "' aria-label='Hear " + escapeHtml(inf) + "'>🔊</button>" +
+    "<div><div class='verb-inf'>" + escapeHtml(inf) + "</div><div class='verb-en' style='color:var(--muted);'>" + escapeHtml(v.en || "") + "</div></div>" +
+    "<span style='margin-left:auto;'>" + VERB_BADGE[kind] + "</span></div>" +
+    "<p class='verb-note'>" + NOTE[kind] + "Tap any form to hear it.</p>" +
+    "<div class='verb-nonfinite'>" + cell("gerund (-ing)", c.gerund, c.gerund, c.gerund !== reg.gerund) + cell("participle (he …)", c.participle, c.participle, c.participle !== reg.participle) + "</div>" +
+    VERB_TENSES.map(t => table(t[0])).join("");
+  $("verbList").classList.add("hidden");
+  $("verbDetail").classList.remove("hidden");
+  window.scrollTo(0, 0);
+}
 const CONJ_TENSES = [["present", "Present"], ["preterite", "Preterite"], ["imperfect", "Imperfect"], ["future", "Future"], ["subjunctive", "Subjunctive"], ["mix", "Mix"]];
 const CONJ_ALL_TENSES = ["present", "preterite", "imperfect", "future", "subjunctive"];
 let conjTense = "present";
@@ -3841,7 +4163,7 @@ const TENSE_LABEL = { present: "present", preterite: "preterite / past", imperfe
 function startConjug() {
   const q = [];
   // Skip vosotros (index 4) for regions that don't use it (e.g. Colombia).
-  const persons = (REGIONS[getRegion()] || REGIONS.co).vosotros ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 5];
+  const persons = regionPersons();
   for (let i = 0; i < CONJ_ROUND; i++) {
     const t = conjTense === "mix" ? CONJ_ALL_TENSES[Math.floor(Math.random() * CONJ_ALL_TENSES.length)] : conjTense;
     q.push({ v: Math.floor(Math.random() * CONJUG.length), p: persons[Math.floor(Math.random() * persons.length)], t });
@@ -3922,7 +4244,7 @@ const TENSE_ROUND = 10;
 let tense = {};
 
 function startTense() {
-  const persons = (REGIONS[getRegion()] || REGIONS.co).vosotros ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 5];
+  const persons = regionPersons();
   const tenses = TENSE_EX_TENSES;
   const q = [];
   for (let i = 0; i < TENSE_ROUND; i++) {
@@ -4474,7 +4796,7 @@ function highlightSongLine() {
 
 function songBump() {
   songState.gen = (songState.gen || 0) + 1;
-  if (window.speechSynthesis) speechSynthesis.cancel();
+  stopSpeaking();
   clearTimeout(songState.timer);
 }
 function songStop() { songState.playing = false; songBump(); releaseWakeLock(); if ($("songPlayBtn")) $("songPlayBtn").textContent = "▶️"; }
@@ -6579,7 +6901,7 @@ document.addEventListener("visibilitychange", () => {
 });
 
 /* Every screen <div>. show() toggles exactly one of them visible. */
-const SCREENS = ["home","practice","game","memory","results","progress","mycards","listen","scenario","player","tutor","grammar","coach","settings","write","story","songs","scramble","gender","confuse","wordle","search","drive"];
+const SCREENS = ["home","practice","game","memory","results","progress","mycards","listen","scenario","player","tutor","grammar","coach","settings","write","story","songs","scramble","gender","confuse","wordle","search","drive","verbs"];
 /* Cleanup when LEAVING a screen (timers, players, audio). This is the one
    place it happens, so every way out (quit buttons, tabs, phone Back) is safe. */
 const SCREEN_LEAVE = {
@@ -6612,8 +6934,7 @@ function show(screen) {
     window.scrollTo(0, 0);
   }
   // Cancel any speech (and a pending deferred utterance) from the old screen.
-  if (_speakTimer) { clearTimeout(_speakTimer); _speakTimer = null; }
-  if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) {} }
+  stopSpeaking();
   studyStart = STUDY_SCREENS[screen] ? Date.now() : null;
   SCREENS.forEach(s => $(s).classList.toggle("hidden", s !== screen));
   document.body.classList.toggle("in-tabs", !!TAB_SCREENS[screen]);
@@ -6734,8 +7055,52 @@ let _voices = [];
 let _speakTimer = null;
 function loadVoices() { try { _voices = speechSynthesis.getVoices() || []; } catch (e) { _voices = []; } }
 
+/* The Android app's WebView has no speechSynthesis, so there speech goes
+   through the native TextToSpeech plugin (the phone's own voices). */
+function nativeTts() { return isNativeApp() && !!(Capacitor.Plugins && Capacitor.Plugins.TextToSpeech); }
+let _nativeLang = {}, _nativeLangs = null, _nativeBoundary = null, _nativeListening = false;
+/* Best installed voice language for a tag like "es-CO": exact match, else a
+   Latin-American Spanish (es-US / es-MX / es-419) for Latin regions, else any
+   voice of that language. Cached per tag. */
+async function nativeLangFor(lang) {
+  if (_nativeLang[lang]) return _nativeLang[lang];
+  const T = Capacitor.Plugins.TextToSpeech;
+  if (!_nativeLangs) { try { _nativeLangs = ((await T.getSupportedLanguages()).languages || []).map(l => l.replace("_", "-")); } catch (e) { _nativeLangs = []; } }
+  const low = l => l.toLowerCase(), base = low(lang).slice(0, 2);
+  const has = l => _nativeLangs.find(x => low(x) === low(l));
+  const latin = base === "es" && low(lang) !== "es-es";
+  const pick = has(lang) || (latin && (has("es-US") || has("es-MX") || has("es-419"))) ||
+    _nativeLangs.find(x => low(x).startsWith(base)) || lang;
+  return (_nativeLang[lang] = pick);
+}
+function nativeSpeak(text, lang, rate, onend, onboundary) {
+  const T = Capacitor.Plugins.TextToSpeech;
+  if (!_nativeListening && T.addListener) {
+    _nativeListening = true;
+    try { T.addListener("onRangeStart", info => { if (_nativeBoundary) _nativeBoundary({ charIndex: info.start }); }); } catch (e) {}
+  }
+  _nativeBoundary = onboundary || null;
+  let done = false;
+  const finish = () => { if (!done) { done = true; if (onend) onend(); } };
+  nativeLangFor(lang)
+    .then(l => T.speak({ text: text, lang: l, rate: rate, pitch: 1, volume: 1 }))
+    .then(finish, e => { dbg("tts-err", String(e && e.message || e)); finish(); });
+}
+/* Stop any speech now (web or native) - the only way to silence TTS. */
+function stopSpeaking() {
+  if (_speakTimer) { clearTimeout(_speakTimer); _speakTimer = null; }
+  if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) {} }
+  if (nativeTts()) { _nativeBoundary = null; Capacitor.Plugins.TextToSpeech.stop().catch(() => {}); }
+}
+
 function speak(text, langOverride, rateOverride, onend, onboundary) {
   if (getSilent()) { dbg("tts-silent"); if (onend) setTimeout(onend, 200); return; } // silent mode: no audio
+  if (nativeTts()) {
+    const lang = langOverride || speakLang();
+    dbg("tts-native", (text || "").slice(0, 28) + " [" + lang + "]");
+    nativeSpeak(text, lang, rateOverride || 0.9, onend, onboundary);
+    return;
+  }
   if (!("speechSynthesis" in window)) { if (onend) setTimeout(onend, 400); return; }
   try {
     const u = new SpeechSynthesisUtterance(text);
@@ -6847,6 +7212,7 @@ function goHome() {
    close a popup -> go up one level inside a screen -> leave the screen ->
    go to Today. On Today it returns false so the app can exit. */
 const SUB_BACK = {
+  verbs: () => $("verbDetail").classList.contains("hidden") ? false : (showVerbList(), true),
   grammar: () => !$("grammarHome").classList.contains("hidden") ? false : (openGrammar(), true),
   songs: () => !$("songsList").classList.contains("hidden") ? false : (songStop(), songClearVideo(), openSongs(), true),
   drive: () => {
@@ -8101,6 +8467,11 @@ $("tutorSendBtn").onclick = () => tutorAsk($("tutorInput").value);
 $("tutorInput").addEventListener("keydown", (e) => { if (e.key === "Enter") tutorAsk($("tutorInput").value); });
 $("tutorQuitBtn").onclick = goHome;
 $("openGrammarBtn").onclick = openGrammar;
+$("openVerbsBtn").onclick = openVerbs;
+$("grammarVerbsBtn").onclick = openVerbs;
+$("verbSearch").oninput = renderVerbList;
+$("verbItems").onclick = e => { const b = e.target.closest("[data-verb]"); if (b) showVerb(b.dataset.verb); };
+$("verbDetail").onclick = e => { const b = e.target.closest("[data-say]"); if (b) speak(b.dataset.say); };
 $("grammarQuitBtn").onclick = goHome;
 $("startConjugBtn").onclick = startConjug;
 $("conjSubmit").onclick = checkConjug;
