@@ -311,6 +311,13 @@
   .stat-box .num { font-size: 1.8rem; font-weight: 800; color: var(--accent); }
   .stat-box .lbl { font-size: 0.85rem; opacity: 0.8; }
 
+  .home-top { display: flex; justify-content: flex-end; margin-bottom: 2px; }
+  .settings-gear {
+    width: 40px; height: 40px;
+    border: none; border-radius: 50%; background: rgba(255,255,255,0.15);
+    color: #fff; font-size: 1.35rem; cursor: pointer; touch-action: manipulation;
+  }
+  .settings-gear:hover { background: rgba(255,255,255,0.28); }
   .back-link {
     background: none; border: none; color: #fff; opacity: 0.8;
     cursor: pointer; font-size: 0.95rem; margin-bottom: 14px; padding: 4px;
@@ -679,6 +686,7 @@
 
   <!-- ============ HOME ============ -->
   <div id="home">
+    <div class="home-top"><button id="openSettingsBtn" class="settings-gear" title="Settings" aria-label="Settings">⚙️</button></div>
     <h1>¡Aventura Español!</h1>
     <p class="subtitle">Learn Spanish the smart way — a little every day.</p>
 
@@ -694,9 +702,6 @@
         <div class="btn-row">
           <button class="btn center" id="openTutorBtn" style="background:rgba(255,255,255,0.15);color:#fff;">🎓 Ask a Tutor</button>
           <button class="btn center" id="openCoachBtn" style="background:rgba(255,255,255,0.15);color:#fff;">🎯 Coach</button>
-        </div>
-        <div class="btn-row">
-          <button class="btn center" id="openSettingsBtn" style="background:rgba(255,255,255,0.15);color:#fff;">⚙️ Settings</button>
         </div>
         <p class="dash-next" id="dashNext"></p>
       </div>
