@@ -1,7 +1,7 @@
 /* Offline support for ¡Aventura Español!
    Network-first so updates show whenever you're online, with a cached
    fallback so the app still opens with no connection. */
-const CACHE = "aventura-v2";
+const CACHE = "aventura-v3";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (e) => {
@@ -20,8 +20,11 @@ self.addEventListener("activate", (e) => {
 
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
+  // Same-site files are revalidated with the server ("no-cache"), so a fresh
+  // deploy shows up at once instead of after the 10-minute HTTP cache.
+  const sameSite = new URL(e.request.url).origin === self.location.origin;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, sameSite ? { cache: "no-cache" } : undefined)
       .then((res) => {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});
