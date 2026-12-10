@@ -1032,7 +1032,6 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
       </div>
 
       <div id="clozeTools" class="hidden">
-        <button id="replayBtn" class="replay-pill">🔊 Hear the sentence</button>
         <p class="cloze-hint">💡 Long-press a word for its meaning</p>
       </div>
 
@@ -8036,7 +8035,6 @@ function renderQuestion(skipSpeak) {
     $("promptWord").style.fontSize = "clamp(1.1rem, 4.2vw, 1.6rem)";
     renderLookupSentence($("promptWord"), s.template, { es: s.full, en: s.en }, { blankMark: "___" });
     $("clozeTools").classList.remove("hidden");
-    $("replayBtn").onclick = () => speak(s.full);
     if (mode === "cloze") {
       answersWrap.classList.remove("hidden");
       buildClozeChoices(s.answer);
