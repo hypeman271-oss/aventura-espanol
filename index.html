@@ -1515,6 +1515,14 @@ const VOCAB = {
     ["reclamar","to demand / complain","📢"],["el mantenimiento","maintenance","🧰"],["el daño","damage","💥"],
     ["funcionar","to work (function)","✅"],["el contrato","lease / contract","📄"],["urgente","urgent","⏰"]
   ],
+  "Driving & License 🚗": [
+    ["el pase","driver's license (Col.)","🪪"],["la cédula","ID card","🆔"],["conducir","to drive","🚗"],
+    ["manejar","to drive","🚙"],["parquear","to park (Col.)","🅿️"],["la academia","driving school","🏫"],
+    ["el examen","exam","✍️"],["teórico","theory (test)","📚"],["práctico","practical (test)","🛠️"],
+    ["el trámite","paperwork / procedure","📋"],["la multa","fine / ticket","🎫"],["el semáforo","traffic light","🚦"],
+    ["la señal","sign","🚸"],["el carril","lane","🛣️"],["la moto","motorcycle","🏍️"],
+    ["el casco","helmet","⛑️"],["el peaje","toll","💰"],["frenar","to brake","🛑"]
+  ],
   "Surgery & Recovery 🤕": [
     ["el quiste","cyst","🔴"],["el bulto","lump","🥚"],["la nuca","nape (back of head)","🙇"],
     ["el cráneo","skull","💀"],["la operación","operation","🏥"],["el cirujano","surgeon","🧑‍⚕️"],
@@ -1986,6 +1994,24 @@ const SENTENCES = {
   "Pharmacy 💊||el algodón": ["Limpia la herida con ___.", "algodón", "Clean the wound with cotton."],
   "Pharmacy 💊||el gotero": ["Usa el ___ para las gotas.", "gotero", "Use the dropper for the drops."],
   "Pharmacy 💊||vencido": ["Ese remedio ya está ___.", "vencido", "That medicine is already expired."],
+  "Driving & License 🚗||el pase": ["Saqué mi ___ el mes pasado.", "pase", "I got my license last month."],
+  "Driving & License 🚗||la cédula": ["Necesito mi ___ para el trámite.", "cédula", "I need my ID card for the procedure."],
+  "Driving & License 🚗||conducir": ["Quiero aprender a ___.", "conducir", "I want to learn to drive."],
+  "Driving & License 🚗||manejar": ["No sé ___ en la ciudad.", "manejar", "I do not know how to drive in the city."],
+  "Driving & License 🚗||parquear": ["Voy a ___ el carro aquí.", "parquear", "I am going to park the car here."],
+  "Driving & License 🚗||la academia": ["La ___ queda cerca de mi casa.", "academia", "The driving school is near my house."],
+  "Driving & License 🚗||el examen": ["Hice el ___ teórico ayer.", "examen", "I did the theory exam yesterday."],
+  "Driving & License 🚗||teórico": ["El examen ___ tiene muchas preguntas.", "teórico", "The theory exam has many questions."],
+  "Driving & License 🚗||práctico": ["El examen ___ es con un carro.", "práctico", "The practical exam is with a car."],
+  "Driving & License 🚗||el trámite": ["El ___ del pase es largo.", "trámite", "The license procedure is long."],
+  "Driving & License 🚗||la multa": ["Tengo que pagar una ___.", "multa", "I have to pay a fine."],
+  "Driving & License 🚗||el semáforo": ["El ___ está en rojo.", "semáforo", "The traffic light is red."],
+  "Driving & License 🚗||la señal": ["No vi la ___ de pare.", "señal", "I did not see the stop sign."],
+  "Driving & License 🚗||el carril": ["El bus va por otro ___.", "carril", "The bus goes in another lane."],
+  "Driving & License 🚗||la moto": ["Mi ___ es roja.", "moto", "My motorcycle is red."],
+  "Driving & License 🚗||el casco": ["Usa el ___ en la moto.", "casco", "Wear the helmet on the motorcycle."],
+  "Driving & License 🚗||el peaje": ["El ___ cuesta diez mil.", "peaje", "The toll costs ten thousand."],
+  "Driving & License 🚗||frenar": ["Hay que ___ en la curva.", "frenar", "You have to brake on the curve."],
   "Landlord & Repairs 🔧||el administrador": ["El ___ vive en el primer piso.", "administrador", "The property manager lives on the first floor."],
   "Landlord & Repairs 🔧||el arrendador": ["El ___ subió el arriendo.", "arrendador", "The landlord raised the rent."],
   "Landlord & Repairs 🔧||el arriendo": ["Pago el ___ el primer día del mes.", "arriendo", "I pay the rent on the first day of the month."],
@@ -2280,7 +2306,10 @@ const WORD_GLOSS = {
   segundo: "second", segunda: "second", otro: "other / another", va: "goes",
   dos: "two", ocho: "eight", ser: "to be", gringo: "foreigner (Col.)",
   // ---- words from the Landlord & Repairs sentences ----
-  modem: "modem", servicio: "service", culpa: "fault / blame", problema: "problem", "año": "year"
+  modem: "modem", servicio: "service", culpa: "fault / blame", problema: "problem", "año": "year",
+  // ---- words from the Driving & License sentences ----
+  pasado: "past / last", aprender: "to learn", "sé": "I know", carro: "car (Col.)", vi: "I saw",
+  preguntas: "questions", rojo: "red", pare: "stop", curva: "curve"
 };
 
 /* Drop a leading Spanish article so cloze options/answers line up. */
@@ -4727,11 +4756,21 @@ function searchTap(r, c) {
    ============================================================ */
 const SC_PRESETS = ["Order at a café", "Ask for directions", "At the market", "At the doctor",
   "Hotel check-in", "Make small talk", "At the airport", "Ordering at a restaurant",
-  "Shopping — pay the clerk", "Report a crime to police", "Slow internet — call the manager"];
+  "Shopping — pay the clerk", "Report a crime to police", "Slow internet — call the manager", "Get a driver\u2019s license"];
 
 /* Built-in dialogues so the preset conversations work fully OFFLINE.
    (Typing a custom situation still uses AI, which needs a connection.) */
 const SC_DIALOGUES = {
+  "Get a driver\u2019s license": [
+    { speaker: "them", es: "Buenas, \u00bfviene por el curso de conducci\u00f3n?", en: "Hi, are you here for the driving course?" },
+    { speaker: "you", es: "S\u00ed, quiero sacar el pase de moto.", en: "Yes, I want to get a motorcycle license." },
+    { speaker: "them", es: "\u00bfTrae la c\u00e9dula y el certificado m\u00e9dico?", en: "Do you have your ID and the medical certificate?" },
+    { speaker: "you", es: "Traigo la c\u00e9dula, pero no el certificado.", en: "I have my ID, but not the certificate." },
+    { speaker: "them", es: "No hay problema, aqu\u00ed le hacemos el examen m\u00e9dico.", en: "No problem, we do the medical exam here." },
+    { speaker: "you", es: "\u00bfCu\u00e1nto cuesta el curso completo?", en: "How much is the full course?" },
+    { speaker: "them", es: "Son ochocientos mil pesos, con el examen pr\u00e1ctico.", en: "It is eight hundred thousand pesos, with the practical exam." },
+    { speaker: "you", es: "Perfecto. \u00bfCu\u00e1ndo empiezo?", en: "Perfect. When do I start?" }
+  ],
   "Slow internet — call the manager": [
     { speaker: "them", es: "Buenas, habla el administrador. ¿En qué le puedo ayudar?", en: "Hello, this is the property manager. How can I help you?" },
     { speaker: "you", es: "Buenas. El internet está muy lento desde hace días.", en: "Hi. The internet has been very slow for days." },
@@ -5770,7 +5809,7 @@ const CATEGORY_GROUPS = [
   ["🌱 Basics", ["Greetings 👋", "Numbers 🔢", "Colors 🎨", "Animals 🐶", "Food 🍎", "Body 🧍"]],
   ["🧑‍🤝‍🧑 People & Relationships", ["Family 👨‍👩‍👧", "Dating & Romance 💕", "Sex 🔞", "Health 🩺", "Doctor Visit 🏥", "Pharmacy 💊", "Surgery & Recovery 🤕"]],
   ["🏠 Home Life", ["Roommates 🏠", "Phone & Internet 📱", "Landlord & Repairs 🔧", "Gym & Exercise 🏋️"]],
-  ["🗺️ Out & About", ["Travel ✈️", "Directions 🧭", "Restaurant 🍽️", "Food Delivery 🛵", "Shopping & Money 🛍️", "Peso Amounts 💵", "Banking 🏦", "Haircut 💇", "Weather & Seasons 🌤️"]],
+  ["🗺️ Out & About", ["Travel ✈️", "Directions 🧭", "Driving & License 🚗", "Restaurant 🍽️", "Food Delivery 🛵", "Shopping & Money 🛍️", "Peso Amounts 💵", "Banking 🏦", "Haircut 💇", "Weather & Seasons 🌤️"]],
   ["🇨🇴 Colombian Life", ["Colombian Slang 🇨🇴", "Dance 💃", "Work & Jobs 💼"]],
   ["🚨 Emergencies", ["Earthquake 🌎", "Crime & Safety 🚔"]]
 ];
