@@ -1243,7 +1243,7 @@
         <button class="btn primary center" id="driveExamBtn"><span>📝 Mock exam<small>40 questions (28 knowledge + 12 attitudes) · 70 min · 80% in each part</small></span></button>
         <button class="btn center" id="drivePracticeBtn" style="background:rgba(255,255,255,0.15);color:#fff;"><span>📚 Practice<small>10 questions · instant feedback · choose a topic below</small></span></button>
         <div class="region-sel" id="driveTopicSel" style="margin-top:6px;"></div>
-        <p class="ai-hint" style="margin-top:10px;">Same format as the official exam (Resolución 20253040037125 de 2025). The official question bank is not public, so these are original questions based on the Código Nacional de Tránsito, with the article cited in each explanation.</p>
+        <p class="ai-hint" style="margin-top:10px;">Same format as the official exam (Resolución 20253040037125 de 2025). The official question bank is not public, so these are original questions based on the Código Nacional de Tránsito and the ANSV driver manual, with the source cited in each explanation.</p>
       </div>
       <div id="drivePlay" class="hidden">
         <div class="hud">
@@ -2424,7 +2424,14 @@ const WORD_GLOSS = {
   "sanción": "penalty / sanction", seguir: "to keep going / continue", "según": "according to", sirve: "is it for / serves",
   sirven: "are they for / serve", sistema: "system", sistemas: "systems", "sueño": "sleepiness / sleep", tablero: "dashboard",
   tacos: "wheel chocks", todas: "all", tomarme: "to have / drink (myself)", tranquilo: "calm", transitoria: "temporary",
-  trayectos: "trips / journeys", triangulares: "triangular", ve: "sees"
+  trayectos: "trips / journeys", triangulares: "triangular", ve: "sees",
+  acelero: "I speed up", agarre: "grip", andando: "running (engine)", "batería": "battery", "cuántos": "how many",
+  debajo: "below / under", dejan: "(they) stop (dejar de: stop doing)", dejarlo: "to let it / him", empezar: "to start",
+  espesa: "thick", hidroplaneo: "hydroplaning", indicar: "to indicate / mean", infantil: "child (adj.)",
+  labrado: "tire tread", llanta: "tire (Col.)", mantener: "to keep / maintain", manual: "manual", medias: "low (beams)",
+  menos: "less / fewer", mojado: "wet", niebla: "fog", ocurrir: "to happen", pierde: "loses", pincha: "gets a puncture",
+  profundidad: "depth", recomienda: "recommends", recorre: "(you) travel / cover", repente: "de repente: suddenly",
+  "retención": "restraint", silla: "seat / chair", temperatura: "temperature", varilla: "dipstick / rod"
 };
 
 /* Drop a leading Spanish article so cloze options/answers line up. */
@@ -4825,7 +4832,8 @@ function endConfuse() {
    pass = 80% in knowledge AND 80% in attitudes, scored independently.
    The official ANSV question bank is not public (its copying is
    prohibited), so these are ORIGINAL questions; facts and article numbers
-   are from the Código Nacional de Tránsito (Ley 769 de 2002, as amended).
+   are from the Código Nacional de Tránsito (Ley 769 de 2002, as amended)
+   and the ANSV Manual de Referencia para Conductores (2016).
    ============================================================ */
 const DRIVE_TOPICS = [
   ["mov", "🛡️ Movilidad segura", "Safe & sustainable mobility"],
@@ -4871,19 +4879,34 @@ const DRIVE_QS = [
     why: "123 is Colombia’s national emergency line. Never leave the scene; protect the area and do not move the injured unless they are in immediate danger." },
   { t: "mov", q: "Está lloviendo fuerte. ¿Qué debe hacer?", en: "It is raining hard. What must you do?",
     o: [["Reducir la velocidad y dejar más distancia", "Slow down and leave more distance"], ["Prender las estacionarias y seguir igual", "Turn on the hazard lights and carry on"], ["Ir más cerca del carro de adelante", "Follow the car ahead more closely"]],
-    why: "Art. 108 says following distances must be adjusted to road and weather conditions: in rain, slow down and leave more space." },
+    why: "ANSV driver manual: slow down at the first sign of rain and leave more distance, because braking takes longer. Art. 108 also says distances must be adjusted to the weather." },
   { t: "mov", q: "Si duplica la velocidad, ¿qué pasa con la distancia que necesita para frenar?", en: "If you double your speed, what happens to the distance you need to brake?",
     o: [["Aumenta mucho más del doble", "It grows to much more than double"], ["Sigue igual", "It stays the same"], ["Se reduce a la mitad", "It is cut in half"]],
-    why: "Braking distance grows with the square of speed: at double the speed you need about four times the distance to stop." },
+    why: "ANSV driver manual: the energy of movement grows with the square of speed (50×50 = 2,500; 100×100 = 10,000), so double the speed means about four times the energy and a much longer stop." },
   { t: "mov", q: "Siente mucho sueño mientras maneja en carretera. ¿Qué debe hacer?", en: "You feel very sleepy while driving on the highway. What should you do?",
     o: [["Parar en un lugar seguro y descansar", "Stop somewhere safe and rest"], ["Abrir la ventana y seguir", "Open the window and keep going"], ["Acelerar para llegar más rápido", "Speed up to arrive sooner"]],
-    why: "Fatigue slows your reactions like alcohol does. The only real fix is to stop safely and rest." },
+    why: "ANSV driver manual: if you get sleepy, stop driving and park in the nearest safe place. Micro-sleeps of a few seconds cause many crashes." },
   { t: "mov", q: "¿Cuándo debe usar chaleco o chaqueta reflectiva un motociclista?", en: "When must a motorcyclist wear a reflective vest or jacket?",
     o: [["Entre las 6 de la tarde y las 6 de la mañana, y con mala visibilidad", "Between 6 p.m. and 6 a.m., and in poor visibility"], ["Solo en carretera", "Only on the highway"], ["Nunca, es opcional", "Never, it is optional"]],
     why: "Art. 94: reflective vests or jackets must be visible between 18:00 and 6:00 and whenever visibility is poor." },
   { t: "mov", q: "Antes de girar a la derecha en la ciudad, ¿qué debe revisar especialmente?", en: "Before turning right in the city, what must you especially check?",
     o: [["Motos y bicicletas en el punto ciego", "Motorbikes and bicycles in your blind spot"], ["La emisora de radio", "The radio station"], ["El nivel de gasolina", "The fuel level"]],
     why: "Motorcycles and bicycles ride on the right (art. 94) and easily hide in your blind spot. Check the mirrors and turn your head before turning." },
+  { t: "mov", q: "¿Qué regla recomienda el manual para mantener la distancia con el vehículo de adelante?", en: "Which rule does the manual recommend for keeping your distance from the vehicle ahead?",
+    o: [["La regla de los cuatro segundos", "The four-second rule"], ["La regla de un metro", "The one-meter rule"], ["Ir pegado para que nadie se meta", "Stay close so nobody cuts in"]],
+    why: "ANSV driver manual: pick a fixed object (a pole, a bridge). When the car ahead passes it, count 1101, 1102, 1103, 1104. If you reach it before you finish, you are too close." },
+  { t: "mov", q: "A 60 km/h, ¿cuántos metros recorre más o menos antes de empezar a frenar?", en: "At 60 km/h, about how many meters do you travel before you start braking?",
+    o: [["Unos 18 metros", "About 18 meters"], ["Unos 2 metros", "About 2 meters"], ["Nada: el carro frena al instante", "None: the car brakes instantly"]],
+    why: "ANSV driver manual: estimate the reaction distance by multiplying the first digit of your speed by three (60 km/h → 6 × 3 = 18 m). Stopping distance = reaction distance + braking distance." },
+  { t: "mov", q: "Hay niebla espesa. ¿Qué luces debe usar?", en: "There is thick fog. Which lights should you use?",
+    o: [["Las luces medias", "Low beams"], ["Las luces altas", "High beams"], ["Ninguna luz", "No lights"]],
+    why: "ANSV driver manual: high beams reflect off the fog like a mirror. Use low beams (plus fog lights if you have them) and increase your distance." },
+  { t: "mov", q: "¿A qué velocidad puede ocurrir el hidroplaneo si hay mucha agua en la vía?", en: "At what speed can hydroplaning happen if there is a lot of water on the road?",
+    o: [["Desde unos 50 km/h", "From about 50 km/h"], ["Solo a más de 150 km/h", "Only above 150 km/h"], ["Nunca en la ciudad", "Never in the city"]],
+    why: "ANSV driver manual: hydroplaning can happen at speeds as low as 50 km/h with a lot of water, especially with wrong tire pressure or worn tread. Slow down as soon as it starts to rain." },
+  { t: "mov", q: "¿Hasta cuándo debe usar un niño la silla o el sistema de retención infantil?", en: "Until when must a child use a car seat or child restraint system?",
+    o: [["Hasta que el cinturón le pase por la clavícula y no por el cuello", "Until the belt crosses the collarbone, not the neck"], ["Hasta que cumpla un año", "Until age one"], ["Solo en viajes largos", "Only on long trips"]],
+    why: "ANSV driver manual: use a child restraint until the diagonal belt sits on the collarbone, not the neck. Children of 8 to 10 who no longer fit a seat use a booster cushion." },
 
   // ---------- Normas de tránsito ----------
   { t: "norm", q: "¿Por qué lado se debe adelantar a otro vehículo?", en: "On which side must you overtake another vehicle?",
@@ -4934,6 +4957,9 @@ const DRIVE_QS = [
   { t: "norm", q: "¿Qué es el pico y placa?", en: "What is pico y placa?",
     o: [["Una restricción según el último número de la placa", "A restriction based on the last digit of the plate"], ["Un impuesto anual", "An annual tax"], ["Una zona para parquear gratis", "A free parking zone"]],
     why: "In Medellín it restricts driving at certain hours depending on your plate. Driving at prohibited hours is infraction C.14 and the vehicle is immobilized." },
+  { t: "norm", q: "Viene un vehículo de frente de noche. ¿A qué distancia debe cambiar a luces medias?", en: "A vehicle is coming toward you at night. At what distance must you switch to low beams?",
+    o: [["A 150 metros o menos", "At 150 meters or less"], ["A 10 metros", "At 10 meters"], ["Nunca: las altas siempre son mejores", "Never: high beams are always better"]],
+    why: "ANSV driver manual: do not use high beams within 150 m of oncoming vehicles. When following another car, switch to low beams at about one block (70–90 m)." },
 
   // ---------- Señalización e infraestructura ----------
   { t: "sen", q: "¿Qué significa la luz amarilla del semáforo?", en: "What does the yellow traffic light mean?",
@@ -5006,16 +5032,31 @@ const DRIVE_QS = [
     why: "Art. 96: motorcycles must ride with front and rear lights on at all times." },
   { t: "veh", q: "Se enciende la luz roja de presión de aceite en el tablero. ¿Qué hace?", en: "The red oil-pressure warning light comes on. What do you do?",
     o: [["Detenerse en un lugar seguro y apagar el motor", "Stop somewhere safe and turn off the engine"], ["Seguir hasta llegar a casa", "Keep driving home"], ["Acelerar para que suba la presión", "Speed up to raise the pressure"]],
-    why: "A red warning light means a serious problem. Without oil pressure the engine can be destroyed within minutes: stop safely and check." },
-  { t: "veh", q: "El motor se recalentó. ¿Qué NO debe hacer?", en: "The engine overheated. What must you NOT do?",
-    o: [["Abrir la tapa del radiador con el motor caliente", "Open the radiator cap while the engine is hot"], ["Parar en un lugar seguro", "Stop somewhere safe"], ["Esperar a que se enfríe", "Wait for it to cool down"]],
-    why: "The coolant is under pressure and can cause severe burns. Wait for the engine to cool before opening anything." },
+    why: "ANSV driver manual: if the oil-pressure light comes on while driving, stop the engine immediately and do not restart it until the fault is repaired." },
+  { t: "veh", q: "Se enciende el testigo de temperatura alta del motor. ¿Qué debe hacer?", en: "The engine high-temperature warning light comes on. What must you do?",
+    o: [["Parar en un lugar seguro y apagar el motor", "Stop somewhere safe and turn off the engine"], ["Seguir hasta el próximo pueblo", "Keep going to the next town"], ["Acelerar para que el ventilador enfríe más", "Speed up so the fan cools it more"]],
+    why: "ANSV driver manual: the temperature warning means you must STOP the engine; otherwise it stops by itself with steam pouring out and much bigger damage. The hot engine bay can also burn you." },
   { t: "veh", q: "¿Para qué sirve el sistema ABS?", en: "What is the ABS system for?",
     o: [["Evita que las ruedas se bloqueen al frenar, para poder seguir girando", "It stops the wheels locking when braking, so you can still steer"], ["Hace que el carro gaste menos gasolina", "It makes the car use less fuel"], ["Enciende las luces automáticamente", "It turns on the lights automatically"]],
-    why: "ABS keeps the wheels from locking under hard braking so you keep steering control: brake firmly and steer." },
+    why: "ANSV driver manual: in hard braking ABS stops the wheels from locking, so you can keep steering the car to a safe place." },
   { t: "veh", q: "Si el carro tiene airbag, ¿debe usar el cinturón?", en: "If the car has an airbag, must you wear the seat belt?",
     o: [["Sí: el airbag funciona junto con el cinturón", "Yes: the airbag works together with the belt"], ["No, el airbag es suficiente", "No, the airbag is enough"], ["Solo en carretera", "Only on the highway"]],
-    why: "Airbags are designed to work with seat belts; without the belt the airbag itself can injure you." },
+    why: "ANSV driver manual: no safety system replaces the belt; they all work together with it. Without a belt you can be badly hurt when the airbag inflates." },
+  { t: "veh", q: "¿Por debajo de qué profundidad del labrado la llanta pierde mucho agarre en piso mojado?", en: "Below what tread depth does a tire lose a lot of grip on wet roads?",
+    o: [["1,6 milímetros", "1.6 millimeters"], ["10 milímetros", "10 millimeters"], ["El labrado no importa", "Tread depth does not matter"]],
+    why: "ANSV driver manual: tread should ideally be over 3 mm. Below 1.6 mm, grip on wet pavement gets much worse because water cannot drain through the grooves." },
+  { t: "veh", q: "Los frenos dejan de funcionar. ¿Qué hace primero?", en: "Your brakes stop working. What do you do first?",
+    o: [["Bombear el pedal del freno varias veces", "Pump the brake pedal several times"], ["Apagar el motor y soltar el volante", "Turn off the engine and let go of the wheel"], ["Acelerar para salir rápido", "Speed up to get out quickly"]],
+    why: "ANSV driver manual: pump the pedal to build pressure; if that fails, pull the hand brake gently; then shift to lower gears and find a safe place to stop off the road." },
+  { t: "veh", q: "Una llanta se pincha de repente mientras maneja. ¿Qué debe hacer?", en: "A tire suddenly goes flat while you are driving. What should you do?",
+    o: [["Sostener firme el volante y bajar la velocidad poco a poco", "Hold the wheel firmly and slow down gradually"], ["Frenar a fondo de inmediato", "Brake as hard as possible at once"], ["Girar bruscamente hacia la berma", "Swerve sharply onto the shoulder"]],
+    why: "ANSV driver manual: hold the steering wheel firmly, keep straight, lift off the accelerator and brake progressively. Then leave the road carefully, using your mirrors." },
+  { t: "veh", q: "Con el motor andando se enciende el testigo de la batería. ¿Qué puede indicar?", en: "With the engine running, the battery warning light comes on. What can it mean?",
+    o: [["Que la batería no se está cargando", "That the battery is not charging"], ["Que el tanque está lleno", "That the tank is full"], ["Que las luces están encendidas", "That the lights are on"]],
+    why: "ANSV driver manual: the charge light comes on when the alternator stops recharging the battery, for example because of a loose or broken belt or a faulty alternator." },
+  { t: "veh", q: "¿Cuándo es mejor revisar el nivel de aceite con la varilla?", en: "When is it best to check the oil level with the dipstick?",
+    o: [["Con el motor frío, más de media hora apagado", "With the engine cold, off for over half an hour"], ["Con el motor andando", "With the engine running"], ["Justo después de un viaje largo", "Right after a long trip"]],
+    why: "ANSV driver manual: check the oil regularly with the engine cold (off for more than 30 minutes). The level must be between the two marks on the dipstick." },
 
   // ---------- Actitudes (scored on the safe side of the scale) ----------
   { t: "att", q: "Respeto los límites de velocidad aunque vaya tarde.", en: "I respect speed limits even when I am late.", good: "agree",
@@ -5049,7 +5090,9 @@ const DRIVE_QS = [
   { t: "att", q: "Uso la direccional aunque no haya otros carros cerca.", en: "I use my turn signal even when no other cars are near.", good: "agree",
     why: "Signals also warn pedestrians, cyclists and motorcyclists you may not have seen." },
   { t: "att", q: "Manejar rápido demuestra que soy buen conductor.", en: "Driving fast shows that I am a good driver.", good: "disagree",
-    why: "A good driver is predictable and safe, not fast." }
+    why: "A good driver is predictable and safe, not fast." },
+  { t: "att", q: "Cuando otro carro me quiere adelantar, acelero para no dejarlo pasar.", en: "When another car wants to overtake me, I speed up so it cannot pass.", good: "disagree",
+    why: "ANSV driver manual: if you are being overtaken, cooperate and do not increase your speed." }
 ];
 
 let drv = {};
