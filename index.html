@@ -549,6 +549,10 @@
   .cloze-hint { opacity: 0.6; font-size: 0.78rem; margin-top: 8px; }
 
   /* ---- Scenario conversations ---- */
+  .drv-opt { background: rgba(255,255,255,0.12); color: #fff; white-space: normal; line-height: 1.3; flex-direction: column; gap: 3px; }
+  .drv-opt.drv-sel { background: rgba(255,255,255,0.3); outline: 3px solid var(--accent2); }
+  .drv-qen { margin-top: 8px; font-size: 0.9rem; opacity: 0.75; }
+  .drv-review { text-align: left; line-height: 1.45; }
   .sc-intro { opacity: 0.85; font-size: 0.9rem; text-align: center; margin-bottom: 14px; line-height: 1.5; }
   .sc-scenarios { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 12px; }
   .sc-chip { padding: 10px 14px; border-radius: 24px; border: 2px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.08); color: #fff; cursor: pointer; font-size: 0.95rem; font-weight: 600; }
@@ -721,6 +725,10 @@
       <button class="btn accent2" id="openConfuseBtn">
         <span class="emoji">🧩</span>
         <span>Tricky Words<small>Near-synonyms: clave vs contraseña, por vs para…</small></span>
+      </button>
+      <button class="btn accent2" id="openDriveBtn">
+        <span class="emoji">🚗</span>
+        <span>Driving Theory Test<small>Mock exam for your Colombian license, in Spanish</small></span>
       </button>
       <button class="btn accent2" id="openWriteBtn">
         <span class="emoji">✍️</span>
@@ -1222,6 +1230,39 @@
         <button class="back-link hidden" id="confuseBack" style="display:block;margin:8px auto 0;">← Back (review)</button>
       </div>
       <div id="confuseEnd" class="order-end hidden"></div>
+    </div>
+  </div>
+
+  <!-- ============ DRIVING THEORY TEST ============ -->
+  <div id="drive" class="hidden">
+    <button class="back-link" id="driveQuitBtn">← Back to menu</button>
+    <div class="panel">
+      <div id="driveStart" class="order-end">
+        <p class="section-title">🚗 Driving Theory Test</p>
+        <p class="sc-intro">Practise the theory exam for your Colombian driver’s license (el pase), in Spanish: signs, right of way, speed limits, documents and fines. Long-press any word for its meaning, or tap 🇬🇧 for the English.</p>
+        <button class="btn primary center" id="driveExamBtn"><span>📝 Mock exam<small>20 questions · 20 minutes · pass with 80%</small></span></button>
+        <button class="btn center" id="drivePracticeBtn" style="background:rgba(255,255,255,0.15);color:#fff;"><span>📚 Practice<small>10 questions · instant feedback with explanations</small></span></button>
+        <p class="ai-hint" style="margin-top:10px;">Unofficial practice based on the Código Nacional de Tránsito. The official exam format may differ.</p>
+      </div>
+      <div id="drivePlay" class="hidden">
+        <div class="hud">
+          <span class="pill" id="driveProg">1/20</span>
+          <span class="pill hidden" id="driveClock"></span>
+          <span class="pill" id="driveScorePill">✅ <span id="driveScore">0</span></span>
+        </div>
+        <div class="prompt-card" id="driveCard" style="cursor:pointer;">
+          <div class="prompt-label" id="driveLabel"></div>
+          <div class="prompt-word" id="driveQ" style="font-size:clamp(1.05rem,4vw,1.35rem);"></div>
+          <div class="drv-qen hidden" id="driveQEn"></div>
+        </div>
+        <button class="back-link" id="driveEnBtn" style="display:block;margin:8px auto 0;">🇬🇧 Show English</button>
+        <div class="answers" id="driveOptions"></div>
+        <div class="feedback" id="driveFeedback"></div>
+        <div id="driveNote" class="translation hidden" style="text-align:left;margin-top:6px;"></div>
+        <button class="btn primary center hidden" id="driveNext">Next →</button>
+        <button class="back-link hidden" id="driveBack" style="display:block;margin:8px auto 0;">← Back (review)</button>
+      </div>
+      <div id="driveEnd" class="order-end hidden"></div>
     </div>
   </div>
 
@@ -2340,7 +2381,26 @@ const WORD_GLOSS = {
   modem: "modem", servicio: "service", culpa: "fault / blame", problema: "problem", "año": "year",
   // ---- words from the Driving & License sentences ----
   pasado: "past / last", aprender: "to learn", "sé": "I know", carro: "car (Col.)", vi: "I saw",
-  preguntas: "questions", rojo: "red", pare: "stop", curva: "curve"
+  preguntas: "questions", rojo: "red", pare: "stop", curva: "curve",
+  // ---- words from the Driving Theory Test questions ----
+  abajo: "down / below", accidente: "accident", adelantar: "to overtake / pass", agente: "officer / agent",
+  alcohol: "alcohol", amarilla: "yellow", ambulancia: "ambulance", ante: "at / faced with", borde: "border / edge",
+  cambiar: "to change", "categoría": "category", cebra: "zebra crossing", centro: "center / middle",
+  "cinturón": "belt (seat belt)", comparendo: "traffic ticket (Col.)", continua: "solid / continuous",
+  cruzando: "crossing", "cuánto": "how much", debe: "must / should", deben: "(they) must", "detrás": "behind",
+  distinto: "different", documentos: "documents", "dónde": "where", escolar: "school (adj.)",
+  escucha: "(you) hear / listen", flecha: "arrow", general: "general", glorieta: "roundabout",
+  heridos: "injured (people)", indica: "indicates / signals", indican: "(they) indicate", licencia: "license",
+  lloviendo: "raining", luz: "light", "línea": "line", maneja: "(you) drive", mientras: "while",
+  "máxima": "maximum", obedece: "(you) obey", particular: "private (car)", pasar: "to go through / pass",
+  "peatón": "pedestrian", pico: "peak (pico y placa: plate-based driving restriction)", placa: "license plate",
+  preventivas: "warning (signs)", prioridad: "priority / right of way", prohibido: "prohibited / not allowed",
+  punta: "point / tip", "quién": "who", "quiénes": "who (plural)", reglamentarias: "regulatory (signs)",
+  seguridad: "safety", "señales": "signs", significa: "means", sirena: "siren",
+  soat: "SOAT (mandatory accident insurance)", tener: "to have", "triángulo": "triangle",
+  "tránsito": "traffic / transit", "técnico-mecánica": "vehicle inspection (Col.)", usar: "to use / wear",
+  usted: "you (formal)", "vehículo": "vehicle", velocidad: "speed", viene: "is coming",
+  vigentes: "valid / current", "vía": "road", zona: "zone"
 };
 
 /* Drop a leading Spanish article so cloze options/answers line up. */
@@ -3728,13 +3788,7 @@ function pickTense(btn, choice) {
   const verb = CONJUG[it.v];
   const tnWord = [verb.inf, verb.en, emojiFor(verb.inf)];
   const ok = choice === c.correct;
-  const buttons = $("tenseOptions").querySelectorAll("button");
-  buttons.forEach(b => {
-    b.disabled = true;
-    if (b.textContent === c.correct) b.style.cssText = "background:var(--good);color:#fff;";
-    else if (b === btn) b.style.cssText = "background:var(--bad);color:#fff;";
-    else b.style.opacity = "0.5";
-  });
+  mcqMark($("tenseOptions"), c.correct, btn);
   const fb = $("tenseFeedback");
   if (ok) { tense.score++; $("tenseScore").textContent = tense.score; fb.style.color = "var(--good)"; fb.textContent = "¡Correcto! ✓"; }
   else { fb.style.color = "var(--bad)"; fb.textContent = "✗ It's: " + c.correct; }
@@ -4706,12 +4760,7 @@ function pickConfuse(btn, choice) {
   const ok = choice === q.answer;
   const correct = q.words.find(w => w[0] === q.answer);
   const picked = q.words.find(w => w[0] === choice);
-  $("confuseOptions").querySelectorAll("button").forEach(b => {
-    b.disabled = true;
-    if (b.textContent === q.answer) b.style.cssText = "background:var(--good);color:#fff;";
-    else if (b === btn) b.style.cssText = "background:var(--bad);color:#fff;";
-    else b.style.opacity = "0.5";
-  });
+  mcqMark($("confuseOptions"), q.answer, btn);
   const fb = $("confuseFeedback");
   if (ok) { conf.score++; $("confuseScore").textContent = conf.score; fb.style.color = "var(--good)"; fb.textContent = "¡Correcto! ✓"; }
   else { fb.style.color = "var(--bad)"; fb.textContent = "✗ Use " + q.answer; }
@@ -4741,6 +4790,252 @@ function endConfuse() {
   end.innerHTML = "<p class='section-title'>🧩 Round complete</p><div class='big-score'>" + conf.score + "/" + conf.total + "</div><p class='result-msg'>" + msg + "</p>" +
     "<button class='btn primary center' id='confuseAgain'>🔁 Again</button><button class='btn center' id='confuseHome'>🏠 Menu</button>";
   $("confuseAgain").onclick = startConfuse; $("confuseHome").onclick = () => show("home");
+}
+
+/* ============================================================
+   DRIVING THEORY TEST — practice for the Colombian license exam
+   (Codigo Nacional de Transito). Questions are in Spanish; long-press a
+   word for its meaning or toggle English. Mock exam = timed, feedback at
+   the end, pass mark 80%. Practice = instant feedback + explanation.
+   ============================================================ */
+// [question es, question en, [[correct es, en], [wrong es, en], [wrong es, en]], why (English)]
+const DRIVE_QS = [
+  ["¿Qué significa la luz amarilla del semáforo?", "What does the yellow traffic light mean?",
+    [["Precaución: prepárese para detenerse", "Caution: get ready to stop"], ["Acelere para pasar rápido", "Speed up to get through"], ["Puede seguir sin mirar", "Keep going without looking"]],
+    "Yellow warns that the light is about to turn red: slow down and stop if you can do it safely."],
+  ["¿Qué forma tiene la señal de PARE?", "What shape is the STOP sign?",
+    [["Un octágono rojo", "A red octagon"], ["Un triángulo amarillo", "A yellow triangle"], ["Un círculo azul", "A blue circle"]],
+    "PARE (stop) is always a red octagon."],
+  ["Ante una señal de PARE, usted debe:", "At a STOP sign, you must:",
+    [["Detenerse por completo y luego seguir con cuidado", "Stop completely, then continue carefully"], ["Reducir la velocidad sin detenerse", "Slow down without stopping"], ["Tocar el pito y seguir", "Honk and keep going"]],
+    "At PARE you must come to a complete stop, look, and only then continue."],
+  ["¿Cómo son las señales preventivas?", "What do warning signs look like?",
+    [["Amarillas, en forma de rombo", "Yellow and diamond-shaped"], ["Rojas y redondas", "Red and round"], ["Verdes y rectangulares", "Green and rectangular"]],
+    "Warning signs (preventivas) are yellow diamonds with a black symbol: curves, crossings, slopes…"],
+  ["¿Qué indican las señales reglamentarias?", "What do regulatory signs indicate?",
+    [["Prohibiciones y obligaciones", "Prohibitions and obligations"], ["Lugares turísticos", "Tourist spots"], ["Distancias a otras ciudades", "Distances to other cities"]],
+    "Regulatory signs (reglamentarias), mostly round with a red border, are rules you must obey."],
+  ["¿Cuál es la velocidad máxima en una zona escolar?", "What is the speed limit in a school zone?",
+    [["30 km/h", "30 km/h"], ["60 km/h", "60 km/h"], ["80 km/h", "80 km/h"]],
+    "School and residential zones have a 30 km/h limit."],
+  ["¿Cuál es la velocidad máxima general en la ciudad?", "What is the general speed limit in the city?",
+    [["50 km/h", "50 km/h"], ["80 km/h", "80 km/h"], ["100 km/h", "100 km/h"]],
+    "Since 2022 (Ley 2251) the general urban limit is 50 km/h unless signs say otherwise."],
+  ["¿Por qué lado se debe adelantar a otro vehículo?", "On which side must you overtake another vehicle?",
+    [["Por la izquierda", "On the left"], ["Por la derecha", "On the right"], ["Por la berma", "On the shoulder"]],
+    "You always overtake on the left, never on the right or on the shoulder (berma)."],
+  ["¿Qué significa una línea amarilla continua en el centro de la vía?", "What does a solid yellow center line mean?",
+    [["Prohibido adelantar", "No overtaking"], ["Puede adelantar con cuidado", "You may overtake carefully"], ["Zona de parqueo", "Parking zone"]],
+    "A solid line may not be crossed to overtake; a dashed line allows it when it is safe."],
+  ["¿Quién tiene la prioridad en una glorieta?", "Who has priority in a roundabout?",
+    [["Los vehículos que ya están en la glorieta", "Vehicles already in the roundabout"], ["Los vehículos que van a entrar", "Vehicles about to enter"], ["El vehículo más grande", "The biggest vehicle"]],
+    "Vehicles already circulating in the roundabout (glorieta) have priority; yield before entering."],
+  ["Un peatón está cruzando por la cebra. ¿Qué debe hacer?", "A pedestrian is crossing at the zebra crossing. What must you do?",
+    [["Detenerse y dejarlo pasar", "Stop and let them cross"], ["Tocar el pito para que se apure", "Honk so they hurry"], ["Pasar por detrás de él", "Drive around behind them"]],
+    "Pedestrians on a zebra crossing (cebra) always have priority."],
+  ["Escucha la sirena de una ambulancia detrás de usted. ¿Qué hace?", "You hear an ambulance siren behind you. What do you do?",
+    [["Orillarse a la derecha y cederle el paso", "Pull over to the right and let it pass"], ["Acelerar para no estorbar", "Speed up to stay out of the way"], ["Frenar en seco en su carril", "Brake hard in your lane"]],
+    "Move to the right and let emergency vehicles pass."],
+  ["¿Cuánto alcohol puede tomar antes de manejar?", "How much alcohol can you drink before driving?",
+    [["Nada: las sanciones empiezan con muy poco", "None: penalties start at very low levels"], ["Dos cervezas", "Two beers"], ["Una copa de vino", "One glass of wine"]],
+    "Colombia is very strict (Ley 1696 de 2013): penalties start at very low alcohol levels, so the only safe amount is zero."],
+  ["¿Qué documentos debe tener vigentes para manejar?", "Which documents must be valid for you to drive?",
+    [["Licencia de conducción, licencia de tránsito y SOAT", "Driver’s license, vehicle registration and SOAT"], ["Solo la cédula", "Only your ID card"], ["El pasaporte y una foto", "Your passport and a photo"]],
+    "You need a valid driver’s license, the vehicle registration (licencia de tránsito) and SOAT, plus the técnico-mecánica when the vehicle requires it."],
+  ["¿Qué es el SOAT?", "What is SOAT?",
+    [["El seguro obligatorio para accidentes de tránsito", "Mandatory traffic-accident insurance"], ["Un tipo de multa", "A kind of fine"], ["El examen de la vista", "The eye exam"]],
+    "SOAT is the mandatory insurance that covers injuries in traffic accidents. Driving without it gets you a fine."],
+  ["¿Qué es la revisión técnico-mecánica?", "What is the técnico-mecánica inspection?",
+    [["Una inspección del estado del vehículo", "An inspection of the vehicle’s condition"], ["Un curso de manejo", "A driving course"], ["El pago del peaje", "Paying the toll"]],
+    "The técnico-mecánica checks brakes, lights, tires and emissions. It is required periodically once a vehicle is a few years old."],
+  ["¿Qué es el pico y placa?", "What is pico y placa?",
+    [["Una restricción según el último número de la placa", "A restriction based on the last digit of the plate"], ["Un impuesto anual", "An annual tax"], ["Una zona para parquear gratis", "A free parking zone"]],
+    "In Medellín, pico y placa restricts driving at certain hours depending on the last digit of your plate."],
+  ["¿Puede usar el celular mientras maneja?", "Can you use your phone while driving?",
+    [["Solo con manos libres", "Only hands-free"], ["Sí, si va despacio", "Yes, if you drive slowly"], ["Sí, en un semáforo en rojo", "Yes, at a red light"]],
+    "Holding the phone while driving is prohibited, even when stopped at a red light. Only hands-free use is allowed."],
+  ["¿Quiénes deben usar el cinturón de seguridad?", "Who must wear a seat belt?",
+    [["El conductor y todos los pasajeros", "The driver and all passengers"], ["Solo el conductor", "Only the driver"], ["Solo en carretera", "Only on the highway"]],
+    "Everyone in the vehicle must wear a seat belt."],
+  ["¿Dónde debe viajar un niño de ocho años?", "Where must an eight-year-old child ride?",
+    [["En el asiento de atrás", "In the back seat"], ["En el asiento de adelante", "In the front seat"], ["En las piernas de un adulto", "On an adult’s lap"]],
+    "Children under 10 may not ride in the front seat."],
+  ["En una moto, ¿quién debe usar casco?", "On a motorcycle, who must wear a helmet?",
+    [["El conductor y el acompañante", "The rider and the passenger"], ["Solo el conductor", "Only the rider"], ["Nadie, en la ciudad", "Nobody, in the city"]],
+    "On a motorcycle both the rider and the passenger must wear a helmet."],
+  ["¿Qué categoría de licencia necesita para manejar un carro particular?", "Which license category do you need to drive a private car?",
+    [["B1", "B1"], ["A2", "A2"], ["C1", "C1"]],
+    "A1/A2 are for motorcycles, B1 is for private cars, and C1 is for public-service cars like taxis."],
+  ["¿A qué número llama en una emergencia en Colombia?", "Which number do you call in an emergency in Colombia?",
+    [["123", "123"], ["911", "911"], ["112", "112"]],
+    "123 is Colombia’s national emergency line (police, ambulance, fire)."],
+  ["Tiene un accidente y hay heridos. ¿Qué debe hacer?", "You have an accident and people are injured. What must you do?",
+    [["Llamar al 123 y no mover a los heridos", "Call 123 and do not move the injured"], ["Irse antes de que llegue la policía", "Leave before the police arrive"], ["Mover los carros y seguir", "Move the cars and carry on"]],
+    "Never leave the scene. Call 123, protect the area, and do not move the injured unless they are in danger."],
+  ["¿Qué significa una flecha verde en el semáforo?", "What does a green arrow on the traffic light mean?",
+    [["Puede girar en esa dirección", "You may turn that way"], ["Debe detenerse", "You must stop"], ["Prohibido girar", "No turning"]],
+    "A green arrow allows you to turn in that direction."],
+  ["¿Dónde está prohibido parquear?", "Where is parking prohibited?",
+    [["Sobre el andén o frente a un garaje", "On the sidewalk or in front of a driveway"], ["En un parqueadero público", "In a public parking lot"], ["En su propio garaje", "In your own garage"]],
+    "You may not park on the sidewalk (andén), in front of driveways, at corners or on crosswalks."],
+  ["Un agente de tránsito le indica algo distinto al semáforo. ¿A quién obedece?", "A traffic officer signals something different from the traffic light. Whom do you obey?",
+    [["Al agente", "The officer"], ["Al semáforo", "The traffic light"], ["A ninguno", "Neither"]],
+    "A traffic officer’s (agente de tránsito) signals take priority over traffic lights and signs."],
+  ["¿Qué es un comparendo?", "What is a comparendo?",
+    [["Una orden por una infracción de tránsito", "A ticket for a traffic violation"], ["Un permiso para parquear", "A parking permit"], ["Un descuento en el peaje", "A toll discount"]],
+    "A comparendo is the ticket an officer gives you for an infraction; the multa is the fine you then pay."],
+  ["¿Qué debe hacer antes de cambiar de carril?", "What must you do before changing lanes?",
+    [["Mirar los espejos y poner la direccional", "Check the mirrors and use the turn signal"], ["Tocar el pito", "Honk"], ["Frenar fuerte", "Brake hard"]],
+    "Check your mirrors and blind spot and use the turn signal (direccional) before changing lanes."],
+  ["¿Qué significa un triángulo con borde rojo y la punta hacia abajo?", "What does a triangle with a red border, pointing down, mean?",
+    [["Ceda el paso", "Yield"], ["Pare", "Stop"], ["Prohibido girar", "No turning"]],
+    "An upside-down triangle with a red border means CEDA EL PASO (yield)."],
+  ["Está lloviendo fuerte. ¿Qué debe hacer?", "It is raining hard. What must you do?",
+    [["Reducir la velocidad y dejar más distancia", "Slow down and leave more distance"], ["Prender las estacionarias y seguir igual", "Turn on the hazard lights and carry on"], ["Ir más cerca del carro de adelante", "Follow the car ahead more closely"]],
+    "Rain reduces grip and visibility: slow down and leave more distance."],
+  ["¿Puede pasar un semáforo en rojo si no viene nadie?", "Can you go through a red light if nobody is coming?",
+    [["No, nunca", "No, never"], ["Sí, de noche", "Yes, at night"], ["Sí, si toca el pito", "Yes, if you honk"]],
+    "A red light means stop, always: no exceptions."]
+];
+const DRIVE_EXAM_N = 20, DRIVE_EXAM_MIN = 20, DRIVE_PRACTICE_N = 10, DRIVE_PASS = 0.8;
+let drv = {};
+let driveEn = false;   // English shown? Kept for the session.
+const driveRev = makeRev("driveBack", "driveNext");
+
+function openDrive() {
+  $("driveStart").classList.remove("hidden");
+  $("drivePlay").classList.add("hidden");
+  $("driveEnd").classList.add("hidden");
+  show("drive");
+}
+function startDrive(exam) {
+  stopDriveTimer();
+  const pool = shuffle(DRIVE_QS.slice()).slice(0, exam ? DRIVE_EXAM_N : DRIVE_PRACTICE_N);
+  drv = { exam: exam, pool: pool.map(q => ({ q: q, ans: q[2][0][0], opts: shuffle(q[2].slice()) })), i: 0, score: 0, answers: [] };
+  drv.total = drv.pool.length;
+  $("driveStart").classList.add("hidden");
+  $("driveEnd").classList.add("hidden");
+  $("drivePlay").classList.remove("hidden");
+  $("driveClock").classList.toggle("hidden", !exam);
+  $("driveScorePill").classList.toggle("hidden", exam);
+  if (exam) { drv.deadline = Date.now() + DRIVE_EXAM_MIN * 60000; driveTick(); drv.timer = setInterval(driveTick, 1000); }
+  revReset(driveRev);
+  nextDrive();
+}
+function stopDriveTimer() { if (drv.timer) { clearInterval(drv.timer); drv.timer = null; } }
+function driveTick() {
+  if ($("drive").classList.contains("hidden")) { stopDriveTimer(); return; }
+  const left = Math.max(0, drv.deadline - Date.now());
+  const m = Math.floor(left / 60000), sec = Math.floor(left % 60000 / 1000);
+  $("driveClock").textContent = "⏱ " + m + ":" + (sec < 10 ? "0" : "") + sec;
+  if (!left) endDrive(true);
+}
+/* Draw a question: Spanish text with long-press lookup, plus its English. */
+function driveShowQ(q) {
+  drv.shown = q;
+  renderLookupSentence($("driveQ"), q[0], { es: q[0], en: q[1] });
+  $("driveQEn").textContent = q[1];
+  driveApplyEn();
+}
+function driveApplyEn() {
+  $("driveQEn").classList.toggle("hidden", !driveEn);
+  $("driveOptions").querySelectorAll(".drv-en").forEach(e => e.classList.toggle("hidden", !driveEn));
+  $("driveEnBtn").textContent = driveEn ? "🇬🇧 Hide English" : "🇬🇧 Show English";
+}
+function nextDrive() {
+  if (drv.i >= drv.total) return endDrive(false);
+  const item = drv.pool[drv.i]; drv.cur = item; item.done = false; item.choice = null;
+  $("driveProg").textContent = (drv.i + 1) + "/" + drv.total;
+  $("driveScore").textContent = drv.score;
+  $("driveLabel").textContent = (drv.exam ? "📝 Mock exam" : "📚 Practice") + " · tap to hear";
+  $("driveFeedback").textContent = "";
+  const note = $("driveNote"); note.textContent = ""; note.classList.add("hidden");
+  $("driveNext").classList.add("hidden");
+  $("driveBack").classList.add("hidden");
+  const wrap = $("driveOptions"); wrap.innerHTML = "";
+  item.opts.forEach(o => {
+    const b = document.createElement("button");
+    b.className = "btn center drv-opt";
+    b.dataset.answer = o[0];
+    b.innerHTML = escapeHtml(o[0]) + (o[1] !== o[0] ? "<small class='drv-en'>" + escapeHtml(o[1]) + "</small>" : "");
+    b.onclick = () => pickDrive(b, o[0]);
+    wrap.appendChild(b);
+  });
+  driveShowQ(item.q);
+  if (!drv.exam) revLive(driveRev, nextDrive);
+}
+function pickDrive(btn, choice) {
+  const item = drv.cur; if (!item || item.done) return;
+  if (drv.exam) {   // exam: select (can change), confirm with Next; no feedback until the end
+    item.choice = choice;
+    $("driveOptions").querySelectorAll("button").forEach(b => b.classList.toggle("drv-sel", b === btn));
+    const nb = $("driveNext"); nb.classList.remove("hidden");
+    nb.textContent = drv.i + 1 >= drv.total ? "Finish exam ✓" : "Next →";
+    nb.onclick = driveCommit;
+    return;
+  }
+  item.done = true; item.choice = choice;
+  const ok = choice === item.ans;
+  if (ok) drv.score++;
+  drv.answers.push({ item: item, choice: choice, ok: ok });
+  mcqMark($("driveOptions"), item.ans, btn);
+  const fb = $("driveFeedback");
+  if (ok) { fb.style.color = "var(--good)"; fb.textContent = "¡Correcto! ✓"; }
+  else { fb.style.color = "var(--bad)"; fb.textContent = "✗ Incorrecto"; }
+  $("driveScore").textContent = drv.score;
+  const html = driveExplain(item.q);
+  const n = $("driveNote"); n.innerHTML = html; n.classList.remove("hidden");
+  speak(item.ans);
+  drv.i++;
+  const q = item.q, snap = { optionsHtml: $("driveOptions").innerHTML, fbText: fb.textContent, fbColor: fb.style.color };
+  revPush(driveRev, () => {
+    driveShowQ(q);
+    $("driveOptions").innerHTML = snap.optionsHtml;
+    const f = $("driveFeedback"); f.textContent = snap.fbText; f.style.color = snap.fbColor;
+    const nn = $("driveNote"); nn.innerHTML = html; nn.classList.remove("hidden");
+    driveApplyEn();
+  }, drv.i >= drv.total ? "See results →" : "Next →", nextDrive);
+}
+function driveCommit() {
+  const item = drv.cur; if (!item || item.done || item.choice == null) return;
+  item.done = true;
+  const ok = item.choice === item.ans;
+  if (ok) drv.score++;
+  drv.answers.push({ item: item, choice: item.choice, ok: ok });
+  drv.i++;
+  nextDrive();
+}
+/* The correct answer + why, shared by practice feedback and the results review. */
+function driveExplain(q) {
+  return "<b>" + escapeHtml(q[2][0][0]) + "</b> — " + escapeHtml(q[2][0][1]) +
+    "<br><span style='opacity:.85;'>" + escapeHtml(q[3]) + "</span>";
+}
+function endDrive(timeUp) {
+  stopDriveTimer();
+  if (!drv.pool || drv.ended) return;
+  drv.ended = true;
+  drv.pool.slice(drv.answers.length).forEach(item => drv.answers.push({ item: item, choice: null, ok: false }));
+  $("drivePlay").classList.add("hidden");
+  logActivity(drv.answers.filter(a => a.choice != null).length, drv.score * 10);
+  const pct = Math.round(drv.score / drv.total * 100);
+  const pass = drv.score / drv.total >= DRIVE_PASS;
+  let html = "<p class='section-title'>" + (drv.exam ? "📝 Mock exam" : "📚 Practice") + " complete</p>";
+  if (timeUp) html += "<p class='sc-intro'>⏱ Time is up — unanswered questions count as wrong.</p>";
+  html += "<div class='big-score'>" + drv.score + "/" + drv.total + "</div><p class='result-msg'>" +
+    (drv.exam ? (pass ? "✅ ¡Aprobado! " + pct + "%" : "❌ No aprobado — " + pct + "% (you need " + Math.round(DRIVE_PASS * 100) + "%)")
+              : (pct >= 80 ? "¡Excelente! 👏" : pct >= 50 ? "Good work! 💪" : "Keep practicing! 🌱")) + "</p>";
+  const wrong = drv.answers.filter(a => !a.ok);
+  if (wrong.length) {
+    html += "<p class='section-title' style='font-size:1rem;margin-top:10px;'>Review your mistakes</p>" + wrong.map(a =>
+      "<div class='coach-tile drv-review'><b>" + escapeHtml(a.item.q[0]) + "</b><br><span style='opacity:.7;font-size:.85rem;'>" + escapeHtml(a.item.q[1]) + "</span>" +
+      "<div style='margin-top:6px;color:var(--bad);'>✗ " + (a.choice ? escapeHtml(a.choice) : "(no answer)") + "</div>" +
+      "<div style='margin-top:4px;'>✓ " + driveExplain(a.item.q) + "</div></div>").join("");
+  }
+  html += "<button class='btn primary center' id='driveAgain'>🔁 Again</button><button class='btn center' id='driveMenu'>🏠 Menu</button>";
+  const end = $("driveEnd"); end.innerHTML = html; end.classList.remove("hidden");
+  const wasExam = drv.exam;
+  $("driveAgain").onclick = () => startDrive(wasExam);
+  $("driveMenu").onclick = goHome;
 }
 
 /* ---- Spanish Wordle ---- */
@@ -5907,7 +6202,7 @@ function show(screen) {
   if (_speakTimer) { clearTimeout(_speakTimer); _speakTimer = null; }
   if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) {} }
   studyStart = STUDY_SCREENS[screen] ? Date.now() : null;
-  ["home","game","memory","results","progress","mycards","listen","scenario","player","tutor","grammar","coach","settings","write","story","songs","scramble","gender","confuse","wordle","search"].forEach(s => $(s).classList.toggle("hidden", s !== screen));
+  ["home","game","memory","results","progress","mycards","listen","scenario","player","tutor","grammar","coach","settings","write","story","songs","scramble","gender","confuse","wordle","search","drive"].forEach(s => $(s).classList.toggle("hidden", s !== screen));
   if (screen !== "gender" && typeof gen === "object" && gen.timer) { clearInterval(gen.timer); gen.timer = null; }
   if (screen !== "player" && player && player.playing) { player.playing = false; if (window.speechSynthesis) speechSynthesis.cancel(); clearTimeout(player.timer); if (typeof releaseWakeLock === "function") releaseWakeLock(); }
   if (screen === "home") buildDashboard();
@@ -6583,6 +6878,20 @@ function speakPrompt() {
    Back/Next page through them; Next past the newest calls liveAdvance to resume
    live play. One implementation for daily practice, free play, Listening,
    Scramble, the conjugation drill and the tense exercise. */
+/* Mark a multiple-choice row after answering: disable every button, colour the
+   correct one green and the picked wrong one red, dim the rest. Buttons match
+   on data-answer when set (e.g. options with an English subtitle), else text.
+   Used by every multiple-choice exercise. */
+function mcqMark(wrap, answer, pickedBtn) {
+  wrap.querySelectorAll("button").forEach(b => {
+    b.disabled = true;
+    const val = b.dataset.answer != null ? b.dataset.answer : b.textContent;
+    if (val === answer) b.style.cssText = "background:var(--good);color:#fff;";
+    else if (b === pickedBtn) b.style.cssText = "background:var(--bad);color:#fff;";
+    else b.style.opacity = "0.5";
+  });
+}
+
 function makeRev(backId, nextId) { return { log: [], pos: -1, backId, nextId, liveLabel: "Next →", liveAdvance: null, liveRestore: null }; }
 function revReset(rev) { rev.log = []; rev.pos = -1; rev.liveRestore = null; }
 function revPush(rev, restore, liveLabel, liveAdvance) {
@@ -7239,6 +7548,13 @@ $("openConfuseBtn").onclick = openConfuse;
 $("confuseGoBtn").onclick = startConfuse;
 $("confuseBack").onclick = () => revBack(confuseRev);
 $("confuseQuitBtn").onclick = goHome;
+$("openDriveBtn").onclick = openDrive;
+$("driveExamBtn").onclick = () => startDrive(true);
+$("drivePracticeBtn").onclick = () => startDrive(false);
+$("driveEnBtn").onclick = () => { driveEn = !driveEn; driveApplyEn(); };
+$("driveBack").onclick = () => revBack(driveRev);
+$("driveQuitBtn").onclick = () => { stopDriveTimer(); goHome(); };
+$("driveCard").onclick = (e) => { if (e.target.closest("button")) return; if (drv.shown) speak(drv.shown[0]); };
 $("openWordleBtn").onclick = openWordle;
 $("wordleAgain").onclick = openWordle;
 $("wordleQuitBtn").onclick = goHome;
