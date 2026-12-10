@@ -2490,6 +2490,22 @@ function rebuildCards() {
 }
 rebuildCards();
 
+/* Other vocab words with the same English meaning ("to drive": conducir and
+   manejar), so a card prompted in English accepts any of them. Notes in
+   brackets such as "(Col.)" are ignored. */
+const meaningKey = en => (en || "").toLowerCase().replace(/\([^)]*\)/g, "").replace(/\s+/g, " ").trim();
+function sameMeaningWords(es) {
+  const card = CARDS.find(c => c.es === es);
+  if (!card) return [];
+  const k = meaningKey(card.en);
+  return [...new Set(CARDS.filter(c => c.es !== es && meaningKey(c.en) === k).map(c => c.es))];
+}
+/* The synonym of `target` that `test(word)` accepts, or null. */
+const synonymHit = (target, test) => sameMeaningWords(target).find(test) || null;
+/* Feedback line when the learner gave a synonym instead of the card's word. */
+const synonymNote = (said, target) =>
+  `<div class="lf-note">✓ <b>${escapeHtml(said)}</b> means the same. This card's word is <b>${escapeHtml(target)}</b>.</div>`;
+
 /* Common non-vocabulary words that appear across the example sentences, so
    long-press word lookup works offline for function words and verbs too. */
 const WORD_GLOSS = {
@@ -7662,12 +7678,13 @@ function startListening() {
         if (state.answeredThis) return;
         const matched = res.text && matchesSpoken(res.text, target);
         const goodScore = (res.score != null && res.score >= 60);
-        const ok = !!(matched || goodScore);
+        const syn = !matched && res.text ? synonymHit(target, w => matchesSpoken(res.text, w)) : null;
+        const ok = !!(matched || goodScore || syn);
         let msg = "Heard: “" + (res.text || "—") + "”";
         if (res.score != null) msg += "  ·  🗣️ " + res.score + "/100";
         setMic("done", msg);
         speak(target);
-        resolveAnswer(ok, target);
+        resolveAnswer(ok, target, syn && !goodScore ? synonymNote(syn, target) : "");
       },
       onFail: (m) => { setMic("idle", m); }
     });
@@ -7679,10 +7696,11 @@ function startListening() {
     offlineText: "The mic needs a connection — use “show answer” while offline.",
     onFinal: (alts) => {
       const heard = alts[0] || "";
-      const ok = alts.some(a => matchesSpoken(a, target));
+      const exact = alts.some(a => matchesSpoken(a, target));
+      const syn = exact ? null : synonymHit(target, w => alts.some(a => matchesSpoken(a, w)));
       setMic("done", "Heard: “" + heard + "”");
       speak(target);
-      resolveAnswer(ok, target);
+      resolveAnswer(exact || !!syn, target, syn ? synonymNote(syn, target) : "");
     }
   });
 }
@@ -8145,12 +8163,14 @@ function checkTyped() {
   input.disabled = true;
   $("submitType").disabled = true;
 
-  const isRight = sameAnswer(input.value, target);
+  const exact = sameAnswer(input.value, target);
+  const syn = !exact && state.mode === "type" ? synonymHit(target, w => sameAnswer(input.value, w)) : null;
+  const isRight = exact || !!syn;
   // On a correct answer, clear the input and Check button so the reveal fits
   // on one screen (matches how multiple choice hides the other options).
   if (isRight) { input.classList.add("hidden"); $("submitType").classList.add("hidden"); }
   speak(state.sentence ? state.sentence.full : state.current[0]);
-  resolveAnswer(isRight, target);
+  resolveAnswer(isRight, target, syn ? synonymNote(syn, target) : "");
 }
 
 // Normalize for typing comparison: lowercase, trim, strip accents, drop leading article
@@ -8175,7 +8195,7 @@ function wireAddCard(word, sentence, btnId) {
     refresh();
   };
 }
-function resolveAnswer(isRight, correctText) {
+function resolveAnswer(isRight, correctText, note) {
   state.answered++;
   if (state.mode === "speak") $("micBtn").disabled = true;
   const fb = $("feedback");
@@ -8189,7 +8209,7 @@ function resolveAnswer(isRight, correctText) {
     renderLookupSentence($("promptWord"), s.full, { es: s.full, en: s.en }, { highlight: s.answer });
     $("promptEmoji").textContent = w[2];
   } else {
-    translation = `<div class="translation">${w[2]} ${w[0]} = ${w[1]}</div>`;
+    translation = `<div class="translation">${w[2]} ${w[0]} = ${w[1]}</div>` + (note || "");
     // Reveal the Spanish word on the prompt card (helps in Listen mode)
     $("promptWord").textContent = w[0];
     $("promptEmoji").textContent = w[2];

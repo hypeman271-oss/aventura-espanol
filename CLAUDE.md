@@ -68,7 +68,8 @@ consolidate it as part of the change.
   `.primary` / `.brand` / `.accent2` / `.games` / `.danger`.
 - **Word data:** `emojiFor(word)` (picture), `glossFor(word)` / `richGloss(word)`
   (meaning, with verb tense/person), `cleanWord`, `stripArticle`,
-  `conjugationInfo`. Words live in `VOCAB`; example sentences in `SENTENCES`;
+  `conjugationInfo`; `sameMeaningWords(es)` / `synonymHit` (other words with
+  the same English, accepted as answers). Words live in `VOCAB`; example sentences in `SENTENCES`;
   learned meanings in `USER_GLOSS` / `WORD_GLOSS`; pictures in `WORD_EMOJI`.
 - **Review pager:** `makeRev(backId,nextId)` + `revReset/revPush/revShow/revNext/revBack` - the shared "Back to review earlier steps" controller for every sequential exercise (daily practice, free play, Listening, Scramble, conjugation, tense). Each step registers a restore() closure.
 - **Verbs:** `conjugate(inf)` is the one conjugation engine (all tenses,
