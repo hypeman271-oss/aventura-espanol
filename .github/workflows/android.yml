@@ -31,11 +31,11 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
-      - name: Add microphone permission
+      - name: Add microphone + vibration permissions
         run: |
           M=android/app/src/main/AndroidManifest.xml
           if ! grep -q RECORD_AUDIO "$M"; then
-            sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <queries>\n        <intent><action android:name="android.speech.RecognitionService" /></intent>\n    </queries>\n    <application#' "$M"
+            sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <queries>\n        <intent><action android:name="android.speech.RecognitionService" /></intent>\n    </queries>\n    <application#' "$M"
           fi
           echo "----- AndroidManifest.xml -----"
           cat "$M"

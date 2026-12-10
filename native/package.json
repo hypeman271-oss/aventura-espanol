@@ -7,8 +7,9 @@
     "@capacitor/cli": "^6.1.0"
   },
   "dependencies": {
-    "@capacitor/core": "^6.1.0",
+    "@capacitor-community/speech-recognition": "^6.0.0",
     "@capacitor/android": "^6.1.0",
-    "@capacitor-community/speech-recognition": "^6.0.0"
+    "@capacitor/app": "^6.0.3",
+    "@capacitor/core": "^6.1.0"
   }
 }
