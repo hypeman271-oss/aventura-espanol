@@ -7790,22 +7790,32 @@ function lessonProg(id, done, total) {
   const el = $(id); if (!el) return;
   el.textContent = Math.min(done + 1, total) + "/" + total;
   const hud = el.closest(".hud"), bar = hud && hud.querySelector(".progressbar > div");
-  if (bar) bar.style.width = (total ? Math.min(100, (done / total) * 100) : 0) + "%";
+  if (!bar) return;
+  bar.dataset.done = done; bar.dataset.total = total; // lessonFeedback fills this step once answered
+  bar.style.width = (total ? Math.min(100, (done / total) * 100) : 0) + "%";
 }
 /* The answer verdict. ok = true (green) / false (red) / null (clear).
    html is trusted markup - escape user text first. Plays the answer sound +
-   vibration unless quiet (used when re-showing an earlier step in review). */
-function lessonFeedback(fb, ok, html, quiet) {
+   vibration unless quiet. A verdict also fills the current step of the
+   lesson progress bar, except when restoring (re-showing an earlier step). */
+function lessonFeedback(fb, ok, html, quiet, restoring) {
   fb = typeof fb === "string" ? $(fb) : fb;
   if (!fb) return;
   fb.dataset.state = ok == null ? "" : (ok ? "good" : "bad");
   fb.style.color = "";
   fb.innerHTML = html || "";
   if (ok != null) hideKeyboard(); // the verdict + Next must not sit under the keyboard
+  if (ok != null && !restoring) {
+    // The question is answered: fill its step of the progress bar now, so the
+    // last answer reaches 100% (the bar otherwise moves on the next question).
+    let n = fb.parentElement, bar = null;
+    while (n && !(bar = n.querySelector(".hud .progressbar > div[data-total]"))) n = n.parentElement;
+    if (bar && +bar.dataset.total) bar.style.width = Math.min(100, ((+bar.dataset.done + 1) / +bar.dataset.total) * 100) + "%";
+  }
   if (ok != null && !quiet) { sfx(ok ? "good" : "bad"); haptic(ok ? "good" : "bad"); }
 }
 function fbSnap(fb) { fb = typeof fb === "string" ? $(fb) : fb; return { html: fb.innerHTML, state: fb.dataset.state || "" }; }
-function fbRestore(fb, snap) { lessonFeedback(fb, snap.state ? snap.state === "good" : null, snap.html, true); }
+function fbRestore(fb, snap) { lessonFeedback(fb, snap.state ? snap.state === "good" : null, snap.html, true, true); }
 
 /* Answer sounds: short tones synthesized with WebAudio (no audio files).
    Off in Silent mode and while the mic is listening. */
@@ -8245,8 +8255,6 @@ function resolveAnswer(isRight, correctText, note) {
     card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
   }
 
-  updateHUD();
-
   // Grade/advance the pointer now, but wait for the user to tap Next so they
   // can read the translation and look up words at their own pace.
   let advance;
@@ -8257,6 +8265,7 @@ function resolveAnswer(isRight, correctText, note) {
     creditReview((state.curCat || selectedCategory) + "||" + w[0], isRight, ["type", "listen", "speak", "clozetype"].includes(state.mode));
     state.index++; advance = nextQuestion;
   }
+  updateHUD(); // after grading, so the bar and "left" count include this answer
 
   // Offer to save this word to My Cards — tapping again undoes it.
   wireAddCard(w, state.sentence);
