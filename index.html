@@ -556,6 +556,12 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
     gap: 10px;
   }
   @media (max-width: 460px) { .mem-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; } }
+  /* Bigger boards (higher level): 4 square cards a row so it fits one screen. */
+  .mem-grid.big { grid-template-columns: repeat(4, 1fr); }
+  .mem-grid.big .mem-card { aspect-ratio: 1 / 1; }
+  .mem-grid.big .mem-back { font-size: 0.68rem; line-height: 1.1; padding: 14px 3px 3px; hyphens: auto; word-break: normal; overflow-wrap: anywhere; }
+  .mem-grid.big .mem-back .mem-emoji { font-size: 1.25rem; margin-bottom: 2px; }
+  .mem-grid.big .mem-back .mem-tag { top: 3px; font-size: 0.5rem; }
 
   .mem-card {
     aspect-ratio: 3 / 4;
@@ -2820,7 +2826,7 @@ const DAY = 86400000;
 const SRS_KEY = "aventura_srs_v1";
 
 function blankStore() {
-  return { cards: {}, userCards: [], meta: { streak: 0, lastStudy: null, newDate: null, newCount: 0, totalXp: 0, history: {} } };
+  return { cards: {}, items: {}, userCards: [], meta: { streak: 0, lastStudy: null, newDate: null, newCount: 0, totalXp: 0, history: {} } };
 }
 let store = loadStore();
 function loadStore() {
@@ -2828,6 +2834,7 @@ function loadStore() {
     const s = lsGetJSON(SRS_KEY, null);
     if (!s || typeof s !== "object") return blankStore();
     s.cards = s.cards || {};
+    s.items = s.items || {}; // non-word activity items (Tricky Words, driving test)
     s.userCards = Array.isArray(s.userCards) ? s.userCards : [];
     s.meta = Object.assign({ streak: 0, lastStudy: null, newDate: null, newCount: 0, totalXp: 0, history: {} }, s.meta || {});
     return s;
@@ -3282,11 +3289,12 @@ function listenPool() {
     .map(k => { const [t, a, en] = SENTENCES[k]; return { id: k, cat: k.split("||")[0], full: t.replace("___", a), en }; })
     .filter(s => s.full.split(/\s+/).length >= 2);
   const f = all.filter(s => inFocus(s.cat));
-  return f.length ? f : all; // fall back to everything if the focus topic has too few
+  const pool = f.length ? f : all; // fall back to everything if the focus topic has too few
+  return fitLevel(pool, s => s.full.split(/\s+/).length, tune("listenWords"), LISTEN_ROUND);
 }
 
 function startListen() {
-  const pool = shuffle(listenPool()).slice(0, LISTEN_ROUND);
+  const pool = pickByProgress(listenPool(), LISTEN_ROUND, s => s.id);
   if (!pool.length) return;
   ord = { pool, i: 0, score: 0, total: pool.length };
   $("listenEnd").classList.add("hidden");
@@ -4607,8 +4615,9 @@ function writeCheck() {
 /* ============================================================
    READING STORIES (AI)
    ============================================================ */
-let storyLevel = "beginner";
+let storyLevel = null, storyLevelPicked = false;
 function openStory() {
+  if (!storyLevelPicked) storyLevel = tune("storyLevel");
   $("storySetup").classList.remove("hidden");
   $("storyRead").classList.add("hidden");
   $("storyStatus").textContent = getApiKey() ? "" : "Add your API key in My Cards → ⚙️ to use this.";
@@ -4616,7 +4625,7 @@ function openStory() {
   show("story");
 }
 function renderStoryLevel() {
-  chipRow("storyLevel", [["beginner", "Beginner"], ["intermediate", "Intermediate"]], { label: l => l[1], selected: l => l[0] === storyLevel, onPick: l => { storyLevel = l[0]; renderStoryLevel(); } });
+  chipRow("storyLevel", [["beginner", "Beginner"], ["intermediate", "Intermediate"]], { label: l => l[1], selected: l => l[0] === storyLevel, onPick: l => { storyLevel = l[0]; storyLevelPicked = true; renderStoryLevel(); } });
 }
 function storyGenerate() {
   const topic = $("storyTopic").value.trim() || "everyday life";
@@ -5062,12 +5071,12 @@ function songSaveVocab() {
 const SCR_ROUND = 10;
 let scr = {};
 function scramblePool() {
-  const ok = c => { const b = stripArticle(c.es); return b.length >= 3 && b.length <= 9 && !/\s/.test(b); };
+  const ok = c => { const b = stripArticle(c.es); return b.length >= 3 && b.length <= 12 && !/\s/.test(b); };
   const f = CARDS.filter(c => ok(c) && inFocus(c.cat));
-  return f.length ? f : CARDS.filter(ok);
+  return fitLevel(f.length ? f : CARDS.filter(ok), c => stripArticle(c.es).length, tune("scrambleLen"), SCR_ROUND);
 }
 function openScramble() {
-  const pool = shuffle(scramblePool()).slice(0, SCR_ROUND);
+  const pool = pickByProgress(scramblePool(), SCR_ROUND, c => c.id);
   if (!pool.length) return;
   scr = { pool, i: 0, score: 0, total: pool.length };
   $("scrEnd").classList.add("hidden"); $("scrPlay").classList.remove("hidden");
@@ -5152,7 +5161,7 @@ function genderPool() {
   const src = nouns.filter(c => inFocus(c.cat)).length ? nouns.filter(c => inFocus(c.cat)) : nouns;
   return src.map(c => {
     const art = c.es.split(/\s+/)[0].toLowerCase();
-    return { bare: stripArticle(c.es), en: c.en, emoji: c.emoji, art: art === "los" ? "el" : art === "las" ? "la" : art };
+    return { id: c.id, bare: stripArticle(c.es), en: c.en, emoji: c.emoji, art: art === "los" ? "el" : art === "las" ? "la" : art };
   });
 }
 function openGender() {
@@ -5162,12 +5171,16 @@ function openGender() {
   show("gender");
 }
 function startGenderRace() {
-  gen = { pool: shuffle(genderPool()), i: 0, score: 0, time: 45, timer: null, wrong: [] };
+  SCREEN_LEAVE.gender(); // a double-tap on Start/Again must not leave a second timer running
+  const race = gen = { pool: pickByProgress(genderPool(), 24, w => w.id), i: 0, score: 0, time: 45, timer: null, wrong: [] };
   $("genderStart").classList.add("hidden");
   $("genderEnd").classList.add("hidden");
   $("genderPlay").classList.remove("hidden");
   $("genderTime").textContent = 45; $("genderScore").textContent = 0;
-  gen.timer = setInterval(() => { gen.time--; $("genderTime").textContent = gen.time; if (gen.time <= 0) endGender(); }, 1000);
+  race.timer = setInterval(() => {
+    if (gen !== race || !race.timer) { clearInterval(race.timer); return; } // replaced or ended
+    gen.time--; $("genderTime").textContent = gen.time; if (gen.time <= 0) endGender();
+  }, 1000);
   nextGender();
 }
 function nextGender() {
@@ -5179,6 +5192,7 @@ function nextGender() {
 function answerGender(art) {
   if (!gen.cur || gen.time <= 0) return;
   const ok = art === gen.cur.art;
+  creditReview(gen.cur.id, ok, false);
   const fb = $("genderFeedback");
   if (ok) { gen.score++; $("genderScore").textContent = gen.score; lessonFeedback(fb, true, escapeHtml("✓")); }
   else {
@@ -5304,7 +5318,7 @@ function openConfuse() {
 function startConfuse() {
   const pool = [];
   CONFUSE.forEach(g => g.qs.forEach(q => pool.push({ group: g.group, words: g.words, clue: q[0], answer: q[1] })));
-  conf = { pool: shuffle(pool).slice(0, 12), i: 0, score: 0 };
+  conf = { pool: pickByProgress(pool, 12, q => "confuse||" + q.clue), i: 0, score: 0 };
   conf.total = conf.pool.length;
   $("confuseStart").classList.add("hidden");
   $("confuseEnd").classList.add("hidden");
@@ -5338,6 +5352,7 @@ function pickConfuse(btn, choice) {
   const q = conf.cur; if (!q || q.done) return;
   q.done = true;
   const ok = choice === q.answer;
+  creditItem("confuse||" + q.clue, ok);
   const correct = q.words.find(w => w[0] === q.answer);
   const picked = q.words.find(w => w[0] === choice);
   mcqMark($("confuseOptions"), q.answer, btn);
@@ -5679,7 +5694,7 @@ function startDrive(exam) {
     Object.keys(DRIVE_EXAM_MIX).forEach(t => { qs = qs.concat(shuffle(driveBank(t)).slice(0, DRIVE_EXAM_MIX[t])); });
     qs = shuffle(qs);
   } else {
-    qs = shuffle(drivePracticeTopic === "all" ? DRIVE_QS.slice() : driveBank(drivePracticeTopic)).slice(0, DRIVE_PRACTICE_N);
+    qs = pickByProgress(drivePracticeTopic === "all" ? DRIVE_QS : driveBank(drivePracticeTopic), DRIVE_PRACTICE_N, driveKey);
   }
   drv = { exam: exam, pool: qs.map(driveItem), i: 0, score: 0, answers: [] };
   drv.total = drv.pool.length;
@@ -5745,9 +5760,7 @@ function pickDrive(btn, choice) {
     return;
   }
   item.done = true; item.choice = choice;
-  const ok = driveIsRight(item, choice);
-  if (ok) drv.score++;
-  drv.answers.push({ item: item, choice: choice, ok: ok });
+  const ok = driveRecord(item, choice);
   mcqMark($("driveOptions"), item.ans, btn);
   const fb = $("driveFeedback");
   if (ok) { lessonFeedback(fb, true, escapeHtml(item.q.t === "att" ? "✓ Safe attitude" : "¡Correcto! ✓")); }
@@ -5766,12 +5779,19 @@ function pickDrive(btn, choice) {
     driveApplyEn();
   }, drv.i >= drv.total ? "See results →" : "Next →", nextDrive);
 }
+/* Score + remember one answered question (practice and exam). */
+const driveKey = q => "drive||" + q.q;
+function driveRecord(item, choice) {
+  const ok = driveIsRight(item, choice);
+  if (ok) drv.score++;
+  drv.answers.push({ item: item, choice: choice, ok: ok });
+  creditItem(driveKey(item.q), ok);
+  return ok;
+}
 function driveCommit() {
   const item = drv.cur; if (!item || item.done || item.choice == null) return;
   item.done = true;
-  const ok = driveIsRight(item, item.choice);
-  if (ok) drv.score++;
-  drv.answers.push({ item: item, choice: item.choice, ok: ok });
+  driveRecord(item, item.choice);
   drv.i++;
   nextDrive();
 }
@@ -5826,8 +5846,14 @@ const WORDLE_WORDS = ["perro", "plato", "libro", "silla", "verde", "negro", "rum
   "calle", "tigre", "reloj", "papel", "salud", "dolor", "lucas", "vaina", "chino", "amigo", "comer", "vivir",
   "jugar", "bueno", "pollo", "queso", "huevo", "arroz", "traje", "clima", "traer", "beber", "lunes", "jueves"];
 let wdl = {};
+/* A Wordle word's record: its vocab card if it has one, else its own item. */
+function wordleKey(w) { const c = CARDS.find(x => cleanWord(stripArticle(x.es)) === w); return c ? c.id : "wordle||" + w; }
+function wordleRecord(ok) {
+  const key = wordleKey(wdl.target.toLowerCase());
+  if (store.cards[key] || CARDS.some(c => c.id === key)) creditReview(key, ok, true); else creditItem(key, ok);
+}
 function openWordle() {
-  const target = WORDLE_WORDS[Math.floor(Math.random() * WORDLE_WORDS.length)];
+  const target = pickByProgress(WORDLE_WORDS, 1, wordleKey)[0];
   wdl = { target: target.toUpperCase(), len: target.length, row: 0, cur: "", done: false, keyState: {} };
   $("wordleHint").textContent = "Guess the " + target.length + "-letter Spanish word in 6 tries.";
   lessonFeedback("wordleMsg", null); $("wordleAgain").classList.add("hidden");
@@ -5867,9 +5893,9 @@ function wordleEnter() {
   const rank = { miss: 0, near: 1, hit: 2 };
   for (let c = 0; c < wdl.len; c++) { const cell = $("wc" + wdl.row + "_" + c); cell.textContent = guess[c]; cell.classList.add(res[c]); const cur = wdl.keyState[guess[c]]; if (!cur || rank[res[c]] > rank[cur]) wdl.keyState[guess[c]] = res[c]; }
   buildWordleKeys();
-  if (guess === target) { wdl.done = true; lessonFeedback("wordleMsg", true, "¡Correcto! 🎉", true); celebrate(true); speak(target.toLowerCase()); logActivity(1, 20); $("wordleAgain").classList.remove("hidden"); return; }
+  if (guess === target) { wdl.done = true; wordleRecord(true); lessonFeedback("wordleMsg", true, "¡Correcto! 🎉", true); celebrate(true); speak(target.toLowerCase()); logActivity(1, 20); $("wordleAgain").classList.remove("hidden"); return; }
   wdl.row++; wdl.cur = "";
-  if (wdl.row >= 6) { wdl.done = true; lessonFeedback("wordleMsg", false, "The word was: <b>" + escapeHtml(target.toLowerCase()) + "</b>"); speak(target.toLowerCase()); logActivity(1, 0); $("wordleAgain").classList.remove("hidden"); }
+  if (wdl.row >= 6) { wdl.done = true; wordleRecord(false); lessonFeedback("wordleMsg", false, "The word was: <b>" + escapeHtml(target.toLowerCase()) + "</b>"); speak(target.toLowerCase()); logActivity(1, 0); $("wordleAgain").classList.remove("hidden"); }
 }
 function wordleKeydown(e) {
   if ($("wordle").classList.contains("hidden") || wdl.done) return;
@@ -5881,7 +5907,7 @@ function wordleKeydown(e) {
 /* ---- Word Search ---- */
 let ws = {};
 function searchPool() {
-  const map = c => ({ es: stripArticle(c.es).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zñ]/g, ""), en: c.en });
+  const map = c => ({ id: c.id, es: stripArticle(c.es).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zñ]/g, ""), en: c.en });
   const ok = w => w.es.length >= 3 && w.es.length <= 8;
   const f = CARDS.filter(c => inFocus(c.cat)).map(map).filter(ok);
   return f.length >= 4 ? f : CARDS.map(map).filter(ok);
@@ -5890,20 +5916,21 @@ function wsCanPlace(grid, size, word, r, c, dr, dc) {
   for (let k = 0; k < word.length; k++) { const rr = r + dr * k, cc = c + dc * k; if (rr < 0 || cc < 0 || rr >= size || cc >= size) return false; const cell = grid[rr][cc]; if (cell && cell !== word[k]) return false; } return true;
 }
 function openSearch() {
-  const size = 10;
-  let pool = shuffle(searchPool()); const seen = {}; pool = pool.filter(w => { if (seen[w.es]) return false; seen[w.es] = 1; return true; });
+  const size = tune("searchSize"), want = tune("searchWords");
+  // Extra candidates, in case some do not fit the grid.
+  let pool = pickByProgress(searchPool(), want * 3, w => w.id); const seen = {}; pool = pool.filter(w => { if (seen[w.es]) return false; seen[w.es] = 1; return true; });
   const grid = Array.from({ length: size }, () => Array(size).fill(""));
-  const dirs = [[0, 1], [1, 0], [1, 1], [-1, 1]];
+  const dirs = [[0, 1], [1, 0], [1, 1], [-1, 1]].concat(tune("searchBackwards") ? [[0, -1], [-1, 0], [-1, -1], [1, -1]] : []);
   const placed = [];
   for (const w of pool) {
-    if (placed.length >= 7) break;
+    if (placed.length >= want) break;
     if (w.es.length > size) continue;
     for (let t = 0; t < 60; t++) {
       const [dr, dc] = dirs[Math.floor(Math.random() * dirs.length)];
       const r = Math.floor(Math.random() * size), c = Math.floor(Math.random() * size);
       if (wsCanPlace(grid, size, w.es, r, c, dr, dc)) {
         const cells = []; for (let k = 0; k < w.es.length; k++) { const rr = r + dr * k, cc = c + dc * k; grid[rr][cc] = w.es[k]; cells.push(rr + "," + cc); }
-        placed.push({ es: w.es, en: w.en, cells, found: false }); break;
+        placed.push({ id: w.id, es: w.es, en: w.en, cells, found: false }); break;
       }
     }
   }
@@ -5936,7 +5963,7 @@ function searchTap(r, c) {
   const cells = []; for (let k = 0; k < len; k++) cells.push((r1 + dr * k) + "," + (c1 + dc * k));
   const fwd = cells.join("|"), rev = cells.slice().reverse().join("|");
   const match = ws.placed.find(p => !p.found && (p.cells.join("|") === fwd || p.cells.join("|") === rev));
-  if (match) { match.found = true; speak(match.es); }
+  if (match) { match.found = true; speak(match.es); creditReview(match.id, true, false); }
   renderSearch();
   if (ws.placed.length && ws.placed.every(p => p.found)) {
     logActivity(ws.placed.length, ws.placed.length * 10);
@@ -6567,12 +6594,7 @@ function gradeSrs(isRight) {
   if (!item.graded) {
     item.graded = true;
     const isHard = ["type", "listen", "speak", "clozetype"].includes(item.mode);
-    const q = isRight ? (isHard ? 5 : 4) : 1;
-    const prev = store.cards[item.card.id];
-    const ns = schedule(prev, q);
-    ns.seen = (prev && prev.seen || 0) + 1;
-    ns.correct = (prev && prev.correct || 0) + (isRight ? 1 : 0);
-    store.cards[item.card.id] = ns;
+    recordResult(store.cards, item.card.id, isRight, isHard, true);
 
     if (item.kind === "new") { bumpNewCount(); state.srsStats.newLearned++; }
     else state.srsStats.reviewed++;
@@ -6592,15 +6614,60 @@ function gradeSrs(isRight) {
 /* Give a word review credit from an activity or free-play answer — updates its
    spaced-repetition schedule exactly like daily practice, creating the schedule
    entry if the word wasn't tracked yet. */
-function creditReview(cardId, isRight, hard) {
-  if (!cardId) return;
-  const prev = store.cards[cardId] || null;
-  const q = isRight ? (hard ? 5 : 4) : 1;
-  const ns = schedule(prev, q);
+function creditReview(cardId, isRight, hard) { recordResult(store.cards, cardId, isRight, hard); }
+
+/* ============================================================
+   ACTIVITY PROGRESS - every activity records results and picks its content
+   from them, through these helpers only.
+   - recordResult: the one place a result updates the schedule. Words go in
+     store.cards (creditReview); other items - Tricky Words and driving-test
+     questions - in store.items (creditItem).
+   - pickByProgress: choose what a round shows - mostly things you have met
+     (weakest and overdue first), plus a share of new ones.
+   - activityLevel / tune: difficulty from the number of words learned.
+   ============================================================ */
+function recordResult(bucket, id, isRight, hard, noSave) {
+  if (!id) return;
+  const prev = bucket[id] || null;
+  const ns = schedule(prev, isRight ? (hard ? 5 : 4) : 1);
   ns.seen = (prev && prev.seen || 0) + 1;
   ns.correct = (prev && prev.correct || 0) + (isRight ? 1 : 0);
-  store.cards[cardId] = ns;
-  saveStore();
+  bucket[id] = ns;
+  if (!noSave) saveStore();
+}
+function creditItem(key, isRight) { recordResult(store.items, key, isRight, false); }
+function practiceRec(key) { return store.cards[key] || store.items[key] || null; }
+
+const NEW_SHARE = 0.3; // share of a round kept for things you have not met yet
+function pickByProgress(items, n, keyOf) {
+  const now = Date.now(), known = [], fresh = [];
+  items.forEach(it => { const r = practiceRec(keyOf(it)); (r && (r.seen || r.reps) ? known : fresh).push({ it, r }); });
+  // Need = overdue + low accuracy + past lapses, with a little randomness for variety.
+  const need = r => (r.due <= now ? 2 : 0) + 2 * (1 - (r.correct || 0) / (r.seen || 1)) +
+    Math.min(1.5, 0.5 * (r.lapses || 0)) + Math.random() * 1.5;
+  known.forEach(x => { x.w = need(x.r); });
+  known.sort((a, b) => b.w - a.w);
+  const nNew = Math.min(fresh.length, Math.max(n - known.length, Math.round(n * NEW_SHARE)));
+  return shuffle(known.slice(0, n - nNew).concat(shuffle(fresh).slice(0, nNew)).map(x => x.it));
+}
+
+/* Activity level 1-3 from words learned; LEVEL_TUNING holds each activity's
+   setting per level (index 0 = level 1). */
+const LEVEL_AT = [0, 40, 150]; // words learned to reach level 1, 2, 3
+const LEVEL_TUNING = {
+  listenWords: [[2, 5], [5, 7], [6, 99]],   // sentence length (words); most are 5-6
+  scrambleLen: [[3, 6], [4, 8], [5, 12]],   // word length (letters)
+  memoryPairs: [6, 8, 8],
+  searchSize: [8, 10, 11], searchWords: [5, 7, 9], searchBackwards: [false, false, true],
+  storyLevel: ["beginner", "intermediate", "intermediate"]
+};
+function wordsLearned() { return CARDS.filter(c => store.cards[c.id]).length; }
+function activityLevel() { const n = wordsLearned(); return n >= LEVEL_AT[2] ? 3 : n >= LEVEL_AT[1] ? 2 : 1; }
+function tune(key) { return LEVEL_TUNING[key][activityLevel() - 1]; }
+/* Keep the items whose size fits this level; fall back to all if too few. */
+function fitLevel(items, sizeOf, range, min) {
+  const f = items.filter(x => { const v = sizeOf(x); return v >= range[0] && v <= range[1]; });
+  return f.length >= min ? f : items;
 }
 
 /* Advance the daily-practice queue. */
@@ -6716,7 +6783,7 @@ function endSrs() {
 /* Home-screen "Today" dashboard. */
 function buildDashboard() {
   const now = Date.now();
-  const learned = CARDS.filter(c => store.cards[c.id]).length;
+  const learned = wordsLearned();
   const dueNow = CARDS.filter(c => { const s = store.cards[c.id]; return s && s.due <= now; }).length;
   const newAvail = Math.max(0, Math.min(NEW_PER_DAY - introducedToday(), CARDS.filter(c => !store.cards[c.id]).length));
   const streak = store.meta.streak || 0;
@@ -6857,6 +6924,13 @@ function activityBuckets(scale) {
   return out;
 }
 
+/* Me tab: the activity level, and how far the next one is. */
+function levelSectionHtml() {
+  const lv = activityLevel(), n = wordsLearned();
+  const next = lv < 3 ? " Next level at " + LEVEL_AT[lv] + " words (" + (LEVEL_AT[lv] - n) + " to go)." : " Top level.";
+  return '<div class="prog-section"><h3>🎚️ Activity level ' + lv + ' of 3</h3><p class="sc-intro" style="text-align:left;margin:0;">' +
+    "Activities practise the words you are learning (weakest first) and get harder as you learn more." + next + '</p></div>';
+}
 function buildProgress() {
   const now = Date.now();
   const body = $("progBody");
@@ -6864,7 +6938,7 @@ function buildProgress() {
   const learned = learnedCards.length;
 
   if (!learned) {
-    body.innerHTML = goalsCardHtml() + '<p class="prog-empty">No words learned yet.<br>' +
+    body.innerHTML = goalsCardHtml() + levelSectionHtml() + '<p class="prog-empty">No words learned yet.<br>' +
       'Tap <b>Start daily practice</b> on the home screen and your progress will grow here. 🌱</p>';
     wireGoals();
     return;
@@ -6935,6 +7009,7 @@ function buildProgress() {
   body.innerHTML =
     goalsCardHtml() +
     '<div class="dash-stats">' + tiles + '</div>' +
+    levelSectionHtml() +
     '<div class="prog-section"><h3>Mastery — ' + learned + ' word' + (learned > 1 ? "s" : "") + '</h3>' + masteryBar + legend + '</div>' +
     '<div class="prog-section"><h3>By topic</h3>' + cats + '</div>' +
     '<div class="prog-section"><h3>Activity — ' + actTitle + '</h3>' + actScaleSel + actChart + '</div>' +
@@ -7730,7 +7805,7 @@ function startGame(mode, catOverride) {
     ? CARDS.map(c => ({ es: c.es, en: c.en, emoji: c.emoji, cat: c.cat }))
     : (VOCAB[cat] || []).map(w => ({ es: w[0], en: w[1], emoji: w[2], cat: cat }));
   if (mode === "cloze") cards = cards.filter(c => hasSentence(c.cat, c.es));
-  const chosen = shuffle(cards).slice(0, Math.min(QUESTIONS_PER_ROUND, cards.length));
+  const chosen = pickByProgress(cards, Math.min(QUESTIONS_PER_ROUND, cards.length), c => c.cat + "||" + c.es);
   state = {
     mode,
     deck: chosen.map(c => [c.es, c.en, c.emoji]),
@@ -8359,29 +8434,23 @@ function endGame() {
 /* ============================================================
    MEMORY MATCH MODE
    ============================================================ */
-const MEMORY_PAIRS = 6;
+// Board size comes from tune("memoryPairs") (grows with your level).
 let mem = {};
 
 function memoryPool() {
-  // Respect the global topic focus; fall back to all words if a topic is
-  // too small (or "All topics" is selected, where VOCAB has no single key).
-  let pool = [];
-  Object.keys(VOCAB).forEach(cat => { if (inFocus(cat)) pool = pool.concat(VOCAB[cat]); });
-  if (pool.length < MEMORY_PAIRS) {
-    pool = [];
-    Object.keys(VOCAB).forEach(cat => { pool = pool.concat(VOCAB[cat]); });
-  }
-  return pool;
+  // Respect the global topic focus; fall back to all words if a topic is too small.
+  const f = CARDS.filter(c => inFocus(c.cat));
+  return f.length >= tune("memoryPairs") ? f : CARDS.slice();
 }
 
 function startMemory() {
   const pool = memoryPool();
-  const words = shuffle(pool).slice(0, Math.min(MEMORY_PAIRS, pool.length));
+  const words = pickByProgress(pool, Math.min(tune("memoryPairs"), pool.length), c => c.id);
   // Build two cards per word: a Spanish card and an English card
   const cards = [];
   words.forEach((w, i) => {
-    cards.push({ pair: i, side: "es", text: w[0], emoji: w[2], speak: w[0] });
-    cards.push({ pair: i, side: "en", text: w[1], emoji: w[2], speak: w[0] });
+    cards.push({ pair: i, id: w.id, side: "es", text: w.es, emoji: w.emoji, speak: w.es });
+    cards.push({ pair: i, id: w.id, side: "en", text: w.en, emoji: w.emoji, speak: w.es });
   });
 
   mem = {
@@ -8417,6 +8486,7 @@ function startMemory() {
 
 function renderMemGrid() {
   const grid = $("memGrid");
+  grid.classList.toggle("big", mem.pairs > 6);
   grid.innerHTML = "";
   mem.cards.forEach((card, idx) => {
     const btn = document.createElement("button");
@@ -8460,6 +8530,7 @@ function flipCard(idx, btn) {
     b.el.classList.add("matched");
     mem.first = null;
     mem.matches++;
+    creditReview(b.id, true, false);
     $("memMatches").textContent = mem.matches;
     speak(b.speak);
     if (mem.matches === mem.pairs) {

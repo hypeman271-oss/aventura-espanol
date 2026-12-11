@@ -82,6 +82,13 @@ consolidate it as part of the change.
   conjugation drill (Grammar uses the core verbs; Verb Tables passes all /
   irregular / one verb).
 - **SRS:** `creditReview`, `schedule`, `buildSession`, `saveStore`.
+- **Activity progress (every activity):** `recordResult` is the one place a
+  result updates the schedule - words via `creditReview` (store.cards), other
+  items (Tricky Words, driving questions) via `creditItem` (store.items).
+  `pickByProgress(items, n, keyOf)` chooses a round's content (weak/overdue
+  first + ~30% new). `activityLevel()` (1-3 from `wordsLearned()`, thresholds
+  `LEVEL_AT`) and `tune(key)` / `LEVEL_TUNING` set difficulty; `fitLevel`
+  filters by size. A new activity must record results and pick through these.
 
 ## Content conventions
 
