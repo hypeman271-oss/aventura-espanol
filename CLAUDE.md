@@ -55,6 +55,9 @@ consolidate it as part of the change.
   `confetti()` - all respect Silent mode / reduced motion.
 - **Are-you-sure:** `confirmSheet({ title, body?, okLabel?, danger? })` ->
   Promise<boolean>. Never use the browser's `confirm()`.
+- **Clipboard:** `copyText(txt, view, okMsg, say)` to copy; `readClipboard()`
+  to read (native Clipboard plugin in the Android app, web API elsewhere;
+  `null` if blocked). Never call `navigator.clipboard` directly.
 - **Selectable chip rows:** `chipRow(container, items, { label, selected,
   onPick, className? })` - for any row of `sc-chip` toggle buttons.
 - **Persistence:** `lsGet/lsSet/lsGetJSON/lsSetJSON(key, default)` - the only
