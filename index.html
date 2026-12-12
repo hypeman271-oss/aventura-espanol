@@ -531,6 +531,9 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
   .back-link:hover { background: var(--fill); }
   .back-link:active { transform: translateY(3px); box-shadow: 0 0 0 var(--line); }
   .back-link.block { display: flex; margin: 10px auto 0; }
+  a.back-link { text-decoration: none; }
+  .song-lyric-tools { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
+  .song-lyric-tools .back-link { margin: 0; flex: 1; }
 
   /* ---- Confetti pop ---- */
   @keyframes pop {
@@ -1358,6 +1361,10 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
         <input id="songTitle" class="mc-input" placeholder="Song title — e.g. Me Voy" autocomplete="off" />
         <input id="songArtist" class="mc-input" placeholder="Artist — e.g. Julieta Venegas" autocomplete="off" style="margin-top:8px;" />
         <input id="songYoutube" class="mc-input" placeholder="YouTube link (optional) — paste the video URL" autocomplete="off" style="margin-top:8px;" />
+        <div class="song-lyric-tools">
+          <a class="back-link" id="songFindLyrics" href="#" target="_blank" rel="noopener">🔎 Find lyrics</a>
+          <button class="back-link" id="songPasteLyrics" type="button">📋 Paste</button>
+        </div>
         <textarea id="songLyrics" class="mc-input" placeholder="Paste the lyrics here — one line per line…" style="height:220px;margin-top:8px;resize:vertical;"></textarea>
         <div id="songFormStatus" class="ai-status"></div>
         <div class="btn-row">
@@ -3122,6 +3129,19 @@ function copyText(txt, view, okMsg, say) {
   } catch (e) {}
   say(fallback);
 }
+/* Read text from the clipboard: the native Clipboard plugin in the Android
+   app (its WebView blocks the web API), else the browser's clipboard API.
+   Returns null when reading is not allowed. */
+async function readClipboard() {
+  try {
+    if (isNativeApp() && Capacitor.Plugins && Capacitor.Plugins.Clipboard) {
+      const r = await Capacitor.Plugins.Clipboard.read();
+      return (r && r.value) || "";
+    }
+    if (navigator.clipboard && navigator.clipboard.readText) return await navigator.clipboard.readText();
+  } catch (e) {}
+  return null;
+}
 function dbgCopy() { copyText(dbgText(), $("dbgView"), "Debug log copied ✓", aiMsg); }
 function clearAiKey() {
   lsRemove(API_KEY_STORE);
@@ -4809,6 +4829,24 @@ async function songFillFromYoutube() {
   if (!$("songTitle").value.trim()) $("songTitle").value = info.title;
   if (!$("songArtist").value.trim()) $("songArtist").value = info.artist;
   st.textContent = $("songLyrics").value.trim() ? "" : "✓ Title and artist filled in from YouTube. Now paste the lyrics (YouTube doesn't provide them).";
+}
+
+/* 🔎 Find lyrics: search the web for "<title> <artist> letra" (opens the
+   browser; the learner copies the lyrics and taps 📋 Paste). */
+function songFindLyrics(e) {
+  const q = [$("songTitle").value.trim(), $("songArtist").value.trim()].filter(Boolean).join(" ");
+  if (!q) { e.preventDefault(); $("songFormStatus").textContent = "Add the song title first (or paste its YouTube link)."; return; }
+  e.currentTarget.href = "https://www.google.com/search?q=" + encodeURIComponent(q + " letra");
+  $("songFormStatus").textContent = "Copy the lyrics there, come back, and tap 📋 Paste.";
+}
+async function songPasteLyrics() {
+  const st = $("songFormStatus"), box = $("songLyrics");
+  const text = await readClipboard();
+  if (text == null) { st.textContent = "Pasting was blocked. Long-press in the lyrics box and choose Paste."; box.focus(); return; }
+  const lines = text.split(/\r?\n/).map(l => l.trim());
+  if (!lines.some(Boolean)) { st.textContent = "The clipboard is empty. Copy the lyrics first."; return; }
+  box.value = (box.value.trim() ? box.value.replace(/\s+$/, "") + "\n" : "") + lines.join("\n").trim();
+  st.textContent = "✓ Pasted " + lines.filter(Boolean).length + " lines. Check them, then tap Save.";
 }
 
 async function saveSong() {
@@ -8800,6 +8838,8 @@ $("songsQuitBtn").onclick = goHome;
 $("songAddBtn").onclick = () => showSongForm(null);
 $("songSaveBtn").onclick = saveSong;
 $("songYoutube").addEventListener("input", songFillFromYoutube);
+$("songFindLyrics").onclick = songFindLyrics;
+$("songPasteLyrics").onclick = songPasteLyrics;
 $("songCancelBtn").onclick = openSongs;
 $("songPlayBtn").onclick = songTogglePlay;
 $("songPrev").onclick = () => songGoLine(songState.i - 1, true);
