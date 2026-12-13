@@ -7446,8 +7446,12 @@ function nativeMic() { return isNativeApp() && !!(Capacitor.Plugins && Capacitor
 function nativeListen(opts, setStatus, micBtn, clearMic) {
   const SR = Capacitor.Plugins.SpeechRecognition;
   stopListening();
-  activeRecog = { native: true, stop() { try { SR.stop(); } catch (e) {} } };
+  const rec = activeRecog = { native: true, stop() { try { SR.stop(); } catch (e) {} } };
+  const t0 = Date.now();
+  dbg("mic-start", "native " + speakLang());
   const finish = (alts) => {
+    if (activeRecog !== rec) { dbg("mic-stale", "ignored a result from an earlier tap"); return; }
+    dbg("mic-heard", (alts && alts[0]) || "(nothing) after " + (Date.now() - t0) + "ms");
     clearMic();
     if (activeRecog && activeRecog.native) activeRecog = null;
     if (alts && alts.length) { if (opts.onFinal) opts.onFinal(alts); }
@@ -7461,7 +7465,11 @@ function nativeListen(opts, setStatus, micBtn, clearMic) {
       return SR.start({ language: speakLang(), maxResults: opts.maxAlternatives || 5, partialResults: false, popup: false });
     })
     .then((res) => finish(res && res.matches ? res.matches : []))
-    .catch(() => { clearMic(); if (activeRecog && activeRecog.native) activeRecog = null; setStatus("Try again - tap the mic when ready."); });
+    .catch((e) => {
+      dbg("mic-error", ((e && e.message) || String(e)) + " after " + (Date.now() - t0) + "ms" + (activeRecog === rec ? "" : " (stale)"));
+      if (activeRecog !== rec) return; // an earlier tap's session failing - the current one is still listening
+      clearMic(); activeRecog = null; setStatus("Try again - tap the mic when ready.");
+    });
   return activeRecog;
 }
 
