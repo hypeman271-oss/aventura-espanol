@@ -46,7 +46,8 @@ consolidate it as part of the change.
   `lesson-x` ✕ button + `.progressbar`; `lessonProg(id, done, total)` writes
   "3/10" and fills the bar; `lessonFeedback(el, ok|false|null, html, quiet?)`
   is the only way to show a verdict (green/red sheet in `.lesson-foot`, sound,
-  vibration); `fbSnap`/`fbRestore` for review snapshots; `mcqMark(wrap,
+  vibration, and closes the keyboard); `lockTextBox(el)` to disable an answered
+  text box (closes the keyboard first); `fbSnap`/`fbRestore` for review snapshots; `mcqMark(wrap,
   answer, picked, {collapse?})` marks multiple-choice buttons.
 - **End of a round:** `endScreen(el, { icon, title, score, total?, msg?,
   extraHtml?, onAgain, onDone?, party? })`; `celebrate(perfect)` for screens

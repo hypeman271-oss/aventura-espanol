@@ -4348,7 +4348,7 @@ function checkConjug() {
   if (ok) { conj.score++; $("conjScore").textContent = conj.score; lessonFeedback(fb, true, escapeHtml("¡Correcto! ✓ " + c.answer + accentTip)); }
   else { lessonFeedback(fb, false, escapeHtml("✗ It's: " + c.answer)); }
   speak(c.answer);
-  $("conjInput").disabled = true;
+  lockTextBox($("conjInput"));
   $("conjSubmit").classList.add("hidden");
   conj.i++;
   const snap = { label: $("conjLabel").textContent, prompt: $("conjPrompt").textContent, meaning: $("conjMeaning").textContent, fb: fbSnap($("conjFeedback")) };
@@ -8069,6 +8069,13 @@ function hideKeyboard() {
   if (isTextBox(a)) a.blur();
   document.body.classList.remove("typing");
 }
+/* Lock an answered text box. Close the keyboard FIRST: disabling a focused
+   box drops focus without telling Android's keyboard, so it stayed open. */
+function lockTextBox(el) {
+  if (!el) return;
+  if (document.activeElement === el) hideKeyboard();
+  el.disabled = true;
+}
 function haptic(kind) {
   if (getSilent() || !navigator.vibrate) return;
   if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return; // browsers block it before a real tap
@@ -8388,7 +8395,7 @@ function checkTyped() {
   if (guess === "") return; // ignore empty
 
   state.answeredThis = true;
-  input.disabled = true;
+  lockTextBox(input);
   $("submitType").disabled = true;
 
   const exact = sameAnswer(input.value, target);
