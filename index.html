@@ -8056,13 +8056,22 @@ function sfx(kind) {
    lesson bar then stops floating over it) and keep the box in view above the
    phone keyboard. */
 const isTextBox = t => t && t.matches && t.matches("input:not([type=range]):not([type=checkbox]), textarea");
-document.addEventListener("focusin", e => {
-  if (!isTextBox(e.target)) return;
-  document.body.classList.add("typing");
-  const t = e.target;
-  setTimeout(() => { try { t.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (err) {} }, 300);
-});
-document.addEventListener("focusout", e => { if (isTextBox(e.target)) document.body.classList.remove("typing"); });
+/* body.typing follows the real state (a text box has focus), re-checked on
+   every focus change AND every resize - the keyboard opening resizes the view.
+   Events alone missed a box that already had focus (the app focuses the
+   answer box itself), leaving the bar floating over Check. */
+function syncTyping() {
+  const on = isTextBox(document.activeElement);
+  document.body.classList.toggle("typing", on);
+  return on;
+}
+const keepTypingBoxInView = (delay) => setTimeout(() => {
+  const t = document.activeElement;
+  if (syncTyping()) { try { t.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (err) {} }
+}, delay);
+document.addEventListener("focusin", e => { if (isTextBox(e.target)) { syncTyping(); keepTypingBoxInView(300); } });
+document.addEventListener("focusout", () => setTimeout(syncTyping, 0));
+(window.visualViewport || window).addEventListener("resize", () => keepTypingBoxInView(50));
 /* Close the phone keyboard: blur whichever text box has focus. */
 function hideKeyboard() {
   const a = document.activeElement;
