@@ -59,6 +59,8 @@ consolidate it as part of the change.
 - **Clipboard:** `copyText(txt, view, okMsg, say)` to copy; `readClipboard()`
   to read (native Clipboard plugin in the Android app, web API elsewhere;
   `null` if blocked). Never call `navigator.clipboard` directly.
+- **Progress rows:** `catRowHtml(name, pct, count, attrs?)` - the one
+  name / bar / count row (Me tab topics, driving readiness).
 - **Selectable chip rows:** `chipRow(container, items, { label, selected,
   onPick, className? })` - for any row of `sc-chip` toggle buttons.
 - **Persistence:** `lsGet/lsSet/lsGetJSON/lsSetJSON(key, default)` - the only
