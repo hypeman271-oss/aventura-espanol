@@ -685,6 +685,11 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
   .cat-row .cat-track { flex: 1; height: 12px; background: var(--sunk); border-radius: 8px; overflow: hidden; }
   .cat-row .cat-fill { height: 100%; background: var(--good); transition: width 0.4s ease; }
   .cat-row .cat-count { flex: 0 0 auto; font-size: 0.8rem; opacity: 0.8; min-width: 46px; text-align: right; }
+  .cat-row[data-drive-topic] { cursor: pointer; min-height: 32px; border-radius: 8px; }
+  .cat-row[data-drive-topic]:active { background: var(--fill); }
+  .drv-ready-head { margin: 0 0 6px; line-height: 1.4; }
+  .drv-hist { margin-top: 10px; font-size: 0.85rem; line-height: 1.6; }
+  .drv-hist b { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
   .chart { display: flex; align-items: flex-end; gap: 4px; height: 96px; }
   .chart .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
   .chart .bar { width: 72%; background: linear-gradient(180deg, var(--accent), var(--accent2)); border-radius: 4px 4px 0 0; min-height: 2px; transition: height 0.4s ease; }
@@ -1507,8 +1512,10 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
       <div id="driveStart" class="order-end">
         <p class="section-title">🚗 Driving Theory Test</p>
         <p class="sc-intro">Practise the CALE theory exam for your Colombian driver’s license (el pase), in Spanish. Long-press any word for its meaning, or tap 🇬🇧 for the English.</p>
+        <div id="driveReady"></div>
         <button class="btn primary center" id="driveExamBtn"><span>📝 Mock exam<small>40 questions (28 knowledge + 12 attitudes) · 70 min · 80% in each part</small></span></button>
         <button class="btn center" id="drivePracticeBtn"><span>📚 Practice<small>10 questions · instant feedback · choose a topic below</small></span></button>
+        <button class="btn center hidden" id="driveMistakesBtn"><span>🔁 Fix my mistakes<small id="driveMistakesInfo"></small></span></button>
         <div class="region-sel" id="driveTopicSel" style="margin-top:6px;"></div>
         <p class="ai-hint" style="margin-top:10px;">Same format as the official exam (Resolución 20253040037125 de 2025). The official question bank is not public, so these are original questions based on the Código Nacional de Tránsito and the ANSV driver manual, with the source cited in each explanation.</p>
       </div>
@@ -5832,25 +5839,75 @@ function renderDriveTopics() {
     onPick: t => { drivePracticeTopic = t[0]; renderDriveTopics(); }
   });
 }
+/* ---- Exam readiness, mistakes and mock-exam history ----
+   A question counts as "ok" when the last time you answered it you got it
+   right (reps > 0), "miss" when you got it wrong, "new" if never answered.
+   Readiness weighs each topic like the real exam (DRIVE_EXAM_MIX). */
+const DRIVE_EXAMS_KEY = "aventura_drive_exams";
+function driveQState(q) { const r = store.items[driveKey(q)]; return !r || !r.seen ? "new" : (r.reps > 0 ? "ok" : "miss"); }
+function driveMistakes() { return DRIVE_QS.filter(q => driveQState(q) === "miss"); }
+function driveReadiness() {
+  const topics = DRIVE_TOPICS.map(t => {
+    const bank = driveBank(t[0]), st = bank.map(driveQState);
+    const ok = st.filter(x => x === "ok").length;
+    return { id: t[0], name: t[1], n: bank.length, ok: ok, seen: st.filter(x => x !== "new").length, pct: bank.length ? ok / bank.length : 0 };
+  });
+  const w = DRIVE_EXAM_MIX, wsum = Object.keys(w).reduce((a, k) => a + w[k], 0);
+  return {
+    topics: topics,
+    overall: topics.reduce((a, t) => a + (w[t.id] || 0) * t.pct, 0) / wsum,
+    weakest: topics.slice().sort((a, b) => a.pct - b.pct)[0],
+    seen: topics.reduce((a, t) => a + t.seen, 0)
+  };
+}
+function driveHistoryHtml() {
+  const h = lsGetJSON(DRIVE_EXAMS_KEY, []);
+  if (!h.length) return "<div class='drv-hist'><b>Mock exams</b><br>None yet. When your readiness is high, take one under real conditions.</div>";
+  return "<div class='drv-hist'><b>Last mock exams</b><br>" + h.slice(-5).reverse().map(x =>
+    (x.pass ? "✅ " : "❌ ") + new Date(x.at).toLocaleDateString(undefined, { day: "numeric", month: "short" }) +
+    " · Knowledge " + x.k + "/" + x.kn + " · Attitudes " + x.a + "/" + x.an + (x.timeUp ? " · ⏱" : "")).join("<br>") + "</div>";
+}
+function renderDriveReadiness() {
+  const R = driveReadiness(), pct = Math.round(R.overall * 100);
+  let head;
+  if (!R.seen) head = "<b>Readiness: not started.</b> Do a practice round and your readiness for each topic shows here.";
+  else if (R.topics.every(t => t.pct >= DRIVE_PASS)) head = "<b>You're " + pct + "% ready</b> - 80%+ in every topic. Time for a mock exam! 🏅";
+  else head = "<b>You're " + pct + "% ready.</b> Weakest: " + escapeHtml(R.weakest.name) + " (" + Math.round(R.weakest.pct * 100) + "%). Tap a topic to practise it.";
+  $("driveReady").innerHTML = "<div class='coach-tile'><p class='drv-ready-head'>" + head + "</p>" +
+    R.topics.map(t => catRowHtml(escapeHtml(t.name), t.pct * 100, t.ok + "/" + t.n,
+      " data-drive-topic='" + t.id + "' role='button' tabindex='0' aria-label='Practise " + escapeHtml(t.name) + ": " + t.ok + " of " + t.n + " right'")).join("") +
+    "<div class='ai-hint' style='margin-top:6px;'>Each bar: questions you got right the last time you answered them. Readiness weighs the topics like the real exam.</div>" +
+    driveHistoryHtml() + "</div>";
+  $("driveReady").querySelectorAll("[data-drive-topic]").forEach(row => {
+    const go = () => { drivePracticeTopic = row.dataset.driveTopic; renderDriveTopics(); startDrive(false); };
+    row.onclick = go;
+    row.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
+  });
+  const m = driveMistakes().length;
+  $("driveMistakesBtn").classList.toggle("hidden", !m);
+  $("driveMistakesInfo").textContent = m + (m === 1 ? " question" : " questions") + " you got wrong last time";
+}
 function openDrive() {
   stopDriveTimer();
   renderDriveTopics();
+  renderDriveReadiness();
   $("driveStart").classList.remove("hidden");
   $("drivePlay").classList.add("hidden");
   $("driveEnd").classList.add("hidden");
   show("drive");
 }
-function startDrive(exam) {
+function startDrive(exam, only) {
   stopDriveTimer();
+  if (only && !only.length) only = null;
   let qs;
   if (exam) {
     qs = [];
     Object.keys(DRIVE_EXAM_MIX).forEach(t => { qs = qs.concat(shuffle(driveBank(t)).slice(0, DRIVE_EXAM_MIX[t])); });
     qs = shuffle(qs);
   } else {
-    qs = pickByProgress(drivePracticeTopic === "all" ? DRIVE_QS : driveBank(drivePracticeTopic), DRIVE_PRACTICE_N, driveKey);
+    qs = pickByProgress(only || (drivePracticeTopic === "all" ? DRIVE_QS : driveBank(drivePracticeTopic)), DRIVE_PRACTICE_N, driveKey);
   }
-  drv = { exam: exam, pool: qs.map(driveItem), i: 0, score: 0, answers: [] };
+  drv = { exam: exam, mistakes: !!only, pool: qs.map(driveItem), i: 0, score: 0, answers: [] };
   drv.total = drv.pool.length;
   $("driveStart").classList.add("hidden");
   $("driveEnd").classList.add("hidden");
@@ -5988,10 +6045,15 @@ function endDrive(timeUp) {
       "<div style='margin-top:6px;color:var(--bad);'>✗ " + (a.choice ? escapeHtml(a.choice) : "(no answer)") + "</div>" +
       "<div style='margin-top:4px;'>✓ " + driveExplain(a.item.q) + "</div></div>").join("");
   }
-  const wasExam = drv.exam, passed = passK && passA;
+  const wasExam = drv.exam, wasMistakes = drv.mistakes, passed = passK && passA;
+  if (wasExam) {
+    const h = lsGetJSON(DRIVE_EXAMS_KEY, []);
+    h.push({ at: Date.now(), k: know.ok, kn: know.n, a: att.ok, an: att.n, pass: passed, timeUp: !!timeUp });
+    lsSetJSON(DRIVE_EXAMS_KEY, h.slice(-20));
+  }
   endScreen("driveEnd", { icon: wasExam ? (passed ? "🏅" : "📝") : "🚗", title: (wasExam ? "Mock exam" : "Practice") + " complete",
     score: drv.score, total: drv.total, msg: wasExam ? (passed ? "✅ ¡Aprobado!" : "❌ No aprobado") : undefined,
-    extraHtml: html, onAgain: () => startDrive(wasExam), party: wasExam && passed });
+    extraHtml: html, onAgain: () => wasMistakes ? startDrive(false, driveMistakes()) : startDrive(wasExam), party: wasExam && passed });
 }
 
 /* ---- Spanish Wordle ---- */
@@ -6967,6 +7029,13 @@ function buildDashboard() {
 }
 
 /* Progress screen: mastery, per-topic coverage, activity + review forecast. */
+/* One labelled progress row: name, bar, count (Me tab topics, driving readiness).
+   attrs: extra HTML attributes for the row, e.g. a data-* hook. */
+function catRowHtml(name, pct, count, attrs) {
+  return '<div class="cat-row"' + (attrs || '') + '><div class="cat-name">' + name + '</div>' +
+    '<div class="cat-track"><div class="cat-fill" style="width:' + Math.max(0, Math.min(100, Math.round(pct))) + '%;"></div></div>' +
+    '<div class="cat-count">' + count + '</div></div>';
+}
 /* ---- Usage tracker & goals (Words or Hours) ---- */
 function getGoals() {
   const g = store.meta.goals || {};
@@ -7137,9 +7206,7 @@ function buildProgress() {
   Object.keys(VOCAB).forEach(cat => {
     const tot = VOCAB[cat].length;
     const done = VOCAB[cat].filter(w => store.cards[cat + "||" + w[0]]).length;
-    cats += '<div class="cat-row"><div class="cat-name">' + cat + '</div>' +
-      '<div class="cat-track"><div class="cat-fill" style="width:' + Math.round(done / tot * 100) + '%;"></div></div>' +
-      '<div class="cat-count">' + done + '/' + tot + '</div></div>';
+    cats += catRowHtml(cat, done / tot * 100, done + '/' + tot);
   });
 
   // Activity, last 14 days
@@ -8871,6 +8938,7 @@ $("confuseQuitBtn").onclick = goHome;
 $("openDriveBtn").onclick = openDrive;
 $("driveExamBtn").onclick = () => startDrive(true);
 $("drivePracticeBtn").onclick = () => startDrive(false);
+$("driveMistakesBtn").onclick = () => startDrive(false, driveMistakes());
 $("driveEnBtn").onclick = () => { driveEn = !driveEn; driveApplyEn(); };
 $("driveBack").onclick = () => revBack(driveRev);
 $("driveQuitBtn").onclick = goHome;
