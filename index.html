@@ -2901,10 +2901,40 @@ function loadStore() {
     s.items = s.items || {}; // non-word activity items (Tricky Words, driving test)
     s.userCards = Array.isArray(s.userCards) ? s.userCards : [];
     s.meta = Object.assign({ streak: 0, lastStudy: null, newDate: null, newCount: 0, totalXp: 0, history: {} }, s.meta || {});
+    repairSchedules(s);
     return s;
   } catch (e) { return blankStore(); }
 }
 function saveStore() { lsSetJSON(SRS_KEY, store); }
+
+/* One-time repair (Dec 2026). Until then every right answer in any activity
+   counted as a full review, even before the word was due, so a few games in
+   a day pushed words months away (one was 367 days out after a week).
+   Cap every wait at SCHED_CAP days, spread the new due dates over 2-14 days
+   (longest waits last), keep reps <= 3 so the next review grows normally.
+   Right/wrong history is untouched; the old store is kept as a backup key.
+   Runs inside loadStore(), before most consts exist: use only DAY, SRS_KEY
+   and the <head> ls helpers, and never throw (loadStore would fall back to
+   a blank store). */
+function repairSchedules(s) {
+  if (s.meta.schedFix1) return;
+  const SCHED_CAP = 14;
+  try {
+  const now = Date.now();
+  let fixed = 0;
+  [s.cards, s.items].forEach(bucket => Object.values(bucket).forEach(r => {
+    if (!r || !(r.interval > SCHED_CAP)) return;
+    if (!fixed++) lsSetJSON(SRS_KEY + "_backup_schedfix1", JSON.parse(JSON.stringify(s)));
+    const left = Math.max(0, (r.due - now) / DAY);
+    r.interval = SCHED_CAP;
+    r.reps = Math.min(r.reps || 0, 3);
+    r.due = now + Math.max(2, Math.min(SCHED_CAP, left * SCHED_CAP / 60)) * DAY;
+  }));
+  s.meta.schedFix1 = true;
+  s.meta.schedFix1Count = fixed;
+  lsSetJSON(SRS_KEY, s);
+  } catch (e) { /* leave the store as it was */ }
+}
 
 /* ============================================================
    MY CARDS  (user-created flashcards from lessons / conversations)
@@ -6753,7 +6783,11 @@ function creditReview(cardId, isRight, hard) { recordResult(store.cards, cardId,
 function recordResult(bucket, id, isRight, hard, noSave) {
   if (!id) return;
   const prev = bucket[id] || null;
-  const ns = schedule(prev, isRight ? (hard ? 5 : 4) : 1);
+  // A right answer before the word is due (games, free play, practice ahead)
+  // confirms it but does not push it further out - otherwise a few games in
+  // one day sent words months away. A wrong answer always brings it back.
+  const early = isRight && prev && prev.reps > 0 && prev.due > Date.now();
+  const ns = early ? Object.assign({}, prev) : schedule(prev, isRight ? (hard ? 5 : 4) : 1);
   ns.seen = (prev && prev.seen || 0) + 1;
   ns.correct = (prev && prev.correct || 0) + (isRight ? 1 : 0);
   bucket[id] = ns;

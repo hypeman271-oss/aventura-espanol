@@ -89,6 +89,9 @@ consolidate it as part of the change.
 - **Activity progress (every activity):** `recordResult` is the one place a
   result updates the schedule - words via `creditReview` (store.cards), other
   items (Tricky Words, driving questions) via `creditItem` (store.items).
+  A right answer before an item is due counts toward accuracy but does not
+  push it further out (only due reviews grow the interval); a wrong answer
+  always resets it.
   `pickByProgress(items, n, keyOf)` chooses a round's content (weak/overdue
   first + ~30% new). `activityLevel()` (1-3 from `wordsLearned()`, thresholds
   `LEVEL_AT`) and `tune(key)` / `LEVEL_TUNING` set difficulty; `fitLevel`
