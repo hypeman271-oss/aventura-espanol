@@ -367,9 +367,21 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
     max-height: 72vh; overflow-y: auto;
   }
   .lesson-foot .feedback:empty { display: none; }
+  /* Short questions: stretch the lesson to the screen height so the bar sits
+     at the bottom (sticky alone only pins it once the page scrolls). A
+     growing spacer sits before the bar, so the answered sheet keeps its
+     14px gap on long pages. */
+  .panel:has(> .lesson-foot), .panel:has(> :not(.hidden) > .lesson-foot) {
+    display: flex; flex-direction: column;
+    min-height: calc(100dvh - max(16px, env(safe-area-inset-top)) - max(16px, env(safe-area-inset-bottom)));
+  }
+  .panel > :not(.hidden):has(> .lesson-foot) { flex: 1 0 auto; display: flex; flex-direction: column; }
+  :has(> .lesson-foot)::after { content: ""; flex: 1 0 0; order: 1; }
+  :has(> .lesson-foot) > .lesson-foot { order: 2; }
   /* While typing, the on-screen keyboard shrinks the view: let the bar sit
      under the answer box instead of floating over it. */
   body.typing .lesson-foot { position: static; }
+  body.typing .panel { min-height: 0; }
   /* Answered: the whole bar becomes a tinted sheet (verdict, why, Continue). */
   .lesson-foot:has(.feedback[data-state="good"]), .lesson-foot:has(.feedback[data-state="bad"]) {
     margin-top: 14px; padding-top: 6px; animation: fbIn 0.22s ease-out;
@@ -7294,6 +7306,7 @@ function show(screen) {
   currentScreen = screen;
   if (prev !== screen) {
     if (SCREEN_LEAVE[prev]) { try { SCREEN_LEAVE[prev](); } catch (e) {} }
+    hideKeyboard();
     stopListening();
     window.scrollTo(0, 0);
   }
@@ -8173,6 +8186,14 @@ const keepTypingBoxInView = (delay) => setTimeout(() => {
 document.addEventListener("focusin", e => { if (isTextBox(e.target)) { syncTyping(); keepTypingBoxInView(300); } });
 document.addEventListener("focusout", () => setTimeout(syncTyping, 0));
 (window.visualViewport || window).addEventListener("resize", () => keepTypingBoxInView(50));
+/* Tapping a button while typing (Check answer, Send, ✕) must not take focus
+   from the text box: on Android the keyboard then stays open with nothing
+   focused, and lockTextBox/hideKeyboard can no longer close it. Keeping focus
+   in the box means they blur the box itself, which closes the keyboard. The
+   click still fires. */
+document.addEventListener("mousedown", e => {
+  if (isTextBox(document.activeElement) && e.target.closest && e.target.closest("button")) e.preventDefault();
+});
 /* Close the phone keyboard: blur whichever text box has focus. */
 function hideKeyboard() {
   const a = document.activeElement;
