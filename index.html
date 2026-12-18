@@ -366,6 +366,12 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
     background: var(--bg);
     max-height: 72vh; overflow-y: auto;
   }
+  /* Reach the screen's bottom edge (over the body's bottom padding), so no
+     strip of page shows under the answered sheet. */
+  .lesson-foot {
+    margin-bottom: calc(-1 * max(16px, env(safe-area-inset-bottom)));
+    padding-bottom: calc(8px + max(16px, env(safe-area-inset-bottom)));
+  }
   .lesson-foot .feedback:empty { display: none; }
   /* Short questions: stretch the lesson to the screen height so the bar sits
      at the bottom (sticky alone only pins it once the page scrolls). A
@@ -1891,20 +1897,20 @@ const VOCAB = {
     ["manejar","to drive","🚙"],["parquear","to park (Col.)","🅿️"],["la academia","driving school","🏫"],
     ["el examen","exam","✍️"],["teórico","theory (test)","📚"],["práctico","practical (test)","🛠️"],
     ["el trámite","paperwork / procedure","📋"],["la multa","fine / ticket","🎫"],["el semáforo","traffic light","🚦"],
-    ["la señal","sign","🚸"],["el carril","lane","🛣️"],["la moto","motorcycle","🏍️"],
-    ["el casco","helmet","⛑️"],["el peaje","toll","💰"],["frenar","to brake","🛑"]
+    ["la señal","sign","⚠️"],["el carril","lane","🛣️"],["la moto","motorcycle","🏍️"],
+    ["el casco","helmet","⛑️"],["el peaje","toll","🚧💰"],["frenar","to brake","🛑"]
 ,
-    ["la llanta","tire (Col.)","🛞"],["el volante","steering wheel","🚘"],["el freno","brake","🦶"],
+    ["la llanta","tire (Col.)","🛞"],["el volante","steering wheel","🚘"],["el freno","brake","🦶🛑"],
     ["el pito","horn (Col.)","📯"],["pitar","to honk (Col.)","📢"],["el motor","engine","⚙️"],
-    ["la gasolina","gasoline","⛽"],["el cinturón","seatbelt","🔗"],["la placa","license plate","🔢"],
+    ["la gasolina","gasoline","⛽"],["el cinturón","seatbelt","💺🔗"],["la placa","license plate","🚗🔢"],
     ["el SOAT","mandatory car insurance (Col.)","📄"],["el pare","stop sign (Col.)","🛑"],["el peatón","pedestrian","🚶"],
-    ["la cebra","crosswalk (Col.)","🦓"],["el andén","sidewalk (Col.)","🚶‍♀️"],["la glorieta","roundabout","🔄"],
-    ["el trancón","traffic jam (Col.)","🐢"],["el accidente","accident","💥"],["la grúa","tow truck","🏗️"],
+    ["la cebra","crosswalk (Col.)","🚸"],["el andén","sidewalk (Col.)","🚶‍♀️"],["la glorieta","roundabout","🔄"],
+    ["el trancón","traffic jam (Col.)","🚗🚙🚕"],["el accidente","accident","💥"],["la grúa","tow truck","🪝🚗"],
     ["acelerar","to speed up","🏎️"],["el agente","traffic officer","👮"],["la velocidad","speed","💨"],
-    ["la reversa","reverse gear (Col.)","⏪"],["el embrague","clutch","🦵"],["la carretera","highway / road","🛣️"],
+    ["la reversa","reverse gear (Col.)","⏪"],["el embrague","clutch","🦶⚙️"],["la carretera","highway / road","🛣️"],
     ["la curva","curve","↪️"],["el hueco","pothole (Col.)","🕳️"],["el camión","truck","🚚"],
     ["el retrovisor","rearview mirror","🪞"],["la batería","battery","🔋"],["el aceite","oil","🛢️"],
-    ["el baúl","trunk (Col.)","🧳"],["el parqueadero","parking lot (Col.)","🏢"],["la licencia","driver's license","🪪"],
+    ["el baúl","trunk (Col.)","🚗🧳"],["el parqueadero","parking lot (Col.)","🅿️🚗"],["la licencia","driver's license","🪪"],
     ["adelantar","to overtake / pass","⏩"],["las luces","lights","💡"],["el bus","bus","🚌"]
   ],
   "Surgery & Recovery 🤕": [
