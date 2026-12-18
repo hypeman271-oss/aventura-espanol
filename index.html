@@ -1916,7 +1916,7 @@ const VOCAB = {
     ["manejar","to drive","🚙"],["parquear","to park (Col.)","🅿️"],["la academia","driving school","🏫"],
     ["el examen","exam","✍️"],["teórico","theory (test)","📚"],["práctico","practical (test)","🛠️"],
     ["el trámite","paperwork / procedure","📋"],["la multa","fine / ticket","🎫"],["el semáforo","traffic light","🚦"],
-    ["la señal","sign","⚠️"],["el carril","lane","🛣️"],["la moto","motorcycle","🏍️"],
+    ["la señal","sign","🪧"],["el carril","lane","🛣️"],["la moto","motorcycle","🏍️"],
     ["el casco","helmet","⛑️"],["el peaje","toll","🚧💰"],["frenar","to brake","🛑"]
 ,
     ["la llanta","tire (Col.)","🛞"],["el volante","steering wheel","🚘"],["el freno","brake","🦶🛑"],
@@ -5933,6 +5933,7 @@ const DRIVE_GUIDE = {
   ]
 };
 const DRIVE_GUIDE_KEY = "aventura_drive_guide";
+const DRIVE_VOCAB_CAT = "Driving & License 🚗";   // the VOCAB topic lesson words come from first
 
 let drv = {};
 let driveEn = false;            // English shown? Kept for the session.
@@ -6061,8 +6062,9 @@ function openDriveLesson(id) {
     "<p class='sc-intro' style='margin:0;'>" + escapeHtml(L.en) + (st.passed ? " · ✅ passed" : "") + "</p>" +
     "<p class='drv-g-h'>1 · Palabras <span style='text-transform:none;font-weight:600;color:var(--muted);'>(tap to hear)</span></p>" +
     "<div class='drv-words'>" + L.words.map(w => {
-      const c = CARDS.find(x => x.es === w);
-      return "<button class='drv-word' data-say='" + escapeHtml(w) + "'><span class='drv-word-e' aria-hidden='true'>" + emojiFor(w) + "</span><b>" + escapeHtml(w) + "</b><small>" + escapeHtml(c ? c.en : (glossFor(w) || "")) + "</small></button>";
+      // Same word in several topics (la señal = phone signal / road sign): use the driving one.
+      const c = CARDS.find(x => x.es === w && x.cat === DRIVE_VOCAB_CAT) || CARDS.find(x => x.es === w);
+      return "<button class='drv-word' data-say='" + escapeHtml(w) + "'><span class='drv-word-e' aria-hidden='true'>" + (c ? c.emoji : emojiFor(w)) + "</span><b>" + escapeHtml(w) + "</b><small>" + escapeHtml(c ? c.en : (glossFor(w) || "")) + "</small></button>";
     }).join("") + "</div>" +
     "<p class='drv-g-h'>2 · Lea <span style='text-transform:none;font-weight:600;color:var(--muted);'>(tap a line to hear it · long-press a word)</span></p>" +
     "<div class='drv-g-tools'><button class='back-link' data-en-toggle></button><button class='back-link' data-say-all>🔊 Read it all</button></div>" +
