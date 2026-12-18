@@ -107,6 +107,13 @@ consolidate it as part of the change.
   adding content, audit that `emojiFor`/`glossFor` cover it (zero placeholders,
   zero undefined words).
 
+- Driving study guide: lessons live in `DRIVE_GUIDE` (words, `[es, en]`
+  reading, facts with their source); a `DRIVE_QS` question joins a lesson's
+  check with `g: "<lesson id>"` and gets a "Read about this" link. Verify
+  every rule against Ley 769 de 2002 (Código Nacional de Tránsito) and cite
+  the article; write original text (the CALE question bank is not public).
+  Every word in a reading must be glossable (add to `WORD_GLOSS`).
+
 ## Definition of done
 
 1. Verify the change in the browser (open `index.html`), exercising the real

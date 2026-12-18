@@ -706,6 +706,23 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
   .cat-row[data-drive-topic] { cursor: pointer; min-height: 32px; border-radius: 8px; }
   .cat-row[data-drive-topic]:active { background: var(--fill); }
   .drv-ready-head { margin: 0 0 6px; line-height: 1.4; }
+  /* Study guide (driving): lesson list + lesson page. */
+  .drv-lesson-row { display: flex; gap: 12px; align-items: center; width: 100%; min-height: 52px; padding: 10px 4px;
+    background: none; border: none; border-top: 1px solid var(--line); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+  .drv-lesson-row:first-of-type { border-top: none; }
+  .drv-lesson-row small { display: block; color: var(--muted); font-size: 0.8rem; }
+  .drv-g-h { font-weight: 900; margin: 20px 0 8px; color: var(--brand-ink); text-transform: uppercase; letter-spacing: .04em; font-size: 0.82rem; }
+  .drv-words { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .drv-word { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 44px; padding: 10px 6px;
+    border: 2px solid var(--line); border-radius: var(--r-lg); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+  .drv-word .drv-word-e { font-size: 1.7rem; line-height: 1.15; }
+  .drv-word small { color: var(--muted); font-size: 0.8rem; }
+  .drv-par { padding: 8px 10px; margin: 4px -10px; border-radius: 10px; line-height: 1.55; cursor: pointer; }
+  .drv-par:active { background: var(--fill); }
+  .drv-par .g-en, .drv-fact .g-en { color: var(--muted); font-size: 0.88rem; margin-top: 3px; }
+  .drv-fact { border-left: 4px solid var(--gold); background: var(--surface); border-radius: 8px; padding: 8px 12px; margin: 6px 0; line-height: 1.45; }
+  .drv-fact small { display: block; color: var(--muted); font-size: 0.75rem; margin-top: 4px; }
+  .drv-g-tools { display: flex; gap: 14px; flex-wrap: wrap; }
   .drv-hist { margin-top: 10px; font-size: 0.85rem; line-height: 1.6; }
   .drv-hist b { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
   .chart { display: flex; align-items: flex-end; gap: 4px; height: 96px; }
@@ -1531,6 +1548,7 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
         <p class="section-title">🚗 Driving Theory Test</p>
         <p class="sc-intro">Practise the CALE theory exam for your Colombian driver’s license (el pase), in Spanish. Long-press any word for its meaning, or tap 🇬🇧 for the English.</p>
         <div id="driveReady"></div>
+        <button class="btn brand center" id="driveGuideBtn"><span>📘 Study guide<small id="driveGuideInfo"></small></span></button>
         <button class="btn primary center" id="driveExamBtn"><span>📝 Mock exam<small>40 questions (28 knowledge + 12 attitudes) · 70 min · 80% in each part</small></span></button>
         <button class="btn center" id="drivePracticeBtn"><span>📚 Practice<small>10 questions · instant feedback · choose a topic below</small></span></button>
         <button class="btn center hidden" id="driveMistakesBtn"><span>🔁 Fix my mistakes<small id="driveMistakesInfo"></small></span></button>
@@ -1550,7 +1568,7 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
           <div class="prompt-word" id="driveQ" style="font-size:clamp(1.05rem,4vw,1.35rem);"></div>
           <div class="drv-qen hidden" id="driveQEn"></div>
         </div>
-        <button class="back-link block" id="driveEnBtn">🇬🇧 Show English</button>
+        <button class="back-link block" id="driveEnBtn" data-en-toggle>🇬🇧 Show English</button>
         <div class="answers" id="driveOptions"></div>
         <div class="lesson-foot">
           <div class="feedback" id="driveFeedback"></div>
@@ -1560,6 +1578,7 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
         </div>
       </div>
       <div id="driveEnd" class="order-end hidden"></div>
+      <div id="driveGuide" class="hidden"></div>
     </div>
   </div>
 
@@ -2595,6 +2614,8 @@ const synonymNote = (said, target) =>
 /* Common non-vocabulary words that appear across the example sentences, so
    long-press word lookup works offline for function words and verbs too. */
 const WORD_GLOSS = {
+  // Driving study guide (Señalización)
+  "conductores": "drivers", "ciclistas": "cyclists", "obedecerlas": "to obey them", "prohibiciones": "prohibitions", "limitaciones": "limits", "restricciones": "restrictions", "redondas": "round", "fondo": "background", "símbolos": "symbols", "negros": "black", "infracción": "traffic offence / violation", "advierten": "(they) warn", "pendiente": "slope", "amarillas": "yellow", "rombo": "diamond (shape)", "informativas": "information (signs)", "identifican": "(they) identify", "vías": "roads", "guían": "(they) guide", "destinos": "destinations", "distancias": "distances", "rectangulares": "rectangular", "transitorias": "temporary (signs)", "cambian": "(they) change", "reglas": "rules", "durante": "during", "color": "color", "líneas": "lines", "marcas": "markings", "pintadas": "painted", "pavimento": "road surface / pavement", "también": "also / too", "reglamentaria": "regulatory (sign)", "prohibición": "prohibition", "restricción": "restriction", "preventiva": "warning (sign)", "temporal": "temporary", "octágono": "octagon", "detenerse": "to stop (come to a halt)", "completo": "complete (por completo = completely)", "mirar": "to look", "lados": "sides", "ceda": "yield / give way (ceda el paso)", "disminuya": "reduce / slow down (command)", "deje": "let / allow (command)", "vehículos": "vehicles", "salarios": "wages", "mínimos": "minimum", "diarios": "daily", "cosas": "things", "diferentes": "different", "obedecen": "(they) are obeyed", "verticales": "vertical", "último": "last", "deténgase": "stop! (command)", "vertical": "vertical", "peatonal": "pedestrian (adj.)", "pisarla": "to step on it", "atención": "attention", "acelere": "speed up (command)", "dentro": "inside", "termine": "finish (command)", "libre": "free / clear", "respetando": "respecting", "salvo": "except / unless", "prohíba": "prohibits (subjunctive)", "precaución": "caution", "igual": "the same / equal", "giro": "turn", "permitido": "allowed", "cediendo": "yielding / giving way", "segmentada": "dashed (line)", "sentido": "direction (of traffic)", "separa": "separates", "carriles": "lanes", "sentidos": "directions", "opuestos": "opposite", "blancas": "white", "separan": "(they) separate", "mismo": "same", "marcan": "(they) mark", "pendientes": "slopes", "intersecciones": "intersections", "pasos": "crossings / steps", "cruzarla": "to cross it", "blanca": "white",
   // Driving & License sentences
   "anotó": "(he/she) wrote down", apaga: "turn off (command)", arrancar: "to start (the car) / pull away",
   "conducción": "driving", curvas: "curves", doble: "double", echar: "to put in / pour",
@@ -5700,45 +5721,57 @@ const DRIVE_QS = [
     why: "ANSV driver manual: do not use high beams within 150 m of oncoming vehicles. When following another car, switch to low beams at about one block (70–90 m)." },
 
   // ---------- Señalización e infraestructura ----------
-  { t: "sen", q: "¿Qué significa la luz amarilla del semáforo?", en: "What does the yellow traffic light mean?",
+  { t: "sen", g: "sen1", q: "¿De qué color son las señales transitorias, como las de una obra en la vía?", en: "What color are temporary signs, like those for roadworks?",
+    o: [["Naranja", "Orange"], ["Amarillo", "Yellow"], ["Azul", "Blue"]],
+    why: "Art. 110: temporary signs (transitorias) can be regulatory, warning or informational, and they are orange. They change the normal rules for a while, e.g. during roadworks." },
+  { t: "sen", g: "sen3", q: "Con el semáforo en rojo, ¿puede girar a la derecha?", en: "At a red light, may you turn right?",
+    o: [["Sí, respetando la prelación del peatón, salvo que una señal lo prohíba", "Yes, giving way to pedestrians, unless a sign prohibits it"], ["No, nunca", "No, never"], ["Solo si un agente de tránsito lo autoriza", "Only if a traffic officer allows it"]],
+    why: "Art. 118: turning right on red is allowed if you respect the pedestrian's priority. Prohibiting it needs its own sign." },
+  { t: "sen", g: "sen4", q: "¿Qué indica una línea segmentada (discontinua) en el centro de la vía?", en: "What does a dashed center line mean?",
+    o: [["Se puede cruzar para adelantar, solo si es seguro", "You may cross it to overtake, only when it is safe"], ["Está prohibido adelantar", "Overtaking is prohibited"], ["La vía es de un solo sentido", "The road is one-way"]],
+    why: "A dashed line may be crossed when it is safe. A continuous center line may not: Art. 73 prohibits overtaking where there is one." },
+  { t: "sen", g: "sen4", q: "¿Hay que obedecer las líneas y marcas pintadas en el pavimento?", en: "Must you obey lines and markings painted on the road?",
+    o: [["Sí, también son señales de tránsito", "Yes, they are traffic signs too"], ["Solo si no hay señales verticales", "Only if there are no vertical signs"], ["No, solo son una guía", "No, they are only a guide"]],
+    why: "Art. 110: road markings are horizontal traffic signs and must be obeyed. If signals disagree, markings rank last (Art. 111)." },
+  { t: "sen", g: "sen3", q: "¿Qué significa la luz amarilla del semáforo?", en: "What does the yellow traffic light mean?",
     o: [["No arrancar ni acelerar: prepararse para detenerse", "Do not start or speed up: get ready to stop"], ["Acelerar para pasar rápido", "Speed up to get through"], ["Seguir sin mirar", "Keep going without looking"]],
     why: "Art. 118: you must not start moving on amber, nor increase your speed during it." },
-  { t: "sen", q: "¿Qué forma tiene la señal de PARE?", en: "What shape is the STOP sign?",
+  { t: "sen", g: "sen2", q: "¿Qué forma tiene la señal de PARE?", en: "What shape is the STOP sign?",
     o: [["Un octágono rojo", "A red octagon"], ["Un triángulo amarillo", "A yellow triangle"], ["Un círculo azul", "A blue circle"]],
     why: "PARE (stop) is always a red octagon, so you can recognize it even from behind." },
-  { t: "sen", q: "Ante una señal de PARE, usted debe:", en: "At a STOP sign, you must:",
+  { t: "sen", g: "sen2", q: "Ante una señal de PARE, usted debe:", en: "At a STOP sign, you must:",
     o: [["Detenerse por completo y luego seguir con cuidado", "Stop completely, then continue carefully"], ["Reducir la velocidad sin detenerse", "Slow down without stopping"], ["Tocar el pito y seguir", "Honk and keep going"]],
     why: "At PARE you must stop completely. Not stopping is infraction D.4, one of the most expensive fines." },
-  { t: "sen", q: "¿Cómo son las señales preventivas?", en: "What do warning signs look like?",
+  { t: "sen", g: "sen1", q: "¿Cómo son las señales preventivas?", en: "What do warning signs look like?",
     o: [["Amarillas, en forma de rombo", "Yellow and diamond-shaped"], ["Rojas y redondas", "Red and round"], ["Verdes y rectangulares", "Green and rectangular"]],
     why: "Warning signs (preventivas) are yellow diamonds with a black symbol: curves, crossings, slopes…" },
-  { t: "sen", q: "¿Qué indican las señales reglamentarias?", en: "What do regulatory signs indicate?",
+  { t: "sen", g: "sen1", q: "¿Qué indican las señales reglamentarias?", en: "What do regulatory signs indicate?",
     o: [["Prohibiciones y obligaciones", "Prohibitions and obligations"], ["Lugares turísticos", "Tourist spots"], ["Distancias a otras ciudades", "Distances to other cities"]],
     why: "Regulatory signs (reglamentarias), mostly round with a red border, are rules you must obey." },
-  { t: "sen", q: "¿Qué indica una señal redonda con borde rojo y un número, por ejemplo 30?", en: "What does a round sign with a red border and a number, e.g. 30, indicate?",
+  { t: "sen", g: "sen1", q: "¿Qué indica una señal redonda con borde rojo y un número, por ejemplo 30?", en: "What does a round sign with a red border and a number, e.g. 30, indicate?",
     o: [["La velocidad máxima permitida", "The maximum speed allowed"], ["La distancia al próximo pueblo", "The distance to the next town"], ["El número de la vía", "The road number"]],
     why: "It is a regulatory sign: the number is the maximum speed in km/h." },
-  { t: "sen", q: "¿Qué significa un triángulo con borde rojo y la punta hacia abajo?", en: "What does a triangle with a red border, pointing down, mean?",
+  { t: "sen", g: "sen2", q: "¿Qué significa un triángulo con borde rojo y la punta hacia abajo?", en: "What does a triangle with a red border, pointing down, mean?",
     o: [["Ceda el paso", "Yield"], ["Pare", "Stop"], ["Prohibido girar", "No turning"]],
     why: "An upside-down triangle with a red border means CEDA EL PASO (yield)." },
-  { t: "sen", q: "¿Qué significa una línea amarilla continua en el centro de la vía?", en: "What does a solid yellow center line mean?",
+  { t: "sen", g: "sen4", q: "¿Qué significa una línea amarilla continua en el centro de la vía?", en: "What does a solid yellow center line mean?",
     o: [["Prohibido adelantar", "No overtaking"], ["Puede adelantar con cuidado", "You may overtake carefully"], ["Zona de parqueo", "Parking zone"]],
     why: "Art. 73: overtaking is prohibited where there is a solid center line; a dashed line allows it when it is safe." },
-  { t: "sen", q: "¿Qué significa un semáforo en rojo intermitente?", en: "What does a flashing red light mean?",
+  { t: "sen", g: "sen3", q: "¿Qué significa un semáforo en rojo intermitente?", en: "What does a flashing red light mean?",
     o: [["Lo mismo que una señal de PARE", "The same as a STOP sign"], ["Que puede seguir sin frenar", "That you can go on without braking"], ["Que el semáforo está dañado y no importa", "That the light is broken and does not matter"]],
     why: "Art. 118: a flashing red light is treated as a PARE sign. Flashing yellow is used on the road that has priority." },
-  { t: "sen", q: "¿Qué significa un semáforo en amarillo intermitente?", en: "What does a flashing yellow light mean?",
+  { t: "sen", g: "sen3", q: "¿Qué significa un semáforo en amarillo intermitente?", en: "What does a flashing yellow light mean?",
     o: [["Su vía tiene prelación, pero debe pasar con precaución", "Your road has priority, but proceed with caution"], ["Debe detenerse por completo", "You must stop completely"], ["Está prohibido seguir", "You may not continue"]],
     why: "Art. 118: flashing yellow is used on roads with priority (go carefully); flashing red, on the roads that cross them (treat as PARE)." },
-  { t: "sen", q: "¿Qué orden prevalece sobre todas las demás señales?", en: "Which instruction ranks above all other signals?",
+  { t: "sen", g: "sen2", q: "¿Qué orden prevalece sobre todas las demás señales?", en: "Which instruction ranks above all other signals?",
     o: [["Las señales y órdenes de un agente de tránsito", "A traffic officer’s signals and orders"], ["Los semáforos", "Traffic lights"], ["Las líneas pintadas en la vía", "Lines painted on the road"]],
     why: "Art. 111: first a traffic officer’s orders, then temporary signs, then traffic lights, then vertical signs, then road markings." },
-  { t: "sen", q: "Una señal transitoria de obra contradice el semáforo. ¿Cuál obedece?", en: "A temporary roadwork sign contradicts the traffic light. Which do you obey?",
+  { t: "sen", g: "sen2", q: "Una señal transitoria de obra contradice el semáforo. ¿Cuál obedece?", en: "A temporary roadwork sign contradicts the traffic light. Which do you obey?",
     o: [["La señal transitoria", "The temporary sign"], ["El semáforo", "The traffic light"], ["La que más le convenga", "Whichever suits you"]],
     why: "Art. 111: temporary signs rank above traffic lights, vertical signs and road markings; only an officer’s orders rank higher." },
-  { t: "sen", q: "¿Puede seguir derecho con el semáforo en rojo si no viene nadie?", en: "May you go straight through a red light if nobody is coming?",
+  { t: "sen", g: "sen3", q: "¿Puede seguir derecho con el semáforo en rojo si no viene nadie?", en: "May you go straight through a red light if nobody is coming?",
     o: [["No: debe detenerse", "No: you must stop"], ["Sí, de noche", "Yes, at night"], ["Sí, si toca el pito", "Yes, if you honk"]],
-    why: "Infraction D.4: not stopping at a red light, a PARE sign or a flashing red light (30 daily minimum wages)." },
+    why: "Art. 131, infraction D.4: not stopping at a red or amber light, a PARE sign or a flashing red light (30 daily minimum wages)." },
 
   // ---------- El vehículo ----------
   { t: "veh", q: "¿Cuál de estos elementos es obligatorio en el equipo de carretera?", en: "Which of these items is required in the roadside kit?",
@@ -5833,6 +5866,74 @@ const DRIVE_QS = [
     why: "ANSV driver manual: if you are being overtaken, cooperate and do not increase your speed." }
 ];
 
+/* ---- Study guide: short lessons per CALE topic, in simple Spanish ----
+   Each lesson: words to learn first (VOCAB words: picture, audio, meaning),
+   the reading ([es, en] paragraphs), key facts ([es, en, source]) and a
+   check made of the DRIVE_QS tagged g: <lesson id>. Facts are checked against
+   Ley 769 de 2002 (Código Nacional de Tránsito); write original text, cite
+   the article. Topics without lessons show as "coming soon". */
+const DRIVE_GUIDE = {
+  sen: [
+    { id: "sen1", es: "Los tipos de señales", en: "Types of signs",
+      words: ["la señal", "el peligro", "la curva", "la carretera"],
+      text: [
+        ["Las señales de tránsito nos dicen cómo usar la vía. Todos los conductores, peatones y ciclistas deben obedecerlas.", "Traffic signs tell us how to use the road. All drivers, pedestrians and cyclists must obey them."],
+        ["Las señales reglamentarias indican prohibiciones, limitaciones y restricciones. Casi todas son redondas, con borde rojo, fondo blanco y símbolos negros. No obedecerlas es una infracción.", "Regulatory signs show prohibitions, limits and restrictions. Most are round, with a red border, a white background and black symbols. Disobeying them is an offence."],
+        ["Las señales preventivas advierten un peligro, por ejemplo una curva, un cruce o una pendiente. Son amarillas, en forma de rombo, con símbolos negros.", "Warning signs warn of a danger, for example a curve, a crossing or a slope. They are yellow diamonds with black symbols."],
+        ["Las señales informativas identifican las vías y guían al conductor: destinos, distancias y servicios. Son rectangulares, casi siempre de fondo azul o verde.", "Information signs identify roads and guide the driver: destinations, distances and services. They are rectangular, usually blue or green."],
+        ["Las señales transitorias cambian las reglas por un tiempo, por ejemplo durante una obra. Son de color naranja.", "Temporary signs change the rules for a while, for example during roadworks. They are orange."],
+        ["Las líneas y marcas pintadas en el pavimento también son señales, y hay que obedecerlas.", "Lines and markings painted on the road are signs too, and must be obeyed."]
+      ],
+      facts: [
+        ["Reglamentaria = una orden: prohibición o restricción (redonda, borde rojo).", "Regulatory = a rule you must obey (round, red border).", "Ley 769 de 2002, art. 110"],
+        ["Preventiva = peligro adelante (rombo amarillo).", "Warning = danger ahead (yellow diamond).", "Ley 769 de 2002, art. 110"],
+        ["Transitoria = cambio temporal, de color naranja.", "Temporary = a temporary change, in orange.", "Ley 769 de 2002, art. 110"]
+      ] },
+    { id: "sen2", es: "PARE, ceda el paso y prelación", en: "Stop, yield and who goes first",
+      words: ["el pare", "el peatón", "el agente", "frenar"],
+      text: [
+        ["La señal de PARE es un octágono rojo. Usted debe detenerse por completo, mirar hacia los dos lados y seguir solo cuando sea seguro.", "The STOP sign is a red octagon. You must stop completely, look both ways and go on only when it is safe."],
+        ["Un triángulo con borde rojo y la punta hacia abajo significa CEDA EL PASO: disminuya la velocidad y deje pasar primero a los vehículos y peatones de la otra vía.", "A triangle with a red border pointing down means YIELD: slow down and let the vehicles and pedestrians on the other road go first."],
+        ["No detenerse ante un semáforo en rojo o en amarillo, una señal de PARE o un rojo intermitente es la infracción D.4. La multa es de treinta salarios mínimos diarios.", "Not stopping at a red or amber light, a STOP sign or a flashing red light is offence D.4. The fine is thirty minimum daily wages."],
+        ["¿Qué pasa si dos señales dicen cosas diferentes? Se obedecen en este orden: primero el agente de tránsito, después las señales transitorias, después el semáforo, después las señales verticales y por último las marcas en el pavimento.", "What if two signals say different things? Obey them in this order: first the traffic officer, then temporary signs, then the traffic light, then vertical signs, and last the road markings."]
+      ],
+      facts: [
+        ["PARE = octágono rojo: deténgase por completo.", "STOP = red octagon: come to a full stop.", ""],
+        ["Orden: agente → transitoria → semáforo → señal vertical → pavimento.", "Order: officer → temporary sign → traffic light → vertical sign → road markings.", "Ley 769 de 2002, art. 111"],
+        ["D.4 = no parar en rojo, en amarillo, en PARE o en rojo intermitente: 30 salarios mínimos diarios.", "D.4 = not stopping at red, amber, STOP or flashing red: 30 minimum daily wages.", "Ley 769 de 2002, art. 131 (Ley 2435 de 2024)"]
+      ] },
+    { id: "sen3", es: "El semáforo", en: "Traffic lights",
+      words: ["el semáforo", "el peatón", "acelerar", "el cruce"],
+      text: [
+        ["Rojo: deténgase antes de la línea del paso peatonal, sin pisarla. Si no hay línea, deténgase a dos metros del semáforo.", "Red: stop before the pedestrian crossing line, without touching it. If there is no line, stop two metres from the light."],
+        ["Amarillo: atención, la luz va a cambiar. No arranque, no acelere y no entre a la intersección en amarillo. Si ya está dentro, termine de cruzar.", "Amber: attention, the light is about to change. Don't start, don't speed up and don't enter the intersection on amber. If you are already in it, finish crossing."],
+        ["Verde: vía libre. Puede seguir.", "Green: the way is clear. You may go."],
+        ["Con la luz en rojo sí se puede girar a la derecha, respetando la prelación del peatón, salvo que una señal lo prohíba.", "On red you may turn right, giving way to pedestrians, unless a sign prohibits it."],
+        ["Amarillo intermitente: su vía tiene prelación, pero pase con precaución. Rojo intermitente: es igual a una señal de PARE.", "Flashing amber: your road has priority, but go carefully. Flashing red: the same as a STOP sign."]
+      ],
+      facts: [
+        ["Rojo intermitente = PARE.", "Flashing red = STOP.", "Ley 769 de 2002, art. 118"],
+        ["Giro a la derecha en rojo: permitido, cediendo el paso al peatón, salvo una señal que lo prohíba.", "Right turn on red: allowed, yielding to pedestrians, unless a sign prohibits it.", "Ley 769 de 2002, art. 118"],
+        ["En amarillo: no arranque, no acelere, no entre al cruce.", "On amber: don't start, don't speed up, don't enter the junction.", "Ley 769 de 2002, art. 118"]
+      ] },
+    { id: "sen4", es: "Las líneas en la vía", en: "Lines on the road",
+      words: ["el carril", "adelantar", "la carretera", "la curva"],
+      text: [
+        ["Las líneas pintadas en la vía son señales de tránsito, y hay que obedecerlas.", "Lines painted on the road are traffic signs, and must be obeyed."],
+        ["Una línea continua no se debe cruzar. En el centro de la vía, significa que está prohibido adelantar.", "A continuous line must not be crossed. In the centre of the road, it means overtaking is prohibited."],
+        ["Una línea segmentada sí se puede cruzar, por ejemplo para adelantar o cambiar de carril, pero solo cuando es seguro.", "A dashed line may be crossed, for example to overtake or change lanes, but only when it is safe."],
+        ["En las vías de doble sentido, la línea del centro es amarilla: separa los carriles que van en sentidos opuestos. Las líneas blancas separan carriles del mismo sentido y marcan el borde de la vía.", "On two-way roads the centre line is yellow: it separates lanes going in opposite directions. White lines separate lanes going the same way and mark the edge of the road."],
+        ["También está prohibido adelantar en curvas, en pendientes, en intersecciones, cerca de los pasos de peatones y por la derecha de otro vehículo.", "Overtaking is also prohibited on curves, on slopes, at intersections, near pedestrian crossings and on the right of another vehicle."]
+      ],
+      facts: [
+        ["Línea continua en el centro = prohibido adelantar.", "Continuous centre line = no overtaking.", "Ley 769 de 2002, art. 73"],
+        ["Línea segmentada = puede cruzarla si es seguro.", "Dashed line = you may cross it when safe.", "Manual de Señalización Vial"],
+        ["Amarilla = sentidos opuestos; blanca = mismo sentido.", "Yellow = opposite directions; white = same direction.", "Manual de Señalización Vial"]
+      ] }
+  ]
+};
+const DRIVE_GUIDE_KEY = "aventura_drive_guide";
+
 let drv = {};
 let driveEn = false;            // English shown? Kept for the session.
 let drivePracticeTopic = "all"; // Practice topic chip
@@ -5901,21 +6002,95 @@ function renderDriveReadiness() {
     row.onclick = go;
     row.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
   });
+  const gl = driveLessons(), gp = gl.filter(l => driveGuideState(l.id).passed).length;
+  $("driveGuideInfo").textContent = "Learn the rules in easy Spanish · " + gp + "/" + gl.length + " lessons passed";
   const m = driveMistakes().length;
   $("driveMistakesBtn").classList.toggle("hidden", !m);
   $("driveMistakesInfo").textContent = m + (m === 1 ? " question" : " questions") + " you got wrong last time";
 }
+/* Show one of the driving screen's views (start, guide, play, end). */
+const DRIVE_VIEWS = ["driveStart", "driveGuide", "drivePlay", "driveEnd"];
+function driveView(v) { DRIVE_VIEWS.forEach(id => $(id).classList.toggle("hidden", id !== v)); window.scrollTo(0, 0); }
 function openDrive() {
   stopDriveTimer();
   renderDriveTopics();
   renderDriveReadiness();
-  $("driveStart").classList.remove("hidden");
-  $("drivePlay").classList.add("hidden");
-  $("driveEnd").classList.add("hidden");
+  driveView("driveStart");
   show("drive");
 }
-function startDrive(exam, only) {
+
+/* ---- Study guide views ---- */
+function driveLessons() { return Object.keys(DRIVE_GUIDE).reduce((a, t) => a.concat(DRIVE_GUIDE[t]), []); }
+function driveLesson(id) { return driveLessons().find(l => l.id === id) || null; }
+function driveLessonQs(id) { return DRIVE_QS.filter(q => q.g === id); }
+function driveGuideState(id) { return lsGetJSON(DRIVE_GUIDE_KEY, {})[id] || {}; }
+function driveGuideMark(id, patch) {
+  const all = lsGetJSON(DRIVE_GUIDE_KEY, {});
+  all[id] = Object.assign({}, all[id], patch);
+  lsSetJSON(DRIVE_GUIDE_KEY, all);
+}
+function driveLessonBadge(id) { const st = driveGuideState(id); return st.passed ? "✅" : st.read ? "👀" : "○"; }
+function openDriveGuide() {
+  stopSpeaking();
+  const el = $("driveGuide");
+  el.dataset.view = "list"; el.dataset.lesson = "";
+  el.innerHTML = "<p class='section-title'>📘 Study guide</p>" +
+    "<p class='sc-intro'>Learn the rules in easy Spanish: the words first, a short reading, the key facts, then a quick check.</p>" +
+    DRIVE_TOPICS.map(t => {
+      const ls = DRIVE_GUIDE[t[0]];
+      return "<div class='coach-tile' style='margin-top:10px;'><b>" + escapeHtml(t[1]) + "</b> <span style='color:var(--muted);font-size:.85rem;'>" + escapeHtml(t[2]) + "</span>" +
+        (ls ? ls.map((l, i) => "<button class='drv-lesson-row' data-lesson='" + l.id + "'><span aria-hidden='true'>" + driveLessonBadge(l.id) + "</span><span>" +
+          (i + 1) + ". " + escapeHtml(l.es) + "<small>" + escapeHtml(l.en) + "</small></span></button>").join("")
+          : "<div class='ai-hint' style='margin-top:6px;'>Coming soon</div>") + "</div>";
+    }).join("") +
+    "<p class='ai-hint' style='margin-top:12px;'>✅ check passed · 👀 read · ○ not started. Written for this app from Ley 769 de 2002 (Código Nacional de Tránsito) and the Manual de Señalización Vial; not official exam material.</p>";
+  driveView("driveGuide");
+}
+function openDriveLesson(id) {
+  const L = driveLesson(id); if (!L) return;
+  stopSpeaking();
+  const topic = Object.keys(DRIVE_GUIDE).find(t => DRIVE_GUIDE[t].indexOf(L) >= 0);
+  const list = DRIVE_GUIDE[topic], idx = list.indexOf(L), next = list[idx + 1];
+  const st = driveGuideState(id);
+  driveGuideMark(id, { read: Date.now() });
+  const el = $("driveGuide");
+  el.dataset.view = "lesson"; el.dataset.lesson = id;
+  const nq = driveLessonQs(id).length;
+  el.innerHTML = "<p class='prompt-label' style='margin-top:4px;'>" + escapeHtml(driveTopicName(topic)) + " · Lección " + (idx + 1) + " de " + list.length + "</p>" +
+    "<p class='section-title' style='margin:4px 0 2px;'>" + escapeHtml(L.es) + "</p>" +
+    "<p class='sc-intro' style='margin:0;'>" + escapeHtml(L.en) + (st.passed ? " · ✅ passed" : "") + "</p>" +
+    "<p class='drv-g-h'>1 · Palabras <span style='text-transform:none;font-weight:600;color:var(--muted);'>(tap to hear)</span></p>" +
+    "<div class='drv-words'>" + L.words.map(w => {
+      const c = CARDS.find(x => x.es === w);
+      return "<button class='drv-word' data-say='" + escapeHtml(w) + "'><span class='drv-word-e' aria-hidden='true'>" + emojiFor(w) + "</span><b>" + escapeHtml(w) + "</b><small>" + escapeHtml(c ? c.en : (glossFor(w) || "")) + "</small></button>";
+    }).join("") + "</div>" +
+    "<p class='drv-g-h'>2 · Lea <span style='text-transform:none;font-weight:600;color:var(--muted);'>(tap a line to hear it · long-press a word)</span></p>" +
+    "<div class='drv-g-tools'><button class='back-link' data-en-toggle></button><button class='back-link' data-say-all>🔊 Read it all</button></div>" +
+    "<div id='driveLessonText'></div>" +
+    "<p class='drv-g-h'>3 · Para recordar</p>" +
+    L.facts.map(f => "<div class='drv-fact'><b>" + escapeHtml(f[0]) + "</b><div class='g-en'>" + escapeHtml(f[1]) + "</div>" +
+      (f[2] ? "<small>📜 " + escapeHtml(f[2]) + "</small>" : "") + "</div>").join("") +
+    "<p class='drv-g-h'>4 · Compruebe</p>" +
+    "<button class='btn primary center' data-lesson-check='" + id + "'><span>✅ Check yourself<small>" + nq + " questions · 80% to pass</small></span></button>" +
+    (next ? "<button class='btn center' data-lesson='" + next.id + "'><span>Next lesson →<small>" + escapeHtml(next.es) + "</small></span></button>" : "");
+  const box = $("driveLessonText");
+  L.text.forEach(p => {
+    const div = document.createElement("div");
+    div.className = "drv-par";
+    const es = document.createElement("div");
+    renderLookupSentence(es, p[0], { es: p[0], en: p[1] });
+    const en = document.createElement("div");
+    en.className = "g-en"; en.textContent = p[1];
+    div.appendChild(es); div.appendChild(en);
+    div.onclick = () => speak(p[0]);
+    box.appendChild(div);
+  });
+  driveView("driveGuide");
+  driveApplyEn();
+}
+function startDrive(exam, only, lesson) {
   stopDriveTimer();
+  stopSpeaking();
   if (only && !only.length) only = null;
   let qs;
   if (exam) {
@@ -5925,11 +6100,9 @@ function startDrive(exam, only) {
   } else {
     qs = pickByProgress(only || (drivePracticeTopic === "all" ? DRIVE_QS : driveBank(drivePracticeTopic)), DRIVE_PRACTICE_N, driveKey);
   }
-  drv = { exam: exam, mistakes: !!only, pool: qs.map(driveItem), i: 0, score: 0, answers: [] };
+  drv = { exam: exam, mistakes: !!only && !lesson, lesson: lesson || null, pool: qs.map(driveItem), i: 0, score: 0, answers: [] };
   drv.total = drv.pool.length;
-  $("driveStart").classList.add("hidden");
-  $("driveEnd").classList.add("hidden");
-  $("drivePlay").classList.remove("hidden");
+  driveView("drivePlay");
   $("driveClock").classList.toggle("hidden", !exam);
   $("driveScorePill").classList.toggle("hidden", exam);
   if (exam) { drv.deadline = Date.now() + DRIVE_EXAM_MIN * 60000; driveTick(); drv.timer = setInterval(driveTick, 1000); }
@@ -5954,8 +6127,8 @@ function driveShowQ(q) {
 }
 function driveApplyEn() {
   $("driveQEn").classList.toggle("hidden", !driveEn);
-  $("driveOptions").querySelectorAll(".drv-en").forEach(e => e.classList.toggle("hidden", !driveEn));
-  $("driveEnBtn").textContent = driveEn ? "🇬🇧 Hide English" : "🇬🇧 Show English";
+  $("drive").querySelectorAll(".drv-en, .g-en").forEach(e => e.classList.toggle("hidden", !driveEn));
+  $("drive").querySelectorAll("[data-en-toggle]").forEach(b => { b.textContent = driveEn ? "🇬🇧 Hide English" : "🇬🇧 Show English"; });
 }
 function nextDrive() {
   if (drv.i >= drv.total) return endDrive(false);
@@ -6029,7 +6202,9 @@ function driveExplain(q) {
   const head = q.t === "att"
     ? "<b>Safe answer: " + (q.good === "agree" ? "De acuerdo / Muy de acuerdo" : "En desacuerdo / Muy en desacuerdo") + "</b>"
     : "<b>" + escapeHtml(q.o[0][0]) + "</b> — " + escapeHtml(q.o[0][1]);
-  return head + "<br><span style='opacity:.85;'>" + escapeHtml(q.why) + "</span>";
+  const L = q.g ? driveLesson(q.g) : null;
+  return head + "<br><span style='opacity:.85;'>" + escapeHtml(q.why) + "</span>" +
+    (L ? "<br><button class='back-link' data-lesson='" + L.id + "'>📘 Read about this: " + escapeHtml(L.es) + "</button>" : "");
 }
 /* "x/y" score for a subset of answers. */
 function driveTally(list) { return { ok: list.filter(a => a.ok).length, n: list.length }; }
@@ -6063,11 +6238,21 @@ function endDrive(timeUp) {
       "<div style='margin-top:6px;color:var(--bad);'>✗ " + (a.choice ? escapeHtml(a.choice) : "(no answer)") + "</div>" +
       "<div style='margin-top:4px;'>✓ " + driveExplain(a.item.q) + "</div></div>").join("");
   }
-  const wasExam = drv.exam, wasMistakes = drv.mistakes, passed = passK && passA;
+  const wasExam = drv.exam, wasMistakes = drv.mistakes, lesson = drv.lesson, passed = passK && passA;
   if (wasExam) {
     const h = lsGetJSON(DRIVE_EXAMS_KEY, []);
     h.push({ at: Date.now(), k: know.ok, kn: know.n, a: att.ok, an: att.n, pass: passed, timeUp: !!timeUp });
     lsSetJSON(DRIVE_EXAMS_KEY, h.slice(-20));
+  }
+  if (lesson) {
+    const L = driveLesson(lesson), ok = drv.total && drv.score / drv.total >= DRIVE_PASS, st = driveGuideState(lesson);
+    driveGuideMark(lesson, { passed: !!(st.passed || ok), best: Math.max(st.best || 0, drv.score / (drv.total || 1)) });
+    const list = DRIVE_GUIDE[Object.keys(DRIVE_GUIDE).find(t => DRIVE_GUIDE[t].indexOf(L) >= 0)], next = list[list.indexOf(L) + 1];
+    const nextBtn = ok && next ? "<button class='btn brand center' data-lesson='" + next.id + "'><span>Next lesson →<small>" + escapeHtml(next.es) + "</small></span></button>" : "";
+    return endScreen("driveEnd", { icon: ok ? "✅" : "📘", title: escapeHtml(L.es), score: drv.score, total: drv.total,
+      msg: ok ? "✅ Lesson passed" : "Not yet: reread the lesson and try again (80% to pass)",
+      extraHtml: nextBtn + html, againLabel: "🔁 Check again", onAgain: () => startDrive(false, driveLessonQs(lesson), lesson),
+      doneLabel: "📘 Study guide", onDone: openDriveGuide, party: ok });
   }
   endScreen("driveEnd", { icon: wasExam ? (passed ? "🏅" : "📝") : "🚗", title: (wasExam ? "Mock exam" : "Practice") + " complete",
     score: drv.score, total: drv.total, msg: wasExam ? (passed ? "✅ ¡Aprobado!" : "❌ No aprobado") : undefined,
@@ -7613,7 +7798,8 @@ const SUB_BACK = {
   songs: () => !$("songsList").classList.contains("hidden") ? false : (songStop(), songClearVideo(), openSongs(), true),
   drive: () => {
     if (!$("driveStart").classList.contains("hidden")) return false;
-    const leave = () => { stopDriveTimer(); openDrive(); };
+    if (!$("driveGuide").classList.contains("hidden")) { stopSpeaking(); if ($("driveGuide").dataset.view === "lesson") openDriveGuide(); else openDrive(); return true; }
+    const leave = () => { stopDriveTimer(); if (drv.lesson) openDriveLesson(drv.lesson); else openDrive(); };
     if (drv.exam && !drv.ended && drv.answers.length) {
       confirmSheet({ title: "Leave the mock exam?", body: "Your answers so far will be lost.", okLabel: "Leave", danger: true }).then(ok => { if (ok) leave(); });
     } else leave();
@@ -8966,9 +9152,21 @@ $("openDriveBtn").onclick = openDrive;
 $("driveExamBtn").onclick = () => startDrive(true);
 $("drivePracticeBtn").onclick = () => startDrive(false);
 $("driveMistakesBtn").onclick = () => startDrive(false, driveMistakes());
-$("driveEnBtn").onclick = () => { driveEn = !driveEn; driveApplyEn(); };
+$("driveGuideBtn").onclick = openDriveGuide;
+/* One click handler for the driving screen's data-* controls (study guide,
+   "Read about this" links in explanations, English toggle, tap to hear). */
+$("drive").addEventListener("click", e => {
+  const t = e.target.closest("[data-lesson],[data-lesson-check],[data-guide],[data-en-toggle],[data-say],[data-say-all]");
+  if (!t) return;
+  if (t.dataset.lesson) openDriveLesson(t.dataset.lesson);
+  else if (t.dataset.lessonCheck) startDrive(false, driveLessonQs(t.dataset.lessonCheck), t.dataset.lessonCheck);
+  else if (t.hasAttribute("data-guide")) openDriveGuide();
+  else if (t.hasAttribute("data-en-toggle")) { driveEn = !driveEn; driveApplyEn(); }
+  else if (t.dataset.say) speak(t.dataset.say);
+  else if (t.hasAttribute("data-say-all")) { const L = driveLesson($("driveGuide").dataset.lesson); if (L) speak(L.text.map(p => p[0]).join(" ")); }
+});
 $("driveBack").onclick = () => revBack(driveRev);
-$("driveQuitBtn").onclick = goHome;
+$("driveQuitBtn").onclick = appBack;   // up one level: lesson -> guide -> start -> Practice
 $("driveCard").onclick = (e) => { if (e.target.closest("button")) return; if (drv.shown) speak(drv.shown.q); };
 $("openWordleBtn").onclick = openWordle;
 $("wordleAgain").onclick = openWordle;
