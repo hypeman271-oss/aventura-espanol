@@ -7069,6 +7069,7 @@ function scResolve(ok, saidText, score) {
   const cur = sc.turns[sc.i];
   if (!cur || sc.resolving) return;   // ignore rapid double-taps and end-of-conversation
   sc.resolving = true;
+  hideKeyboard(); // a typed reply: the box is redrawn next, which would leave the keyboard up
   if (ok) sc.score++;
   const said = (saidText || "").trim();
   const differs = said && normalize(said) !== normalize(cur.es);
@@ -8737,10 +8738,18 @@ document.addEventListener("focusout", () => setTimeout(syncTyping, 0));
 document.addEventListener("mousedown", e => {
   if (isTextBox(document.activeElement) && e.target.closest && e.target.closest("button")) e.preventDefault();
 });
-/* Close the phone keyboard: blur whichever text box has focus. */
+/* Close the phone keyboard: blur whichever text box has focus. Making the box
+   read-only first tells Android at once that nothing is editable, so the
+   keyboard closes even when a blur alone is ignored (e.g. Enter pressed while
+   the Samsung keyboard is still finishing a word). */
 function hideKeyboard() {
   const a = document.activeElement;
-  if (isTextBox(a)) a.blur();
+  if (isTextBox(a)) {
+    const wasRO = a.readOnly;
+    a.readOnly = true;
+    a.blur();
+    if (!wasRO) setTimeout(() => { a.readOnly = false; }, 0);
+  }
   document.body.classList.remove("typing");
 }
 /* Lock an answered text box. Close the keyboard FIRST: disabling a focused
