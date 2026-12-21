@@ -56,6 +56,12 @@ consolidate it as part of the change.
   `confetti()` - all respect Silent mode / reduced motion.
 - **Are-you-sure:** `confirmSheet({ title, body?, okLabel?, danger? })` ->
   Promise<boolean>. Never use the browser's `confirm()`.
+- **Phone keyboard:** `hideKeyboard()` is the only way to close it (the only
+  `.blur()` in the app; it makes the box read-only for an instant so Android
+  really drops the keyboard). `lessonFeedback`, `lockTextBox`, `show()` and
+  `scResolve` call it; any new typed answer must reach it through one of those
+  or call it directly. Never blur, disable or redraw a focused box first -
+  Android then keeps the keyboard up with nothing focused.
 - **Clipboard:** `copyText(txt, view, okMsg, say)` to copy; `readClipboard()`
   to read (native Clipboard plugin in the Android app, web API elsewhere;
   `null` if blocked). Never call `navigator.clipboard` directly.
