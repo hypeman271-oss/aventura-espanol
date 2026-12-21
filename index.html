@@ -1931,7 +1931,7 @@ const VOCAB = {
     ["la curva","curve","↪️"],["el hueco","pothole (Col.)","🕳️"],["el camión","truck","🚚"],
     ["el retrovisor","rearview mirror","🪞"],["la batería","battery","🔋"],["el aceite","oil","🛢️"],
     ["el baúl","trunk (Col.)","🚗🧳"],["el parqueadero","parking lot (Col.)","🅿️🚗"],["la licencia","driver's license","🪪"],
-    ["adelantar","to overtake / pass","⏩"],["las luces","lights","💡"],["la direccional","turn signal","💡↪️"],["la ambulancia","ambulance","🚑"],["la distancia","distance","📏"],["la zona escolar","school zone","🎒🚸"],["el alcohol","alcohol","🍺"],["descansar","to rest","😴"],["el chaleco","vest","🦺"],["la niebla","fog","🌫️"],["el bus","bus","🚌"]
+    ["adelantar","to overtake / pass","⏩"],["las luces","lights","💡"],["la direccional","turn signal","💡↪️"],["la ambulancia","ambulance","🚑"],["la distancia","distance","📏"],["la zona escolar","school zone","🎒🚸"],["el alcohol","alcohol","🍺"],["descansar","to rest","😴"],["el chaleco","vest","🦺"],["la niebla","fog","🌫️"],["el extintor","fire extinguisher","🧯"],["el botiquín","first-aid kit","🧰🩹"],["el bus","bus","🚌"]
   ],
   "Surgery & Recovery 🤕": [
     ["el quiste","cyst","🔴"],["el bulto","lump","⛰️"],["la nuca","nape (back of head)","🙇"],
@@ -2439,6 +2439,8 @@ const SENTENCES = {
   "Driving & License 🚗||descansar": ["En un viaje largo, pare para ___.", "descansar", "On a long trip, stop to rest."],
   "Driving & License 🚗||el chaleco": ["De noche, el motociclista usa un ___ reflectivo.", "chaleco", "At night the motorcyclist wears a reflective vest."],
   "Driving & License 🚗||la niebla": ["Con ___, use las luces medias.", "niebla", "In fog, use low beams."],
+  "Driving & License 🚗||el extintor": ["El ___ va en el carro, por si hay fuego.", "extintor", "The extinguisher goes in the car, in case of fire."],
+  "Driving & License 🚗||el botiquín": ["El ___ tiene vendas y curitas.", "botiquín", "The first-aid kit has bandages and plasters."],
   "Driving & License 🚗||el SOAT": ["El ___ vence en marzo.", "SOAT", "The SOAT insurance expires in March."],
   "Driving & License 🚗||el pare": ["Hay que parar en el ___.", "pare", "You have to stop at the stop sign."],
   "Driving & License 🚗||el peatón": ["El ___ tiene prioridad en la cebra.", "peatón", "The pedestrian has priority at the crosswalk."],
@@ -2623,6 +2625,8 @@ const synonymNote = (said, target) =>
 /* Common non-vocabulary words that appear across the example sentences, so
    long-press word lookup works offline for function words and verbs too. */
 const WORD_GLOSS = {
+  // Driving study guide (El vehículo)
+  "andar": "to go / run (a vehicle)", "perfecto": "perfect", "estado": "condition / state", "suspensión": "suspension", "escape": "exhaust", "vidrios": "windows / glass", "carrocería": "bodywork", "gases": "(exhaust) gases", "revise": "check (command)", "milímetros": "millimeters", "agarra": "grips", "ideal": "ideal", "prevenir": "to prevent", "prohibidas": "prohibited", "cornetas": "air horns", "ningún": "no / not any", "cruceta": "lug wrench (Col.)", "triángulos": "triangles", "reflectivos": "reflective", "herramientas": "tools", "repuesto": "spare (llanta de repuesto = spare tire)", "linterna": "flashlight", "bloquear": "to block / lock", "cambia": "(you) change", "vara": "breaks down (vararse, Col.)", "fuera": "outside / off", "remolquen": "(they) tow (subjunctive)", "varado": "broken down (Col.)", "testigos": "warning lights (Col.) / witnesses", "avisan": "(they) warn", "apague": "turn off (command)", "vuelva": "(do) again (no lo vuelva a prender = don't start it again)", "repararlo": "to repair it", "quemarlo": "to burn you", "cargando": "charging", "correa": "belt (engine)", "rota": "broken", "alternador": "alternator", "apagado": "off / switched off", "bombee": "pump (command)", "pedal": "pedal", "varias": "several", "funciona": "works", "suba": "raise / pull up (command)", "suavidad": "gentleness (con suavidad = gently)", "cambie": "change / shift (command)", "cambios": "gears", "bajos": "low", "busque": "look for (command)", "sostenga": "hold (command)", "firme": "firm(ly)", "siga": "keep going (command)", "suelte": "let go of (command)", "acelerador": "accelerator", "frene": "brake (command)", "salga": "get out / leave (command)", "evita": "prevents", "ruedas": "wheels", "bloqueen": "lock (subjunctive)", "girando": "turning / steering", "reemplaza": "replaces", "junto": "together", "hacerle": "to do (to) you", "bloquean": "(they) lock", "ponerle": "to put on (it)", "sirenas": "sirens", "autoridades": "authorities", "pegadas": "stuck / right next to", "encima": "on top", "techo": "roof", "varó": "broke down (Col.)", "remolcarlo": "to tow it", "reparar": "to repair", "allí": "there", "gps": "GPS", "portátil": "portable", "parabrisas": "windshield", "aire": "air (aire acondicionado = air conditioning)", "acondicionado": "conditioned", "inspección": "inspection", "curso": "course", "tipo": "type / kind", "vista": "sight / eyes", "saludar": "to greet", "amigos": "friends", "apagar": "to turn off", "ventilador": "fan", "enfríe": "cools (subjunctive)", "poder": "to be able to", "gaste": "uses / spends (subjunctive)", "automáticamente": "automatically", "bombear": "to pump", "soltar": "to let go of", "sostener": "to hold", "bruscamente": "sharply / suddenly", "tanque": "tank", "fuego": "fire", "vendas": "bandages", "curitas": "plasters / band-aids (Col.)",
   // Driving: words in the Señalización check questions
   "→": "then (in this order)", "autoriza": "authorizes", "discontinua": "broken / dashed (line)", "obedecer": "to obey", "prepararse": "to get ready", "círculo": "circle", "luego": "then / later", "tocar": "to touch", "rojas": "red", "verdes": "green", "obligaciones": "obligations", "lugares": "places", "turísticos": "tourist (adj.)", "otras": "other", "ciudades": "cities", "permitida": "allowed", "próximo": "next / nearby", "pueblo": "town", "dañado": "broken / damaged", "importa": "matters", "órdenes": "orders", "semáforos": "traffic lights", "convenga": "suits (subjunctive)",
   // Driving study guide (Movilidad segura)
@@ -5810,58 +5814,67 @@ const DRIVE_QS = [
     why: "Art. 131, infraction D.4: not stopping at a red or amber light, a PARE sign or a flashing red light (30 daily minimum wages)." },
 
   // ---------- El vehículo ----------
-  { t: "veh", q: "¿Cuál de estos elementos es obligatorio en el equipo de carretera?", en: "Which of these items is required in the roadside kit?",
+  { t: "veh", g: "veh1", q: "¿Puede ponerle una sirena a su carro particular?", en: "May you fit a siren to your private car?",
+    o: [["No: las sirenas son para vehículos de emergencia y autoridades", "No: sirens are for emergency vehicles and the authorities"], ["Sí, si la usa poco", "Yes, if you use it rarely"], ["Sí, solo en carretera", "Yes, only on the highway"]],
+    why: "Art. 104: sirens and flashing or high-intensity lights are reserved for fire, ambulance, rescue, police, military and traffic authorities; sirens are prohibited in private vehicles." },
+  { t: "veh", g: "veh2", q: "Se vara en una carretera. ¿Dónde pone las señales de peligro?", en: "You break down on a highway. Where do you place the warning signs?",
+    o: [["Entre 50 y 100 metros adelante y atrás del vehículo", "Between 50 and 100 m in front of and behind the vehicle"], ["Pegadas al carro", "Right next to the car"], ["Solo una, encima del techo", "Just one, on the roof"]],
+    why: "Art. 79: outside the city, park on the right off the travelled lanes and place warning signs between 50 and 100 m ahead of and behind the vehicle." },
+  { t: "veh", g: "veh2", q: "Su carro se varó donde está prohibido parquear. ¿Cuánto tiempo puede quedarse?", en: "Your car broke down where parking is prohibited. How long may it stay?",
+    o: [["Solo lo necesario para remolcarlo, máximo 30 minutos", "Only as long as needed to tow it, 30 minutes at most"], ["Todo el día, si pone los triángulos", "All day, if you put out the triangles"], ["Hasta que lo pueda reparar allí mismo", "Until you can repair it right there"]],
+    why: "Art. 79: in a no-parking zone a broken-down vehicle may stay only as long as needed to tow it, no more than 30 minutes. Repairs on public roads are allowed only in emergencies." },
+  { t: "veh", g: "veh2", q: "¿Cuál de estos elementos es obligatorio en el equipo de carretera?", en: "Which of these items is required in the roadside kit?",
     o: [["Un extintor", "A fire extinguisher"], ["Un GPS", "A GPS"], ["Una nevera portátil", "A portable cooler"]],
     why: "Art. 30: a jack, a lug wrench (cruceta), two reflective triangles, a first-aid kit, a fire extinguisher, two wheel chocks, basic tools, a spare tire and a flashlight." },
-  { t: "veh", q: "¿Cuántas señales triangulares reflectivas debe llevar en el carro?", en: "How many reflective warning triangles must you carry?",
+  { t: "veh", g: "veh2", q: "¿Cuántas señales triangulares reflectivas debe llevar en el carro?", en: "How many reflective warning triangles must you carry?",
     o: [["Dos", "Two"], ["Una", "One"], ["Ninguna", "None"]],
     why: "Art. 30: the roadside kit includes two reflective triangle signs (or flashing yellow lamps)." },
-  { t: "veh", q: "¿Para qué sirven los tacos del equipo de carretera?", en: "What are the chocks in the roadside kit for?",
+  { t: "veh", g: "veh2", q: "¿Para qué sirven los tacos del equipo de carretera?", en: "What are the chocks in the roadside kit for?",
     o: [["Para bloquear las llantas y que el carro no se mueva", "To block the wheels so the car does not move"], ["Para limpiar el parabrisas", "To clean the windshield"], ["Para medir el aceite", "To check the oil"]],
     why: "Art. 30 requires two chocks (tacos) to block the vehicle, for example when changing a tire on a slope." },
-  { t: "veh", q: "Según el código, ¿qué sistemas deben funcionar perfectamente en su vehículo?", en: "According to the code, which systems must work perfectly in your vehicle?",
+  { t: "veh", g: "veh1", q: "Según el código, ¿qué sistemas deben funcionar perfectamente en su vehículo?", en: "According to the code, which systems must work perfectly in your vehicle?",
     o: [["Frenos, dirección, suspensión, luces y pito", "Brakes, steering, suspension, lights and horn"], ["Solo el aire acondicionado", "Only the air conditioning"], ["La radio y el GPS", "The radio and the GPS"]],
     why: "Art. 28: brakes, steering, suspension, visual and audible signals and exhaust must work perfectly; tires, windows and mirrors must be in good condition." },
-  { t: "veh", q: "¿Qué es la revisión técnico-mecánica?", en: "What is the técnico-mecánica inspection?",
+  { t: "veh", g: "veh1", q: "¿Qué es la revisión técnico-mecánica?", en: "What is the técnico-mecánica inspection?",
     o: [["Una inspección del estado del vehículo", "An inspection of the vehicle’s condition"], ["Un curso de manejo", "A driving course"], ["El pago del peaje", "Paying the toll"]],
     why: "Art. 51: it checks the body, emissions, mechanical and electrical systems, lights, brakes, tires and safety elements. Skipping it is infraction C.35 and the vehicle is immobilized." },
   { t: "veh", g: "norm4", q: "Un carro particular nuevo, ¿cuándo hace su primera revisión técnico-mecánica?", en: "When does a new private car get its first técnico-mecánica?",
     o: [["A los 5 años de matriculado", "5 years after registration"], ["Al mes de comprarlo", "One month after buying it"], ["Nunca", "Never"]],
     why: "Under current rules (Ley 2294 de 2023), new private cars have their first inspection at 5 years; new motorcycles at 2 years. After that it is periodic." },
-  { t: "veh", q: "¿Qué es el SOAT?", en: "What is SOAT?",
+  { t: "veh", g: "norm4", q: "¿Qué es el SOAT?", en: "What is SOAT?",
     o: [["El seguro obligatorio para accidentes de tránsito", "Mandatory traffic-accident insurance"], ["Un tipo de multa", "A kind of fine"], ["El examen de la vista", "The eye exam"]],
     why: "Art. 42: every vehicle must have valid SOAT. Driving without it is infraction D.2 and the vehicle is immobilized." },
-  { t: "veh", q: "¿Cuándo se puede usar el pito?", en: "When may you use the horn?",
+  { t: "veh", g: "veh1", q: "¿Cuándo se puede usar el pito?", en: "When may you use the horn?",
     o: [["Solo para prevenir accidentes o en emergencias", "Only to prevent accidents or in emergencies"], ["Para saludar a los amigos", "To greet friends"], ["Para que el carro de adelante arranque", "To make the car ahead move"]],
     why: "Art. 104: the horn may be used only to prevent accidents and in emergencies; loud air horns (cornetas) are banned in urban areas." },
   { t: "veh", g: "mov2", q: "En moto, ¿cuándo deben ir encendidas las luces?", en: "On a motorcycle, when must the lights be on?",
     o: [["Siempre, de día y de noche", "Always, day and night"], ["Solo de noche", "Only at night"], ["Solo con lluvia", "Only in the rain"]],
     why: "Art. 96: motorcycles must ride with front and rear lights on at all times." },
-  { t: "veh", q: "Se enciende la luz roja de presión de aceite en el tablero. ¿Qué hace?", en: "The red oil-pressure warning light comes on. What do you do?",
+  { t: "veh", g: "veh3", q: "Se enciende la luz roja de presión de aceite en el tablero. ¿Qué hace?", en: "The red oil-pressure warning light comes on. What do you do?",
     o: [["Detenerse en un lugar seguro y apagar el motor", "Stop somewhere safe and turn off the engine"], ["Seguir hasta llegar a casa", "Keep driving home"], ["Acelerar para que suba la presión", "Speed up to raise the pressure"]],
     why: "ANSV driver manual: if the oil-pressure light comes on while driving, stop the engine immediately and do not restart it until the fault is repaired." },
-  { t: "veh", q: "Se enciende el testigo de temperatura alta del motor. ¿Qué debe hacer?", en: "The engine high-temperature warning light comes on. What must you do?",
+  { t: "veh", g: "veh3", q: "Se enciende el testigo de temperatura alta del motor. ¿Qué debe hacer?", en: "The engine high-temperature warning light comes on. What must you do?",
     o: [["Parar en un lugar seguro y apagar el motor", "Stop somewhere safe and turn off the engine"], ["Seguir hasta el próximo pueblo", "Keep going to the next town"], ["Acelerar para que el ventilador enfríe más", "Speed up so the fan cools it more"]],
     why: "ANSV driver manual: the temperature warning means you must STOP the engine; otherwise it stops by itself with steam pouring out and much bigger damage. The hot engine bay can also burn you." },
-  { t: "veh", q: "¿Para qué sirve el sistema ABS?", en: "What is the ABS system for?",
+  { t: "veh", g: "veh4", q: "¿Para qué sirve el sistema ABS?", en: "What is the ABS system for?",
     o: [["Evita que las ruedas se bloqueen al frenar, para poder seguir girando", "It stops the wheels locking when braking, so you can still steer"], ["Hace que el carro gaste menos gasolina", "It makes the car use less fuel"], ["Enciende las luces automáticamente", "It turns on the lights automatically"]],
     why: "ANSV driver manual: in hard braking ABS stops the wheels from locking, so you can keep steering the car to a safe place." },
-  { t: "veh", q: "Si el carro tiene airbag, ¿debe usar el cinturón?", en: "If the car has an airbag, must you wear the seat belt?",
+  { t: "veh", g: "veh4", q: "Si el carro tiene airbag, ¿debe usar el cinturón?", en: "If the car has an airbag, must you wear the seat belt?",
     o: [["Sí: el airbag funciona junto con el cinturón", "Yes: the airbag works together with the belt"], ["No, el airbag es suficiente", "No, the airbag is enough"], ["Solo en carretera", "Only on the highway"]],
     why: "ANSV driver manual: no safety system replaces the belt; they all work together with it. Without a belt you can be badly hurt when the airbag inflates." },
-  { t: "veh", q: "¿Por debajo de qué profundidad del labrado la llanta pierde mucho agarre en piso mojado?", en: "Below what tread depth does a tire lose a lot of grip on wet roads?",
+  { t: "veh", g: "veh1", q: "¿Por debajo de qué profundidad del labrado la llanta pierde mucho agarre en piso mojado?", en: "Below what tread depth does a tire lose a lot of grip on wet roads?",
     o: [["1,6 milímetros", "1.6 millimeters"], ["10 milímetros", "10 millimeters"], ["El labrado no importa", "Tread depth does not matter"]],
     why: "ANSV driver manual: tread should ideally be over 3 mm. Below 1.6 mm, grip on wet pavement gets much worse because water cannot drain through the grooves." },
-  { t: "veh", q: "Los frenos dejan de funcionar. ¿Qué hace primero?", en: "Your brakes stop working. What do you do first?",
+  { t: "veh", g: "veh4", q: "Los frenos dejan de funcionar. ¿Qué hace primero?", en: "Your brakes stop working. What do you do first?",
     o: [["Bombear el pedal del freno varias veces", "Pump the brake pedal several times"], ["Apagar el motor y soltar el volante", "Turn off the engine and let go of the wheel"], ["Acelerar para salir rápido", "Speed up to get out quickly"]],
     why: "ANSV driver manual: pump the pedal to build pressure; if that fails, pull the hand brake gently; then shift to lower gears and find a safe place to stop off the road." },
-  { t: "veh", q: "Una llanta se pincha de repente mientras maneja. ¿Qué debe hacer?", en: "A tire suddenly goes flat while you are driving. What should you do?",
+  { t: "veh", g: "veh4", q: "Una llanta se pincha de repente mientras maneja. ¿Qué debe hacer?", en: "A tire suddenly goes flat while you are driving. What should you do?",
     o: [["Sostener firme el volante y bajar la velocidad poco a poco", "Hold the wheel firmly and slow down gradually"], ["Frenar a fondo de inmediato", "Brake as hard as possible at once"], ["Girar bruscamente hacia la berma", "Swerve sharply onto the shoulder"]],
     why: "ANSV driver manual: hold the steering wheel firmly, keep straight, lift off the accelerator and brake progressively. Then leave the road carefully, using your mirrors." },
-  { t: "veh", q: "Con el motor andando se enciende el testigo de la batería. ¿Qué puede indicar?", en: "With the engine running, the battery warning light comes on. What can it mean?",
+  { t: "veh", g: "veh3", q: "Con el motor andando se enciende el testigo de la batería. ¿Qué puede indicar?", en: "With the engine running, the battery warning light comes on. What can it mean?",
     o: [["Que la batería no se está cargando", "That the battery is not charging"], ["Que el tanque está lleno", "That the tank is full"], ["Que las luces están encendidas", "That the lights are on"]],
     why: "ANSV driver manual: the charge light comes on when the alternator stops recharging the battery, for example because of a loose or broken belt or a faulty alternator." },
-  { t: "veh", q: "¿Cuándo es mejor revisar el nivel de aceite con la varilla?", en: "When is it best to check the oil level with the dipstick?",
+  { t: "veh", g: "veh3", q: "¿Cuándo es mejor revisar el nivel de aceite con la varilla?", en: "When is it best to check the oil level with the dipstick?",
     o: [["Con el motor frío, más de media hora apagado", "With the engine cold, off for over half an hour"], ["Con el motor andando", "With the engine running"], ["Justo después de un viaje largo", "Right after a long trip"]],
     why: "ANSV driver manual: check the oil regularly with the engine cold (off for more than 30 minutes). The level must be between the two marks on the dipstick." },
 
@@ -5979,6 +5992,62 @@ const DRIVE_GUIDE = {
         ["Cruzan con un acompañante mayor de 16 años: niños menores de 6, ancianos y ciegos.", "Cross with someone over 16: children under 6, the elderly and blind people.", "Ley 769 de 2002, art. 59"],
         ["Motos y bicicletas: por la derecha, a máximo un metro de la orilla.", "Motorcycles and bicycles: on the right, at most a meter from the edge.", "Ley 769 de 2002, art. 94"],
         ["Emergencias en Colombia: llame al 123.", "Emergencies in Colombia: call 123.", "Línea nacional de emergencias"]
+      ] }
+  ],
+  veh: [
+    { id: "veh1", es: "El carro en buen estado", en: "Keeping the car roadworthy",
+      words: ["el pito", "la llanta", "el retrovisor", "las luces"],
+      text: [
+        ["Para andar por las vías, el vehículo debe tener en perfecto estado los frenos, la dirección, la suspensión, las luces, el pito y el escape. Las llantas, los vidrios y los espejos también deben estar en buen estado.", "To use the roads, a vehicle's brakes, steering, suspension, lights, horn and exhaust must work perfectly. The tires, windows and mirrors must be in good condition too."],
+        ["La revisión técnico-mecánica revisa el estado del vehículo: la carrocería, los gases, los frenos, las luces, las llantas y los elementos de seguridad.", "The vehicle inspection checks the vehicle's condition: the body, emissions, brakes, lights, tires and safety equipment."],
+        ["Revise el labrado de las llantas. Con menos de 1,6 milímetros, la llanta agarra mucho menos en piso mojado; lo ideal es más de 3 milímetros.", "Check your tire tread. Below 1.6 millimeters a tire grips much less on a wet road; ideally it is over 3 millimeters."],
+        ["El pito solo se usa para prevenir un accidente o en una emergencia. En la ciudad están prohibidas las cornetas, y un carro particular no puede tener sirena.", "The horn is only for preventing a crash or in an emergency. Air horns are banned in the city, and a private car may not have a siren."]
+      ],
+      facts: [
+        ["Frenos, dirección, suspensión, luces, pito y escape: en perfecto estado.", "Brakes, steering, suspension, lights, horn and exhaust: working perfectly.", "Ley 769 de 2002, art. 28"],
+        ["Pito: solo para prevenir accidentes o en emergencias.", "Horn: only to prevent crashes or in emergencies.", "Ley 769 de 2002, art. 104"],
+        ["Labrado: mínimo 1,6 milímetros; lo ideal, más de 3.", "Tread: at least 1.6 mm; ideally over 3.", "Manual para conductores, ANSV"]
+      ] },
+    { id: "veh2", es: "El equipo de carretera", en: "The roadside kit",
+      words: ["el extintor", "el botiquín", "la llanta", "la grúa"],
+      text: [
+        ["Ningún vehículo puede andar sin el equipo de carretera: un gato, una cruceta, dos triángulos reflectivos, un botiquín, un extintor, dos tacos, una caja de herramientas, una llanta de repuesto y una linterna.", "No vehicle may be on the road without the roadside kit: a jack, a lug wrench, two reflective triangles, a first-aid kit, an extinguisher, two wheel chocks, a toolbox, a spare tire and a flashlight."],
+        ["Los tacos sirven para bloquear las llantas, para que el carro no se mueva, por ejemplo cuando cambia una llanta en una pendiente.", "The chocks block the wheels so the car can't move, for example when you change a tire on a slope."],
+        ["Si se vara en carretera, deje el carro a la derecha, fuera de la vía si puede, y ponga las señales de peligro entre 50 y 100 metros adelante y atrás.", "If you break down on a highway, leave the car on the right, off the road if you can, and put the warning signs 50 to 100 meters ahead and behind."],
+        ["Si se vara donde está prohibido parquear, solo puede quedarse el tiempo necesario para que lo remolquen, máximo 30 minutos.", "If you break down where parking is prohibited, you may only stay as long as it takes to tow the car, 30 minutes at most."]
+      ],
+      facts: [
+        ["Equipo: gato, cruceta, 2 triángulos, botiquín, extintor, 2 tacos, herramientas, llanta de repuesto y linterna.", "Kit: jack, lug wrench, 2 triangles, first-aid kit, extinguisher, 2 chocks, tools, spare tire and flashlight.", "Ley 769 de 2002, art. 30"],
+        ["Varado en carretera: señales de 50 a 100 metros, adelante y atrás.", "Broken down on a highway: signs 50 to 100 m ahead and behind.", "Ley 769 de 2002, art. 79"],
+        ["Varado en zona prohibida: máximo 30 minutos.", "Broken down in a no-parking zone: 30 minutes at most.", "Ley 769 de 2002, art. 79"]
+      ] },
+    { id: "veh3", es: "Los testigos del tablero", en: "Dashboard warning lights",
+      words: ["el aceite", "la batería", "el motor", "la gasolina"],
+      text: [
+        ["Los testigos son las luces del tablero que avisan de un problema.", "Warning lights (testigos) are the dashboard lights that tell you about a problem."],
+        ["Si se enciende la luz roja de la presión de aceite, pare en un lugar seguro y apague el motor de inmediato. No lo vuelva a prender hasta repararlo.", "If the red oil-pressure light comes on, stop somewhere safe and turn off the engine at once. Don't start it again until it is repaired."],
+        ["Si se enciende el testigo de temperatura, pare y apague el motor. Cuidado: el motor caliente puede quemarlo.", "If the temperature light comes on, stop and turn off the engine. Careful: a hot engine can burn you."],
+        ["Si con el motor andando se enciende el testigo de la batería, la batería no se está cargando, por ejemplo por una correa rota o un problema del alternador.", "If the battery light comes on with the engine running, the battery isn't charging, for example because of a broken belt or an alternator fault."],
+        ["Revise el aceite con el motor frío, más de media hora apagado. El nivel debe estar entre las dos marcas de la varilla.", "Check the oil with the engine cold, off for more than half an hour. The level must be between the two marks on the dipstick."]
+      ],
+      facts: [
+        ["Aceite o temperatura: pare y apague el motor.", "Oil or temperature light: stop and turn off the engine.", "Manual para conductores, ANSV"],
+        ["Testigo de batería con el motor andando: la batería no se carga.", "Battery light with the engine running: the battery isn't charging.", "Manual para conductores, ANSV"],
+        ["Aceite: con el motor frío, entre las dos marcas de la varilla.", "Oil: engine cold, between the two marks on the dipstick.", "Manual para conductores, ANSV"]
+      ] },
+    { id: "veh4", es: "Si algo falla", en: "When something fails",
+      words: ["el freno", "el volante", "el cinturón", "el accidente"],
+      text: [
+        ["Si los frenos dejan de funcionar, bombee el pedal varias veces. Si no funciona, suba el freno de mano con suavidad, cambie a cambios más bajos y busque un lugar seguro para parar.", "If the brakes stop working, pump the pedal several times. If that doesn't work, pull the hand brake gently, shift to lower gears and look for a safe place to stop."],
+        ["Si una llanta se pincha, sostenga firme el volante, siga derecho, suelte el acelerador y frene poco a poco. Después salga de la vía con cuidado.", "If a tire goes flat, hold the wheel firmly, keep straight, lift off the accelerator and brake gradually. Then leave the road carefully."],
+        ["El sistema ABS evita que las ruedas se bloqueen cuando frena fuerte, para que pueda seguir girando el volante.", "ABS stops the wheels locking when you brake hard, so you can keep steering."],
+        ["El airbag no reemplaza el cinturón: funciona junto con él. Sin cinturón, el airbag puede hacerle daño.", "The airbag doesn't replace the seat belt: it works together with it. Without a belt, the airbag can hurt you."]
+      ],
+      facts: [
+        ["Sin frenos: bombee el pedal y luego use el freno de mano con suavidad.", "No brakes: pump the pedal, then use the hand brake gently.", "Manual para conductores, ANSV"],
+        ["Llanta pinchada: volante firme y frene poco a poco.", "Flat tire: hold the wheel firmly and brake gradually.", "Manual para conductores, ANSV"],
+        ["ABS: las ruedas no se bloquean y puede seguir girando.", "ABS: the wheels don't lock and you can keep steering.", "Manual para conductores, ANSV"],
+        ["Airbag y cinturón: siempre juntos.", "Airbag and seat belt: always together.", "Manual para conductores, ANSV"]
       ] }
   ],
   norm: [
