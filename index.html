@@ -2625,6 +2625,8 @@ const synonymNote = (said, target) =>
 /* Common non-vocabulary words that appear across the example sentences, so
    long-press word lookup works offline for function words and verbs too. */
 const WORD_GLOSS = {
+  // Driving study guide (Actitudes)
+  "frases": "sentences / statements", "actitud": "attitude", "elige": "(you) choose", "desacuerdo": "disagreement (en desacuerdo = disagree)", "acuerdo": "agreement (de acuerdo = agree)", "trampas": "tricks / traps", "paciente": "patient", "respeta": "respects", "normas": "rules", "vida": "life", "responda": "respond / react (command)", "respire": "breathe (command)", "déjelo": "let him / it (command)", "actitudes": "attitudes", "paciencia": "patience", "valen": "(they) apply / count", "cámara": "camera", "venga": "comes (subjunctive)", "excusa": "excuse", "respete": "respect (command)", "parquee": "park (command)", "motociclistas": "motorcyclists", "anciano": "elderly person", "discapacidad": "disability", "presione": "pressure (command)", "encierre": "box in / shut in (command)", "haber": "there may be (puede haber)", "transitan": "(they) travel / ride", "ocupando": "occupying", "cerveza": "beer", "póngase": "put on (command)",
   // Driving study guide (El vehículo)
   "andar": "to go / run (a vehicle)", "perfecto": "perfect", "estado": "condition / state", "suspensión": "suspension", "escape": "exhaust", "vidrios": "windows / glass", "carrocería": "bodywork", "gases": "(exhaust) gases", "revise": "check (command)", "milímetros": "millimeters", "agarra": "grips", "ideal": "ideal", "prevenir": "to prevent", "prohibidas": "prohibited", "cornetas": "air horns", "ningún": "no / not any", "cruceta": "lug wrench (Col.)", "triángulos": "triangles", "reflectivos": "reflective", "herramientas": "tools", "repuesto": "spare (llanta de repuesto = spare tire)", "linterna": "flashlight", "bloquear": "to block / lock", "cambia": "(you) change", "vara": "breaks down (vararse, Col.)", "fuera": "outside / off", "remolquen": "(they) tow (subjunctive)", "varado": "broken down (Col.)", "testigos": "warning lights (Col.) / witnesses", "avisan": "(they) warn", "apague": "turn off (command)", "vuelva": "(do) again (no lo vuelva a prender = don't start it again)", "repararlo": "to repair it", "quemarlo": "to burn you", "cargando": "charging", "correa": "belt (engine)", "rota": "broken", "alternador": "alternator", "apagado": "off / switched off", "bombee": "pump (command)", "pedal": "pedal", "varias": "several", "funciona": "works", "suba": "raise / pull up (command)", "suavidad": "gentleness (con suavidad = gently)", "cambie": "change / shift (command)", "cambios": "gears", "bajos": "low", "busque": "look for (command)", "sostenga": "hold (command)", "firme": "firm(ly)", "siga": "keep going (command)", "suelte": "let go of (command)", "acelerador": "accelerator", "frene": "brake (command)", "salga": "get out / leave (command)", "evita": "prevents", "ruedas": "wheels", "bloqueen": "lock (subjunctive)", "girando": "turning / steering", "reemplaza": "replaces", "junto": "together", "hacerle": "to do (to) you", "bloquean": "(they) lock", "ponerle": "to put on (it)", "sirenas": "sirens", "autoridades": "authorities", "pegadas": "stuck / right next to", "encima": "on top", "techo": "roof", "varó": "broke down (Col.)", "remolcarlo": "to tow it", "reparar": "to repair", "allí": "there", "gps": "GPS", "portátil": "portable", "parabrisas": "windshield", "aire": "air (aire acondicionado = air conditioning)", "acondicionado": "conditioned", "inspección": "inspection", "curso": "course", "tipo": "type / kind", "vista": "sight / eyes", "saludar": "to greet", "amigos": "friends", "apagar": "to turn off", "ventilador": "fan", "enfríe": "cools (subjunctive)", "poder": "to be able to", "gaste": "uses / spends (subjunctive)", "automáticamente": "automatically", "bombear": "to pump", "soltar": "to let go of", "sostener": "to hold", "bruscamente": "sharply / suddenly", "tanque": "tank", "fuego": "fire", "vendas": "bandages", "curitas": "plasters / band-aids (Col.)",
   // Driving: words in the Señalización check questions
@@ -5879,39 +5881,39 @@ const DRIVE_QS = [
     why: "ANSV driver manual: check the oil regularly with the engine cold (off for more than 30 minutes). The level must be between the two marks on the dipstick." },
 
   // ---------- Actitudes (scored on the safe side of the scale) ----------
-  { t: "att", q: "Respeto los límites de velocidad aunque vaya tarde.", en: "I respect speed limits even when I am late.", good: "agree",
+  { t: "att", g: "att2", q: "Respeto los límites de velocidad aunque vaya tarde.", en: "I respect speed limits even when I am late.", good: "agree",
     why: "Arriving a few minutes late is always better than the risk of speeding." },
-  { t: "att", q: "Si el semáforo acaba de cambiar a rojo y no viene nadie, está bien pasar.", en: "If the light just turned red and nobody is coming, it is fine to go.", good: "disagree",
+  { t: "att", g: "att2", q: "Si el semáforo acaba de cambiar a rojo y no viene nadie, está bien pasar.", en: "If the light just turned red and nobody is coming, it is fine to go.", good: "disagree",
     why: "A red light means stop, always (infraction D.4)." },
-  { t: "att", q: "Tomarme un par de cervezas no afecta mi manera de manejar.", en: "A couple of beers do not affect the way I drive.", good: "disagree",
+  { t: "att", g: "att4", q: "Tomarme un par de cervezas no afecta mi manera de manejar.", en: "A couple of beers do not affect the way I drive.", good: "disagree",
     why: "Even small amounts of alcohol slow your reactions, and Colombia sanctions from grado cero." },
-  { t: "att", q: "Contesto el celular mientras manejo si la llamada es importante.", en: "I answer the phone while driving if the call is important.", good: "disagree",
+  { t: "att", g: "att4", q: "Contesto el celular mientras manejo si la llamada es importante.", en: "I answer the phone while driving if the call is important.", good: "disagree",
     why: "If it is important, pull over safely first or use hands-free." },
-  { t: "att", q: "Cuando otro conductor me provoca, prefiero no responder y seguir tranquilo.", en: "When another driver provokes me, I prefer not to react and stay calm.", good: "agree",
+  { t: "att", g: "att1", q: "Cuando otro conductor me provoca, prefiero no responder y seguir tranquilo.", en: "When another driver provokes me, I prefer not to react and stay calm.", good: "agree",
     why: "Staying calm avoids conflicts and crashes; aggression multiplies the risk." },
-  { t: "att", q: "Cedo el paso a los peatones aunque crucen despacio.", en: "I give way to pedestrians even if they cross slowly.", good: "agree",
+  { t: "att", g: "att3", q: "Cedo el paso a los peatones aunque crucen despacio.", en: "I give way to pedestrians even if they cross slowly.", good: "agree",
     why: "Pedestrians have priority (art. 63), and many are children, elderly or have disabilities." },
-  { t: "att", q: "Si voy apurado, puedo adelantar en una curva con cuidado.", en: "If I am in a hurry, I can overtake on a curve carefully.", good: "disagree",
+  { t: "att", g: "att2", q: "Si voy apurado, puedo adelantar en una curva con cuidado.", en: "If I am in a hurry, I can overtake on a curve carefully.", good: "disagree",
     why: "Overtaking on curves is prohibited (art. 73): you cannot see oncoming traffic." },
-  { t: "att", q: "Me pongo el cinturón incluso para trayectos cortos.", en: "I wear my seat belt even on short trips.", good: "agree",
+  { t: "att", g: "att4", q: "Me pongo el cinturón incluso para trayectos cortos.", en: "I wear my seat belt even on short trips.", good: "agree",
     why: "Many crashes happen close to home: buckle up every time." },
-  { t: "att", q: "Es normal pitar para que el carro de adelante arranque más rápido.", en: "It is normal to honk so the car ahead moves faster.", good: "disagree",
+  { t: "att", g: "att1", q: "Es normal pitar para que el carro de adelante arranque más rápido.", en: "It is normal to honk so the car ahead moves faster.", good: "disagree",
     why: "The horn is only for preventing accidents or emergencies (art. 104)." },
-  { t: "att", q: "Antes de un viaje largo reviso las llantas, los frenos y las luces.", en: "Before a long trip I check the tires, brakes and lights.", good: "agree",
+  { t: "att", g: "att4", q: "Antes de un viaje largo reviso las llantas, los frenos y las luces.", en: "Before a long trip I check the tires, brakes and lights.", good: "agree",
     why: "Art. 28 requires brakes, lights and tires in good condition; a quick check prevents breakdowns and crashes." },
-  { t: "att", q: "Si estoy muy cansado, paro a descansar aunque llegue más tarde.", en: "If I am very tired, I stop to rest even if I arrive later.", good: "agree",
+  { t: "att", g: "att4", q: "Si estoy muy cansado, paro a descansar aunque llegue más tarde.", en: "If I am very tired, I stop to rest even if I arrive later.", good: "agree",
     why: "Fatigue slows your reactions like alcohol does." },
-  { t: "att", q: "Las motos deberían quitarse del camino de los carros.", en: "Motorbikes should get out of the way of cars.", good: "disagree",
+  { t: "att", g: "att3", q: "Las motos deberían quitarse del camino de los carros.", en: "Motorbikes should get out of the way of cars.", good: "disagree",
     why: "Everyone shares the road; motorcyclists are vulnerable and must be respected." },
-  { t: "att", q: "Dejo suficiente distancia con el vehículo de adelante.", en: "I leave enough distance to the vehicle ahead.", good: "agree",
+  { t: "att", g: "att3", q: "Dejo suficiente distancia con el vehículo de adelante.", en: "I leave enough distance to the vehicle ahead.", good: "agree",
     why: "Art. 108 sets minimum distances; more space gives you time to react." },
-  { t: "att", q: "Si nadie me ve, no pasa nada por parquear sobre el andén.", en: "If nobody sees me, parking on the sidewalk is no big deal.", good: "disagree",
+  { t: "att", g: "att2", q: "Si nadie me ve, no pasa nada por parquear sobre el andén.", en: "If nobody sees me, parking on the sidewalk is no big deal.", good: "disagree",
     why: "Sidewalks are for pedestrians; parking there is prohibited (art. 76) and pushes them into the street." },
-  { t: "att", q: "Uso la direccional aunque no haya otros carros cerca.", en: "I use my turn signal even when no other cars are near.", good: "agree",
+  { t: "att", g: "att3", q: "Uso la direccional aunque no haya otros carros cerca.", en: "I use my turn signal even when no other cars are near.", good: "agree",
     why: "Signals also warn pedestrians, cyclists and motorcyclists you may not have seen." },
-  { t: "att", q: "Manejar rápido demuestra que soy buen conductor.", en: "Driving fast shows that I am a good driver.", good: "disagree",
+  { t: "att", g: "att1", q: "Manejar rápido demuestra que soy buen conductor.", en: "Driving fast shows that I am a good driver.", good: "disagree",
     why: "A good driver is predictable and safe, not fast." },
-  { t: "att", q: "Cuando otro carro me quiere adelantar, acelero para no dejarlo pasar.", en: "When another car wants to overtake me, I speed up so it cannot pass.", good: "disagree",
+  { t: "att", g: "att1", q: "Cuando otro carro me quiere adelantar, acelero para no dejarlo pasar.", en: "When another car wants to overtake me, I speed up so it cannot pass.", good: "disagree",
     why: "ANSV driver manual: if you are being overtaken, cooperate and do not increase your speed." }
 ];
 
@@ -6167,6 +6169,61 @@ const DRIVE_GUIDE = {
         ["Línea continua en el centro = prohibido adelantar.", "Continuous centre line = no overtaking.", "Ley 769 de 2002, art. 73"],
         ["Línea segmentada = puede cruzarla si es seguro.", "Dashed line = you may cross it when safe.", "Manual de Señalización Vial"],
         ["Amarilla = sentidos opuestos; blanca = mismo sentido.", "Yellow = opposite directions; white = same direction.", "Manual de Señalización Vial"]
+      ] }
+  ],
+  att: [
+    { id: "att1", es: "Paciencia y calma", en: "Patience and calm",
+      words: ["pitar", "el pito", "el trancón", "acelerar"],
+      text: [
+        ["En el examen hay 12 frases de actitud. Para cada una, usted elige: muy en desacuerdo, en desacuerdo, de acuerdo o muy de acuerdo. También en esta parte necesita el 80%.", "The exam has 12 attitude statements. For each one you choose: strongly disagree, disagree, agree or strongly agree. You need 80% in this part too."],
+        ["No hay trampas: la respuesta segura es la del conductor paciente, que respeta las normas y cuida la vida de todos.", "There are no tricks: the safe answer is the patient driver's, who respects the rules and looks after everyone's life."],
+        ["Si otro conductor lo provoca, no responda. Respire, deje espacio y siga tranquilo.", "If another driver provokes you, don't react. Breathe, leave space and stay calm."],
+        ["No pite para que el carro de adelante arranque: el pito es solo para prevenir accidentes o en emergencias.", "Don't honk to make the car ahead move: the horn is only for preventing crashes or for emergencies."],
+        ["Si otro carro lo quiere adelantar, no acelere: déjelo pasar. Manejar rápido no lo hace mejor conductor; lo hace más peligroso.", "If another car wants to overtake you, don't speed up: let it pass. Driving fast doesn't make you a better driver; it makes you more dangerous."]
+      ],
+      facts: [
+        ["Actitudes: 12 frases, y necesita el 80% en esta parte.", "Attitudes: 12 statements, and you need 80% in this part.", "Resolución 20253040037125 de 2025, Mintransporte"],
+        ["Pito: solo para prevenir accidentes o en emergencias.", "Horn: only to prevent crashes or in emergencies.", "Ley 769 de 2002, art. 104"],
+        ["Respuesta segura: paciencia, respeto y cuidado de todos.", "Safe answer: patience, respect and care for everyone.", ""]
+      ] },
+    { id: "att2", es: "Las reglas, aunque nadie mire", en: "Rules, even when nobody is watching",
+      words: ["el semáforo", "la curva", "el andén", "la multa"],
+      text: [
+        ["Las normas valen siempre, no solo cuando hay un agente o una cámara.", "The rules always apply, not only when there is an officer or a camera."],
+        ["Si el semáforo acaba de cambiar a rojo, pare, aunque no venga nadie. No parar en rojo es una infracción.", "If the light has just turned red, stop, even if nobody is coming. Not stopping at a red light is an offence."],
+        ["Ir tarde no es una excusa: respete los límites de velocidad y nunca adelante en una curva, aunque vaya apurado.", "Being late is no excuse: respect speed limits and never overtake on a curve, even if you are in a hurry."],
+        ["No parquee sobre el andén, aunque nadie lo vea: el andén es de los peatones.", "Don't park on the sidewalk, even if nobody sees you: the sidewalk belongs to pedestrians."]
+      ],
+      facts: [
+        ["No parar en rojo: infracción D.4 (30 salarios mínimos diarios).", "Not stopping at red: infraction D.4 (30 daily minimum wages).", "Ley 769 de 2002, art. 131"],
+        ["Adelantar en una curva: prohibido, aunque vaya apurado.", "Overtaking on a curve: prohibited, even in a hurry.", "Ley 769 de 2002, art. 73"],
+        ["Parquear sobre el andén: prohibido.", "Parking on the sidewalk: prohibited.", "Ley 769 de 2002, art. 76"]
+      ] },
+    { id: "att3", es: "Cuidar a los demás", en: "Looking out for others",
+      words: ["el peatón", "la moto", "la cebra", "la direccional"],
+      text: [
+        ["En la vía todos tienen derecho a llegar bien: peatones, ciclistas, motociclistas y conductores.", "On the road everyone has the right to arrive safely: pedestrians, cyclists, motorcyclists and drivers."],
+        ["Ceda el paso a los peatones, aunque crucen despacio: un niño, un anciano o una persona con discapacidad necesita más tiempo.", "Give way to pedestrians, even if they cross slowly: a child, an elderly person or a person with a disability needs more time."],
+        ["Las motos también tienen su carril. No las presione ni las encierre.", "Motorcycles have their lane too. Don't pressure them or box them in."],
+        ["Deje suficiente distancia con el vehículo de adelante, y use la direccional siempre, aunque no vea otros carros: puede haber un peatón o una moto que usted no vio.", "Leave enough distance from the vehicle ahead, and always use your turn signal, even if you see no other cars: there may be a pedestrian or a motorcycle you didn't see."]
+      ],
+      facts: [
+        ["Las motos transitan ocupando un carril.", "Motorcycles ride occupying a lane.", "Ley 769 de 2002, art. 96"],
+        ["Direccional: siempre, antes de girar o de cambiar de carril.", "Turn signal: always, before turning or changing lanes.", "Ley 769 de 2002, art. 67"],
+        ["Distancia: mínimo 20 metros de 30 a 60 km/h.", "Distance: at least 20 m at 30–60 km/h.", "Ley 769 de 2002, art. 108"]
+      ] },
+    { id: "att4", es: "Cuidarse a uno mismo", en: "Looking after yourself",
+      words: ["el alcohol", "el celular", "el cinturón", "descansar"],
+      text: [
+        ["Ni una cerveza antes de manejar: el alcohol afecta los reflejos, y la sanción empieza en el grado cero.", "Not even one beer before driving: alcohol affects your reflexes, and penalties start at grade zero."],
+        ["No use el celular en la mano mientras maneja. Si la llamada es importante, pare en un lugar seguro o use manos libres.", "Don't hold your phone while driving. If the call is important, stop somewhere safe or use hands-free."],
+        ["Póngase el cinturón siempre, incluso en trayectos cortos.", "Always wear your seat belt, even on short trips."],
+        ["Antes de un viaje largo, revise las llantas, los frenos y las luces. Y si se siente muy cansado, pare a descansar, aunque llegue más tarde.", "Before a long trip, check the tires, brakes and lights. And if you feel very tired, stop to rest, even if you arrive later."]
+      ],
+      facts: [
+        ["Alcohol: la sanción empieza en 20 mg por 100 ml de sangre.", "Alcohol: penalties start at 20 mg per 100 ml of blood.", "Ley 769 de 2002, art. 152 (Ley 1696 de 2013)"],
+        ["Cinturón: obligatorio en todas las vías, también en la ciudad.", "Seat belt: required on every road, in the city too.", "Ley 769 de 2002, art. 82"],
+        ["Celular: solo con manos libres.", "Phone: hands-free only.", "Ley 769 de 2002, art. 131 (C.38)"]
       ] }
   ]
 };
