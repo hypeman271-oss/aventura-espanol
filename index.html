@@ -1931,7 +1931,7 @@ const VOCAB = {
     ["la curva","curve","↪️"],["el hueco","pothole (Col.)","🕳️"],["el camión","truck","🚚"],
     ["el retrovisor","rearview mirror","🪞"],["la batería","battery","🔋"],["el aceite","oil","🛢️"],
     ["el baúl","trunk (Col.)","🚗🧳"],["el parqueadero","parking lot (Col.)","🅿️🚗"],["la licencia","driver's license","🪪"],
-    ["adelantar","to overtake / pass","⏩"],["las luces","lights","💡"],["la direccional","turn signal","💡↪️"],["la ambulancia","ambulance","🚑"],["la distancia","distance","📏"],["la zona escolar","school zone","🎒🚸"],["el bus","bus","🚌"]
+    ["adelantar","to overtake / pass","⏩"],["las luces","lights","💡"],["la direccional","turn signal","💡↪️"],["la ambulancia","ambulance","🚑"],["la distancia","distance","📏"],["la zona escolar","school zone","🎒🚸"],["el alcohol","alcohol","🍺"],["descansar","to rest","😴"],["el chaleco","vest","🦺"],["la niebla","fog","🌫️"],["el bus","bus","🚌"]
   ],
   "Surgery & Recovery 🤕": [
     ["el quiste","cyst","🔴"],["el bulto","lump","⛰️"],["la nuca","nape (back of head)","🙇"],
@@ -2435,6 +2435,10 @@ const SENTENCES = {
   "Driving & License 🚗||la ambulancia": ["Cuando pasa la ___, me orillo a la derecha.", "ambulancia", "When the ambulance goes by, I pull over to the right."],
   "Driving & License 🚗||la distancia": ["Deje buena ___ con el carro de adelante.", "distancia", "Leave a good distance from the car in front."],
   "Driving & License 🚗||la zona escolar": ["En la ___ se maneja despacio.", "zona escolar", "In the school zone you drive slowly."],
+  "Driving & License 🚗||el alcohol": ["Si toma ___, no maneje.", "alcohol", "If you drink alcohol, don't drive."],
+  "Driving & License 🚗||descansar": ["En un viaje largo, pare para ___.", "descansar", "On a long trip, stop to rest."],
+  "Driving & License 🚗||el chaleco": ["De noche, el motociclista usa un ___ reflectivo.", "chaleco", "At night the motorcyclist wears a reflective vest."],
+  "Driving & License 🚗||la niebla": ["Con ___, use las luces medias.", "niebla", "In fog, use low beams."],
   "Driving & License 🚗||el SOAT": ["El ___ vence en marzo.", "SOAT", "The SOAT insurance expires in March."],
   "Driving & License 🚗||el pare": ["Hay que parar en el ___.", "pare", "You have to stop at the stop sign."],
   "Driving & License 🚗||el peatón": ["El ___ tiene prioridad en la cebra.", "peatón", "The pedestrian has priority at the crosswalk."],
@@ -2619,6 +2623,10 @@ const synonymNote = (said, target) =>
 /* Common non-vocabulary words that appear across the example sentences, so
    long-press word lookup works offline for function words and verbs too. */
 const WORD_GLOSS = {
+  // Driving: words in the Señalización check questions
+  "→": "then (in this order)", "autoriza": "authorizes", "discontinua": "broken / dashed (line)", "obedecer": "to obey", "prepararse": "to get ready", "círculo": "circle", "luego": "then / later", "tocar": "to touch", "rojas": "red", "verdes": "green", "obligaciones": "obligations", "lugares": "places", "turísticos": "tourist (adj.)", "otras": "other", "ciudades": "cities", "permitida": "allowed", "próximo": "next / nearby", "pueblo": "town", "dañado": "broken / damaged", "importa": "matters", "órdenes": "orders", "semáforos": "traffic lights", "convenga": "suits (subjunctive)",
+  // Driving study guide (Movilidad segura)
+  "lentos": "slow", "reflejos": "reflexes", "quita": "takes away", "grado": "grade / level", "miligramos": "milligrams", "mililitros": "milliliters", "segura": "safe", "simple": "simple", "maneje": "drive (command)", "vez": "time (la primera vez = the first time)", "suspenden": "(they) suspend", "acciones": "actions", "comunitarias": "community (adj.)", "permite": "allows / permits", "prueba": "test", "huye": "flee / run away", "cancelan": "(they) cancel", "hábiles": "working (días hábiles = working days)", "cansancio": "tiredness", "descanse": "rest (command)", "pocos": "few", "segundos": "seconds", "causar": "to cause", "mg": "mg (milligrams)", "ml": "ml (milliliters)", "permitir": "to allow", "pasajeros": "passengers", "ocupante": "occupant", "menores": "minors / under (menores de = under)", "asiento": "seat", "atrás": "in the back / behind", "cojín": "cushion", "elevador": "booster / raising", "clavícula": "collarbone", "cuello": "neck", "acompañante": "passenger / companion", "inmovilizada": "impounded", "usan": "(they) use / wear", "reacción": "reaction", "frenado": "braking", "calcular": "to calculate", "multiplique": "multiply (command)", "energía": "energy", "multiplica": "multiplies", "poste": "pole / post", "cuente": "count (command)", "terminar": "to finish", "mínimas": "minimum", "resbaloso": "slippery", "apenas": "as soon as / barely", "empiece": "starts (subjunctive)", "llover": "to rain", "espacio": "space", "perder": "to lose", "contacto": "contact", "gastadas": "worn (out)", "mala": "bad", "rebota": "bounces", "antiniebla": "fog (luces antiniebla = fog lights)", "úselas": "use them (command)", "encienda": "turn on (command)", "pide": "asks for / requires", "autorizadas": "authorized", "esquinas": "corners", "ancianos": "elderly people", "ciegos": "blind people", "personas": "people", "efectos": "effects", "acompañados": "accompanied", "bicicletas": "bicycles", "orilla": "edge (of the road)", "mire": "look (command)", "espejos": "mirrors", "gire": "turn (command)", "punto": "point / spot (punto ciego = blind spot)", "ciego": "blind (punto ciego = blind spot)", "llame": "call (command)", "proteja": "protect (command)", "mueva": "move (command)", "inmediato": "immediate", "cruzan": "(they) cross", "emergencias": "emergencies", "encuentran": "(they) find / catch", "alcoholemia": "blood alcohol level", "e": "and (before i- / hi-)", "inmovilizan": "(they) impound", "poco": "little / not much", "voluntaria": "voluntary", "piden": "(they) ask", "volver": "to come back", "aumenta": "increases", "riesgo": "risk", "corren": "(they) run", "parados": "stopped", "borracho": "drunk", "dispositivo": "device", "ocupantes": "occupants", "piernas": "legs", "menor": "minor / younger", "adolescente": "teenager", "cualquier": "any", "quedarse": "to stay", "llamar": "to call", "mover": "to move", "irse": "to leave", "prender": "to turn on", "estacionarias": "hazard lights (Col.)", "mitad": "half", "abrir": "to open", "llegar": "to arrive", "opcional": "optional", "emisora": "radio station", "radio": "radio", "pegado": "stuck / right up close", "meta": "cuts in (subjunctive)", "frena": "brakes", "instante": "instant", "ninguna": "none / no", "cumpla": "turns (an age, subjunctive)", "viajes": "trips", "largos": "long", "reflectivo": "reflective",
   // Driving study guide (Normas de tránsito)
   "kilómetros": "kilometers", "algunas": "some", "límite": "limit", "zonas": "zones", "escolares": "school (adj.)", "residenciales": "residential", "residencial": "residential", "bajar": "to lower / go down", "donde": "where", "poca": "little / not much", "visibilidad": "visibility", "carreteras": "highways / roads", "máximo": "maximum", "calzada": "carriageway (doble calzada = divided highway)", "peatonales": "pedestrian (adj.)", "camiones": "trucks", "carga": "cargo / load", "baje": "lower / slow down (command)", "movimiento": "movement / motion", "entrar": "to enter", "esperar": "to wait", "bomberos": "firefighters", "anuncian": "(they) announce", "oríllese": "pull over (command)", "use": "use (command)", "nunca": "never", "berma": "road shoulder", "puentes": "bridges", "túneles": "tunnels", "glorietas": "roundabouts", "túnel": "tunnel", "ponga": "put (command)", "quede": "stay / end up (command)", "centímetros": "centimeters", "fila": "row / line (doble fila = double-parked)", "hidrante": "fire hydrant", "entrada": "entrance", "garaje": "garage", "ciclorruta": "bike lane", "cámbiela": "change it (command)", "alcanza": "(you) catch up with", "mínimo": "minimum", "lleve": "carry (command)", "llevarla": "to carry it", "vigente": "valid / in force", "ponen": "(they) put / give (a fine)", "inmovilizado": "impounded / immobilized", "quinto": "fifth", "matriculado": "registered", "prohíbe": "prohibits", "ciertas": "certain", "define": "defines / sets", "alcaldía": "mayor's office / city hall", "prohibida": "prohibited", "libres": "free (manos libres = hands-free)", "reducir": "to reduce", "parqueo": "parking", "accidentes": "accidents", "dan": "(they) give", "advertencia": "warning", "cumplir": "to complete / turn (an age)", "comprarlo": "to buy it", "recta": "straight road", "pite": "honks (subjunctive)", "porque": "because", "orillarse": "to pull over", "estorbar": "to get in the way", "seco": "dry (frenar en seco = brake hard)", "metro": "meter", "propio": "own", "justo": "just / right (as)", "medianoche": "midnight", "foto": "photo", "impuesto": "tax", "anual": "annual", "altas": "high (luces altas = high beams)", "mejores": "better", "orillo": "(I) pull over",
   // Driving study guide (Señalización)
@@ -5616,68 +5624,77 @@ const ATT_OPTS = [["Muy en desacuerdo", "Strongly disagree"], ["En desacuerdo", 
 // Attitude:  { t: "att", q, en, good: "agree" | "disagree", why }
 const DRIVE_QS = [
   // ---------- Movilidad segura y sostenible ----------
-  { t: "mov", q: "¿Desde qué nivel de alcohol en la sangre hay sanción para un conductor?", en: "From what blood alcohol level is a driver penalized?",
+  { t: "mov", g: "mov1", q: "Es la primera vez que lo encuentran en grado cero de alcoholemia. ¿Qué le pasa?", en: "It is the first time you are caught at grade zero alcohol. What happens?",
+    o: [["Le suspenden la licencia un año, le ponen una multa e inmovilizan el vehículo", "License suspended for a year, a fine, and the vehicle impounded"], ["Solo una advertencia, porque es poco alcohol", "Only a warning, because it is little alcohol"], ["Nada, si no tuvo un accidente", "Nothing, if you had no accident"]],
+    why: "Ley 1696 de 2013 (art. 152 of Ley 769), first time at grado cero (20–39 mg/100 ml): license suspended for 1 year, 90 daily minimum wages, 20 hours of community work and the vehicle immobilized for 1 working day." },
+  { t: "mov", g: "mov1", q: "Un agente le pide hacer la prueba de alcohol y usted no la permite. ¿Qué pasa?", en: "An officer asks you to take the alcohol test and you refuse. What happens?",
+    o: [["Le cancelan la licencia y le ponen una multa muy alta", "Your license is cancelled and you get a very large fine"], ["Nada: la prueba es voluntaria", "Nothing: the test is voluntary"], ["Solo le piden volver otro día", "They just ask you to come back another day"]],
+    why: "Ley 1696 de 2013 (art. 152, parágrafo 3): refusing the test or fleeing means the license is cancelled, a fine of 1,440 daily minimum wages, and the vehicle immobilized for 20 working days." },
+  { t: "mov", g: "mov4", q: "¿Qué aumenta el riesgo de hidroplaneo?", en: "What increases the risk of hydroplaning?",
+    o: [["Llantas gastadas o con mala presión", "Worn tires or the wrong tire pressure"], ["Manejar despacio", "Driving slowly"], ["Usar las luces medias", "Using low beams"]],
+    why: "ANSV driver manual: worn tread and the wrong tire pressure make hydroplaning more likely when there is a lot of water. Slow down as soon as it starts to rain." },
+  { t: "mov", g: "mov5", q: "En la ciudad, ¿por dónde deben cruzar la calle los peatones?", en: "In the city, where must pedestrians cross the street?",
+    o: [["Por puentes peatonales, pasos peatonales o esquinas", "On footbridges, pedestrian crossings or at corners"], ["Por donde quieran, si corren", "Wherever they like, if they run"], ["Entre los carros parados en el trancón", "Between cars stopped in traffic"]],
+    why: "Art. 58 (as changed by Ley 1811 de 2016): in the city, pedestrians cross only at authorized places such as footbridges, pedestrian crossings and street corners (bocacalles)." },
+  { t: "mov", g: "mov1", q: "¿Desde qué nivel de alcohol en la sangre hay sanción para un conductor?", en: "From what blood alcohol level is a driver penalized?",
     o: [["Desde 20 mg por cada 100 ml (grado cero)", "From 20 mg per 100 ml (grade zero)"], ["Desde 80 mg por cada 100 ml", "From 80 mg per 100 ml"], ["Solo si el conductor está borracho", "Only if the driver is drunk"]],
     why: "Ley 1696 de 2013: sanctions start at grado cero (20–39 mg of ethanol per 100 ml of blood), with license suspension and the vehicle immobilized. In practice: if you drink, do not drive." },
-  { t: "mov", q: "¿Cuándo puede usar el celular mientras maneja?", en: "When may you use your phone while driving?",
+  { t: "mov", g: "norm4", q: "¿Cuándo puede usar el celular mientras maneja?", en: "When may you use your phone while driving?",
     o: [["Solo con un dispositivo de manos libres", "Only with a hands-free device"], ["Cuando va despacio", "When driving slowly"], ["Cuando está en un semáforo en rojo", "When stopped at a red light"]],
     why: "Art. 131, infraction C.38: using a phone while driving is fined unless you use hands-free accessories." },
-  { t: "mov", q: "¿Quiénes deben usar el cinturón de seguridad?", en: "Who must wear a seat belt?",
+  { t: "mov", g: "mov2", q: "¿Quiénes deben usar el cinturón de seguridad?", en: "Who must wear a seat belt?",
     o: [["El conductor y todos los ocupantes", "The driver and all occupants"], ["Solo el conductor", "Only the driver"], ["Solo en carretera", "Only on the highway"]],
     why: "Art. 82 requires it for the driver and front-seat passengers, and infraction C.06 fines any occupant who does not wear it." },
-  { t: "mov", q: "¿Dónde debe viajar un niño de ocho años?", en: "Where must an eight-year-old child ride?",
+  { t: "mov", g: "mov2", q: "¿Dónde debe viajar un niño de ocho años?", en: "Where must an eight-year-old child ride?",
     o: [["En el asiento de atrás", "In the back seat"], ["En el asiento de adelante", "In the front seat"], ["En las piernas de un adulto", "On an adult’s lap"]],
     why: "Art. 82: children under 10 may not ride in the front seat." },
-  { t: "mov", q: "En una moto, ¿quién debe usar casco?", en: "On a motorcycle, who must wear a helmet?",
+  { t: "mov", g: "mov2", q: "En una moto, ¿quién debe usar casco?", en: "On a motorcycle, who must wear a helmet?",
     o: [["El conductor y el acompañante", "The rider and the passenger"], ["Solo el conductor", "Only the rider"], ["Nadie, en la ciudad", "Nobody, in the city"]],
     why: "Arts. 94 and 96: both the rider and the passenger must wear a helmet; without it the motorcycle is immobilized." },
-  { t: "mov", q: "A 70 km/h, ¿qué distancia mínima debe dejar con el vehículo de adelante?", en: "At 70 km/h, what minimum distance must you leave to the vehicle ahead?",
+  { t: "mov", g: "mov3", q: "A 70 km/h, ¿qué distancia mínima debe dejar con el vehículo de adelante?", en: "At 70 km/h, what minimum distance must you leave to the vehicle ahead?",
     o: [["25 metros", "25 meters"], ["10 metros", "10 meters"], ["5 metros", "5 meters"]],
     why: "Art. 108: up to 30 km/h → 10 m; 30–60 km/h → 20 m; 60–80 km/h → 25 m; over 80 km/h → 30 m. Leave more in rain or bad conditions." },
-  { t: "mov", q: "A 50 km/h, ¿qué distancia mínima debe dejar con el vehículo de adelante?", en: "At 50 km/h, what minimum distance must you leave to the vehicle ahead?",
+  { t: "mov", g: "norm1", q: "A 50 km/h, ¿qué distancia mínima debe dejar con el vehículo de adelante?", en: "At 50 km/h, what minimum distance must you leave to the vehicle ahead?",
     o: [["20 metros", "20 meters"], ["10 metros", "10 meters"], ["50 metros", "50 meters"]],
     why: "Art. 108: up to 30 km/h → 10 m; 30–60 km/h → 20 m; 60–80 km/h → 25 m; over 80 km/h → 30 m." },
-  { t: "mov", q: "¿Quién debe cruzar la calle acompañado de una persona mayor de 16 años?", en: "Who must cross the street accompanied by someone over 16?",
+  { t: "mov", g: "mov5", q: "¿Quién debe cruzar la calle acompañado de una persona mayor de 16 años?", en: "Who must cross the street accompanied by someone over 16?",
     o: [["Un niño menor de seis años", "A child under six"], ["Un adolescente de 15 años", "A 15-year-old"], ["Cualquier peatón de noche", "Any pedestrian at night"]],
     why: "Art. 59: children under six (and also people under the influence, the elderly, or blind people) must cross accompanied by someone over 16." },
-  { t: "mov", q: "Tiene un accidente y hay heridos. ¿Qué debe hacer?", en: "You have an accident and people are injured. What must you do?",
+  { t: "mov", g: "mov5", q: "Tiene un accidente y hay heridos. ¿Qué debe hacer?", en: "You have an accident and people are injured. What must you do?",
     o: [["Quedarse, llamar al 123 y no mover a los heridos", "Stay, call 123 and do not move the injured"], ["Irse antes de que llegue la policía", "Leave before the police arrive"], ["Mover los carros y seguir", "Move the cars and carry on"]],
     why: "123 is Colombia’s national emergency line. Never leave the scene; protect the area and do not move the injured unless they are in immediate danger." },
-  { t: "mov", q: "Está lloviendo fuerte. ¿Qué debe hacer?", en: "It is raining hard. What must you do?",
+  { t: "mov", g: "mov4", q: "Está lloviendo fuerte. ¿Qué debe hacer?", en: "It is raining hard. What must you do?",
     o: [["Reducir la velocidad y dejar más distancia", "Slow down and leave more distance"], ["Prender las estacionarias y seguir igual", "Turn on the hazard lights and carry on"], ["Ir más cerca del carro de adelante", "Follow the car ahead more closely"]],
     why: "ANSV driver manual: slow down at the first sign of rain and leave more distance, because braking takes longer. Art. 108 also says distances must be adjusted to the weather." },
-  { t: "mov", q: "Si duplica la velocidad, ¿qué pasa con la distancia que necesita para frenar?", en: "If you double your speed, what happens to the distance you need to brake?",
+  { t: "mov", g: "mov3", q: "Si duplica la velocidad, ¿qué pasa con la distancia que necesita para frenar?", en: "If you double your speed, what happens to the distance you need to brake?",
     o: [["Aumenta mucho más del doble", "It grows to much more than double"], ["Sigue igual", "It stays the same"], ["Se reduce a la mitad", "It is cut in half"]],
     why: "ANSV driver manual: the energy of movement grows with the square of speed (50×50 = 2,500; 100×100 = 10,000), so double the speed means about four times the energy and a much longer stop." },
-  { t: "mov", q: "Siente mucho sueño mientras maneja en carretera. ¿Qué debe hacer?", en: "You feel very sleepy while driving on the highway. What should you do?",
+  { t: "mov", g: "mov1", q: "Siente mucho sueño mientras maneja en carretera. ¿Qué debe hacer?", en: "You feel very sleepy while driving on the highway. What should you do?",
     o: [["Parar en un lugar seguro y descansar", "Stop somewhere safe and rest"], ["Abrir la ventana y seguir", "Open the window and keep going"], ["Acelerar para llegar más rápido", "Speed up to arrive sooner"]],
     why: "ANSV driver manual: if you get sleepy, stop driving and park in the nearest safe place. Micro-sleeps of a few seconds cause many crashes." },
-  { t: "mov", q: "¿Cuándo debe usar chaleco o chaqueta reflectiva un motociclista?", en: "When must a motorcyclist wear a reflective vest or jacket?",
+  { t: "mov", g: "mov2", q: "¿Cuándo debe usar chaleco o chaqueta reflectiva un motociclista?", en: "When must a motorcyclist wear a reflective vest or jacket?",
     o: [["Entre las 6 de la tarde y las 6 de la mañana, y con mala visibilidad", "Between 6 p.m. and 6 a.m., and in poor visibility"], ["Solo en carretera", "Only on the highway"], ["Nunca, es opcional", "Never, it is optional"]],
     why: "Art. 94: reflective vests or jackets must be visible between 18:00 and 6:00 and whenever visibility is poor." },
-  { t: "mov", q: "Antes de girar a la derecha en la ciudad, ¿qué debe revisar especialmente?", en: "Before turning right in the city, what must you especially check?",
+  { t: "mov", g: "mov5", q: "Antes de girar a la derecha en la ciudad, ¿qué debe revisar especialmente?", en: "Before turning right in the city, what must you especially check?",
     o: [["Motos y bicicletas en el punto ciego", "Motorbikes and bicycles in your blind spot"], ["La emisora de radio", "The radio station"], ["El nivel de gasolina", "The fuel level"]],
     why: "Motorcycles and bicycles ride on the right (art. 94) and easily hide in your blind spot. Check the mirrors and turn your head before turning." },
-  { t: "mov", q: "¿Qué regla recomienda el manual para mantener la distancia con el vehículo de adelante?", en: "Which rule does the manual recommend for keeping your distance from the vehicle ahead?",
+  { t: "mov", g: "mov3", q: "¿Qué regla recomienda el manual para mantener la distancia con el vehículo de adelante?", en: "Which rule does the manual recommend for keeping your distance from the vehicle ahead?",
     o: [["La regla de los cuatro segundos", "The four-second rule"], ["La regla de un metro", "The one-meter rule"], ["Ir pegado para que nadie se meta", "Stay close so nobody cuts in"]],
     why: "ANSV driver manual: pick a fixed object (a pole, a bridge). When the car ahead passes it, count 1101, 1102, 1103, 1104. If you reach it before you finish, you are too close." },
-  { t: "mov", q: "A 60 km/h, ¿cuántos metros recorre más o menos antes de empezar a frenar?", en: "At 60 km/h, about how many meters do you travel before you start braking?",
+  { t: "mov", g: "mov3", q: "A 60 km/h, ¿cuántos metros recorre más o menos antes de empezar a frenar?", en: "At 60 km/h, about how many meters do you travel before you start braking?",
     o: [["Unos 18 metros", "About 18 meters"], ["Unos 2 metros", "About 2 meters"], ["Nada: el carro frena al instante", "None: the car brakes instantly"]],
     why: "ANSV driver manual: estimate the reaction distance by multiplying the first digit of your speed by three (60 km/h → 6 × 3 = 18 m). Stopping distance = reaction distance + braking distance." },
-  { t: "mov", q: "Hay niebla espesa. ¿Qué luces debe usar?", en: "There is thick fog. Which lights should you use?",
+  { t: "mov", g: "mov4", q: "Hay niebla espesa. ¿Qué luces debe usar?", en: "There is thick fog. Which lights should you use?",
     o: [["Las luces medias", "Low beams"], ["Las luces altas", "High beams"], ["Ninguna luz", "No lights"]],
     why: "ANSV driver manual: high beams reflect off the fog like a mirror. Use low beams (plus fog lights if you have them) and increase your distance." },
-  { t: "mov", q: "¿A qué velocidad puede ocurrir el hidroplaneo si hay mucha agua en la vía?", en: "At what speed can hydroplaning happen if there is a lot of water on the road?",
+  { t: "mov", g: "mov4", q: "¿A qué velocidad puede ocurrir el hidroplaneo si hay mucha agua en la vía?", en: "At what speed can hydroplaning happen if there is a lot of water on the road?",
     o: [["Desde unos 50 km/h", "From about 50 km/h"], ["Solo a más de 150 km/h", "Only above 150 km/h"], ["Nunca en la ciudad", "Never in the city"]],
     why: "ANSV driver manual: hydroplaning can happen at speeds as low as 50 km/h with a lot of water, especially with wrong tire pressure or worn tread. Slow down as soon as it starts to rain." },
-  { t: "mov", q: "¿Hasta cuándo debe usar un niño la silla o el sistema de retención infantil?", en: "Until when must a child use a car seat or child restraint system?",
+  { t: "mov", g: "mov2", q: "¿Hasta cuándo debe usar un niño la silla o el sistema de retención infantil?", en: "Until when must a child use a car seat or child restraint system?",
     o: [["Hasta que el cinturón le pase por la clavícula y no por el cuello", "Until the belt crosses the collarbone, not the neck"], ["Hasta que cumpla un año", "Until age one"], ["Solo en viajes largos", "Only on long trips"]],
     why: "ANSV driver manual: use a child restraint until the diagonal belt sits on the collarbone, not the neck. Children of 8 to 10 who no longer fit a seat use a booster cushion." },
 
   // ---------- Normas de tránsito ----------
-  { t: "norm", g: "norm1", q: "Va a 50 km/h detrás de otro carro. ¿Qué distancia mínima debe dejar?", en: "You are doing 50 km/h behind another car. What minimum distance must you leave?",
-    o: [["20 metros", "20 meters"], ["5 metros", "5 meters"], ["50 metros", "50 meters"]],
-    why: "Art. 108: between 30 and 60 km/h keep 20 m (10 m up to 30 km/h, 25 m up to 80 km/h, 30 m above). Leave more in rain or on a bad surface." },
   { t: "norm", g: "norm1", q: "¿Cuándo debe reducir la velocidad a 30 km/h?", en: "When must you slow down to 30 km/h?",
     o: [["Cerca de una intersección o con poca visibilidad", "Near an intersection or with poor visibility"], ["Solo de noche", "Only at night"], ["Solo en carretera", "Only on the highway"]],
     why: "Art. 74: slow to 30 km/h in school and residential zones, where people gather, when visibility drops, when signs order it and near intersections." },
@@ -5687,12 +5704,6 @@ const DRIVE_QS = [
   { t: "norm", g: "norm4", q: "¿Qué pasa si maneja sin SOAT?", en: "What happens if you drive without SOAT?",
     o: [["Le ponen una multa y el vehículo es inmovilizado", "You are fined and the vehicle is impounded"], ["Nada, si no tiene accidentes", "Nothing, if you have no accidents"], ["Solo le dan una advertencia", "You only get a warning"]],
     why: "Art. 42: every vehicle needs valid SOAT. Art. 131, infraction D.2: driving without the mandatory insurance costs 30 daily minimum wages and the vehicle is immobilized." },
-  { t: "norm", g: "norm4", q: "¿Cuándo hace un carro particular nuevo su primera revisión técnico-mecánica?", en: "When does a new private car have its first vehicle inspection?",
-    o: [["Al cumplir cinco años de matriculado", "Five years after registration"], ["Al año de comprarlo", "One year after buying it"], ["Nunca, si es nuevo", "Never, if it is new"]],
-    why: "Art. 52 (as changed by Ley 2294 de 2023): new private cars from the 5th year after registration; motorcycles and public-service vehicles at 2 years. Skipping it is infraction C.35 and the vehicle is immobilized." },
-  { t: "norm", g: "norm4", q: "¿Puede hablar por celular mientras maneja?", en: "May you talk on the phone while driving?",
-    o: [["Solo con manos libres", "Only hands-free"], ["Sí, si va despacio", "Yes, if you drive slowly"], ["Sí, con una mano en el volante", "Yes, with one hand on the wheel"]],
-    why: "Art. 131, infraction C.38: using a phone while driving is prohibited unless it is hands-free." },
   { t: "norm", g: "norm2", q: "¿Por qué lado se debe adelantar a otro vehículo?", en: "On which side must you overtake another vehicle?",
     o: [["Por la izquierda", "On the left"], ["Por la derecha", "On the right"], ["Por la berma", "On the shoulder"]],
     why: "Art. 68: overtake using the lane on your left. Overtaking on the shoulder (berma), in a tunnel, on a bridge or on a curve is infraction D.6." },
@@ -5814,7 +5825,7 @@ const DRIVE_QS = [
   { t: "veh", q: "¿Qué es la revisión técnico-mecánica?", en: "What is the técnico-mecánica inspection?",
     o: [["Una inspección del estado del vehículo", "An inspection of the vehicle’s condition"], ["Un curso de manejo", "A driving course"], ["El pago del peaje", "Paying the toll"]],
     why: "Art. 51: it checks the body, emissions, mechanical and electrical systems, lights, brakes, tires and safety elements. Skipping it is infraction C.35 and the vehicle is immobilized." },
-  { t: "veh", q: "Un carro particular nuevo, ¿cuándo hace su primera revisión técnico-mecánica?", en: "When does a new private car get its first técnico-mecánica?",
+  { t: "veh", g: "norm4", q: "Un carro particular nuevo, ¿cuándo hace su primera revisión técnico-mecánica?", en: "When does a new private car get its first técnico-mecánica?",
     o: [["A los 5 años de matriculado", "5 years after registration"], ["Al mes de comprarlo", "One month after buying it"], ["Nunca", "Never"]],
     why: "Under current rules (Ley 2294 de 2023), new private cars have their first inspection at 5 years; new motorcycles at 2 years. After that it is periodic." },
   { t: "veh", q: "¿Qué es el SOAT?", en: "What is SOAT?",
@@ -5823,7 +5834,7 @@ const DRIVE_QS = [
   { t: "veh", q: "¿Cuándo se puede usar el pito?", en: "When may you use the horn?",
     o: [["Solo para prevenir accidentes o en emergencias", "Only to prevent accidents or in emergencies"], ["Para saludar a los amigos", "To greet friends"], ["Para que el carro de adelante arranque", "To make the car ahead move"]],
     why: "Art. 104: the horn may be used only to prevent accidents and in emergencies; loud air horns (cornetas) are banned in urban areas." },
-  { t: "veh", q: "En moto, ¿cuándo deben ir encendidas las luces?", en: "On a motorcycle, when must the lights be on?",
+  { t: "veh", g: "mov2", q: "En moto, ¿cuándo deben ir encendidas las luces?", en: "On a motorcycle, when must the lights be on?",
     o: [["Siempre, de día y de noche", "Always, day and night"], ["Solo de noche", "Only at night"], ["Solo con lluvia", "Only in the rain"]],
     why: "Art. 96: motorcycles must ride with front and rear lights on at all times." },
   { t: "veh", q: "Se enciende la luz roja de presión de aceite en el tablero. ¿Qué hace?", en: "The red oil-pressure warning light comes on. What do you do?",
@@ -5898,6 +5909,78 @@ const DRIVE_QS = [
    Ley 769 de 2002 (Código Nacional de Tránsito); write original text, cite
    the article. Topics without lessons show as "coming soon". */
 const DRIVE_GUIDE = {
+  mov: [
+    { id: "mov1", es: "El alcohol y el cansancio", en: "Alcohol and tiredness",
+      words: ["el alcohol", "cansado", "descansar", "la multa"],
+      text: [
+        ["Manejar después de tomar alcohol es muy peligroso: el alcohol hace más lentos los reflejos y quita la atención.", "Driving after drinking is very dangerous: alcohol slows your reflexes and takes away your attention."],
+        ["En Colombia, la sanción empieza en el grado cero: de 20 a 39 miligramos de alcohol por cada 100 mililitros de sangre. Por eso la regla más segura es simple: si toma, no maneje.", "In Colombia, penalties start at grade zero: 20 to 39 milligrams of alcohol per 100 milliliters of blood. So the safest rule is simple: if you drink, don't drive."],
+        ["La primera vez en grado cero, le suspenden la licencia por un año, le ponen una multa de 90 salarios mínimos diarios, debe hacer 20 horas de acciones comunitarias y el vehículo queda inmovilizado.", "The first time at grade zero, your license is suspended for a year, you are fined 90 daily minimum wages, you do 20 hours of community work and the vehicle is impounded."],
+        ["Si no permite la prueba de alcohol o huye, le cancelan la licencia, le ponen una multa de 1.440 salarios mínimos diarios y el vehículo queda inmovilizado 20 días hábiles.", "If you refuse the alcohol test or flee, your license is cancelled, you are fined 1,440 daily minimum wages and the vehicle is impounded for 20 working days."],
+        ["El cansancio también es peligroso. Si siente sueño, pare en un lugar seguro y descanse: unos pocos segundos de sueño pueden causar un accidente.", "Tiredness is dangerous too. If you feel sleepy, stop somewhere safe and rest: a few seconds of sleep can cause a crash."]
+      ],
+      facts: [
+        ["Grado cero: de 20 a 39 mg de alcohol por 100 ml de sangre. Ya hay sanción.", "Grade zero: 20–39 mg of alcohol per 100 ml of blood. Already penalized.", "Ley 769 de 2002, art. 152 (Ley 1696 de 2013)"],
+        ["No permitir la prueba: le cancelan la licencia y la multa es de 1.440 salarios mínimos diarios.", "Refusing the test: license cancelled, fine of 1,440 daily minimum wages.", "Ley 769 de 2002, art. 152 (Ley 1696 de 2013)"],
+        ["Con sueño: pare en un lugar seguro y descanse.", "Sleepy: stop somewhere safe and rest.", "Manual para conductores, ANSV"]
+      ] },
+    { id: "mov2", es: "Cinturón, niños y casco", en: "Seat belts, children and helmets",
+      words: ["el cinturón", "el casco", "la moto", "el chaleco"],
+      text: [
+        ["El conductor y los pasajeros de adelante deben usar el cinturón de seguridad en todas las vías, también en la ciudad. Si un ocupante no lo usa, es una infracción.", "The driver and front passengers must wear a seat belt on every road, in the city too. If an occupant doesn't wear one, it is an offence."],
+        ["Los niños menores de diez años no pueden viajar en el asiento de adelante. Los menores de dos años van atrás, en una silla de seguridad.", "Children under ten may not ride in the front seat. Children under two ride in the back, in a safety seat."],
+        ["El niño usa una silla o un cojín elevador hasta que el cinturón le pasa por la clavícula y no por el cuello.", "A child uses a car seat or booster cushion until the belt crosses the collarbone and not the neck."],
+        ["En moto, el conductor y el acompañante deben usar casco. Sin casco, la moto es inmovilizada.", "On a motorcycle, the rider and the passenger must wear a helmet. Without one, the motorcycle is impounded."],
+        ["De seis de la tarde a seis de la mañana, y con poca visibilidad, el motociclista y su acompañante usan chaleco o chaqueta reflectiva. La moto lleva las luces encendidas todo el tiempo.", "From six in the evening to six in the morning, and in poor visibility, the rider and passenger wear a reflective vest or jacket. The motorcycle keeps its lights on all the time."]
+      ],
+      facts: [
+        ["Cinturón: conductor y pasajeros de adelante, en todas las vías.", "Seat belt: driver and front passengers, on every road.", "Ley 769 de 2002, arts. 82 y 131 (C.6)"],
+        ["Menores de diez años: nunca en el asiento de adelante.", "Under ten: never in the front seat.", "Ley 769 de 2002, art. 82"],
+        ["Moto: casco para los dos y luces siempre encendidas.", "Motorcycle: helmets for both and lights always on.", "Ley 769 de 2002, arts. 94 y 96 (Ley 2251 de 2022)"]
+      ] },
+    { id: "mov3", es: "Distancia y frenado", en: "Following distance and stopping",
+      words: ["frenar", "el freno", "la distancia", "acelerar"],
+      text: [
+        ["Para parar, el carro necesita dos distancias: la de reacción, mientras usted ve el peligro y pisa el freno, y la de frenado.", "To stop, a car needs two distances: the reaction distance, while you see the danger and press the brake, and the braking distance."],
+        ["Para calcular la distancia de reacción, multiplique el primer número de la velocidad por tres: a 60 km/h, seis por tres, unos 18 metros.", "To estimate the reaction distance, multiply the first digit of your speed by three: at 60 km/h, six times three, about 18 meters."],
+        ["Si duplica la velocidad, la energía del carro se multiplica por cuatro, y necesita mucha más distancia para frenar.", "If you double your speed, the car's energy is multiplied by four, and you need much more distance to brake."],
+        ["Use la regla de los cuatro segundos: cuando el carro de adelante pasa un poste, cuente cuatro segundos. Si llega al poste antes de terminar, está muy cerca.", "Use the four-second rule: when the car ahead passes a pole, count four seconds. If you reach the pole before you finish, you are too close."],
+        ["La ley también da distancias mínimas: a 50 km/h, 20 metros; a 70 km/h, 25 metros. Con lluvia o con mal piso, deje más.", "The law also sets minimum distances: at 50 km/h, 20 meters; at 70 km/h, 25 meters. In rain or on a bad surface, leave more."]
+      ],
+      facts: [
+        ["Distancia para parar = reacción + frenado.", "Stopping distance = reaction + braking.", "Manual para conductores, ANSV"],
+        ["A 60 km/h, la reacción es de unos 18 metros.", "At 60 km/h, the reaction distance is about 18 m.", "Manual para conductores, ANSV"],
+        ["Doble velocidad = cuatro veces la energía.", "Double the speed = four times the energy.", "Manual para conductores, ANSV"],
+        ["De 60 a 80 km/h: mínimo 25 metros con el vehículo de adelante.", "60–80 km/h: at least 25 m from the vehicle ahead.", "Ley 769 de 2002, art. 108"]
+      ] },
+    { id: "mov4", es: "Lluvia y niebla", en: "Rain and fog",
+      words: ["la lluvia", "la niebla", "la llanta", "las luces"],
+      text: [
+        ["Con lluvia, el piso está resbaloso y el carro necesita más distancia para frenar. Baje la velocidad apenas empiece a llover y deje más espacio.", "In rain the road is slippery and the car needs more distance to brake. Slow down as soon as it starts raining and leave more space."],
+        ["Con mucha agua en la vía, las llantas pueden perder contacto con el piso: es el hidroplaneo. Puede pasar desde unos 50 km/h, sobre todo con llantas gastadas o con mala presión.", "With a lot of water on the road, the tires can lose contact with the surface: that is hydroplaning. It can happen from about 50 km/h, especially with worn tires or the wrong pressure."],
+        ["Con niebla, use las luces medias, no las altas: la luz alta rebota en la niebla como en un espejo. Si tiene luces antiniebla, úselas, y deje más distancia.", "In fog use low beams, not high beams: high beams bounce off the fog like a mirror. If you have fog lights, use them, and leave more distance."],
+        ["Con lluvia o niebla, encienda las luces aunque sea de día: la ley las pide siempre que la visibilidad es mala.", "In rain or fog, turn your lights on even in the daytime: the law requires them whenever visibility is poor."]
+      ],
+      facts: [
+        ["Lluvia: menos velocidad y más distancia.", "Rain: less speed, more distance.", "Manual para conductores, ANSV; Ley 769 de 2002, art. 108"],
+        ["Hidroplaneo: desde unos 50 km/h con mucha agua.", "Hydroplaning: from about 50 km/h with a lot of water.", "Manual para conductores, ANSV"],
+        ["Niebla: luces medias, nunca las altas.", "Fog: low beams, never high beams.", "Manual para conductores, ANSV"],
+        ["Mala visibilidad: luces encendidas, también de día.", "Poor visibility: lights on, in the daytime too.", "Ley 769 de 2002, art. 86"]
+      ] },
+    { id: "mov5", es: "Peatones, motos y accidentes", en: "Pedestrians, motorcycles and crashes",
+      words: ["el peatón", "el retrovisor", "el accidente", "la emergencia"],
+      text: [
+        ["En la ciudad, los peatones deben cruzar solo por zonas autorizadas: puentes peatonales, pasos peatonales y esquinas.", "In the city, pedestrians must cross only at authorized places: footbridges, pedestrian crossings and corners."],
+        ["Los niños menores de seis años, los ancianos, los ciegos y las personas bajo los efectos del alcohol deben cruzar acompañados por una persona mayor de dieciséis años.", "Children under six, the elderly, blind people and people under the influence of alcohol must cross with someone over sixteen."],
+        ["Las motos y las bicicletas van por la derecha, a no más de un metro de la orilla. Antes de girar a la derecha, mire los espejos y gire la cabeza: pueden estar en su punto ciego.", "Motorcycles and bicycles ride on the right, no more than a meter from the edge. Before turning right, check your mirrors and turn your head: they may be in your blind spot."],
+        ["Si tiene un accidente con heridos, no se vaya. Llame al 123, proteja el lugar y no mueva a los heridos, salvo que estén en peligro inmediato.", "If you have a crash with injuries, don't leave. Call 123, protect the scene and don't move the injured unless they are in immediate danger."]
+      ],
+      facts: [
+        ["Cruzan con un acompañante mayor de 16 años: niños menores de 6, ancianos y ciegos.", "Cross with someone over 16: children under 6, the elderly and blind people.", "Ley 769 de 2002, art. 59"],
+        ["Motos y bicicletas: por la derecha, a máximo un metro de la orilla.", "Motorcycles and bicycles: on the right, at most a meter from the edge.", "Ley 769 de 2002, art. 94"],
+        ["Emergencias en Colombia: llame al 123.", "Emergencies in Colombia: call 123.", "Línea nacional de emergencias"]
+      ] }
+  ],
   norm: [
     { id: "norm1", es: "La velocidad", en: "Speed limits",
       words: ["la velocidad", "frenar", "la zona escolar", "la distancia"],
