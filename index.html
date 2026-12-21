@@ -1931,7 +1931,7 @@ const VOCAB = {
     ["la curva","curve","↪️"],["el hueco","pothole (Col.)","🕳️"],["el camión","truck","🚚"],
     ["el retrovisor","rearview mirror","🪞"],["la batería","battery","🔋"],["el aceite","oil","🛢️"],
     ["el baúl","trunk (Col.)","🚗🧳"],["el parqueadero","parking lot (Col.)","🅿️🚗"],["la licencia","driver's license","🪪"],
-    ["adelantar","to overtake / pass","⏩"],["las luces","lights","💡"],["el bus","bus","🚌"]
+    ["adelantar","to overtake / pass","⏩"],["las luces","lights","💡"],["la direccional","turn signal","💡↪️"],["la ambulancia","ambulance","🚑"],["la distancia","distance","📏"],["la zona escolar","school zone","🎒🚸"],["el bus","bus","🚌"]
   ],
   "Surgery & Recovery 🤕": [
     ["el quiste","cyst","🔴"],["el bulto","lump","⛰️"],["la nuca","nape (back of head)","🙇"],
@@ -2431,6 +2431,10 @@ const SENTENCES = {
   "Driving & License 🚗||la gasolina": ["Necesito echar ___ antes del viaje.", "gasolina", "I need to put in gas before the trip."],
   "Driving & License 🚗||el cinturón": ["Ponte el ___ antes de arrancar.", "cinturón", "Put on your seatbelt before you start."],
   "Driving & License 🚗||la placa": ["El agente anotó la ___ del carro.", "placa", "The officer wrote down the car's license plate."],
+  "Driving & License 🚗||la direccional": ["Ponga la ___ antes de girar.", "direccional", "Put on your turn signal before turning."],
+  "Driving & License 🚗||la ambulancia": ["Cuando pasa la ___, me orillo a la derecha.", "ambulancia", "When the ambulance goes by, I pull over to the right."],
+  "Driving & License 🚗||la distancia": ["Deje buena ___ con el carro de adelante.", "distancia", "Leave a good distance from the car in front."],
+  "Driving & License 🚗||la zona escolar": ["En la ___ se maneja despacio.", "zona escolar", "In the school zone you drive slowly."],
   "Driving & License 🚗||el SOAT": ["El ___ vence en marzo.", "SOAT", "The SOAT insurance expires in March."],
   "Driving & License 🚗||el pare": ["Hay que parar en el ___.", "pare", "You have to stop at the stop sign."],
   "Driving & License 🚗||el peatón": ["El ___ tiene prioridad en la cebra.", "peatón", "The pedestrian has priority at the crosswalk."],
@@ -2615,6 +2619,8 @@ const synonymNote = (said, target) =>
 /* Common non-vocabulary words that appear across the example sentences, so
    long-press word lookup works offline for function words and verbs too. */
 const WORD_GLOSS = {
+  // Driving study guide (Normas de tránsito)
+  "kilómetros": "kilometers", "algunas": "some", "límite": "limit", "zonas": "zones", "escolares": "school (adj.)", "residenciales": "residential", "residencial": "residential", "bajar": "to lower / go down", "donde": "where", "poca": "little / not much", "visibilidad": "visibility", "carreteras": "highways / roads", "máximo": "maximum", "calzada": "carriageway (doble calzada = divided highway)", "peatonales": "pedestrian (adj.)", "camiones": "trucks", "carga": "cargo / load", "baje": "lower / slow down (command)", "movimiento": "movement / motion", "entrar": "to enter", "esperar": "to wait", "bomberos": "firefighters", "anuncian": "(they) announce", "oríllese": "pull over (command)", "use": "use (command)", "nunca": "never", "berma": "road shoulder", "puentes": "bridges", "túneles": "tunnels", "glorietas": "roundabouts", "túnel": "tunnel", "ponga": "put (command)", "quede": "stay / end up (command)", "centímetros": "centimeters", "fila": "row / line (doble fila = double-parked)", "hidrante": "fire hydrant", "entrada": "entrance", "garaje": "garage", "ciclorruta": "bike lane", "cámbiela": "change it (command)", "alcanza": "(you) catch up with", "mínimo": "minimum", "lleve": "carry (command)", "llevarla": "to carry it", "vigente": "valid / in force", "ponen": "(they) put / give (a fine)", "inmovilizado": "impounded / immobilized", "quinto": "fifth", "matriculado": "registered", "prohíbe": "prohibits", "ciertas": "certain", "define": "defines / sets", "alcaldía": "mayor's office / city hall", "prohibida": "prohibited", "libres": "free (manos libres = hands-free)", "reducir": "to reduce", "parqueo": "parking", "accidentes": "accidents", "dan": "(they) give", "advertencia": "warning", "cumplir": "to complete / turn (an age)", "comprarlo": "to buy it", "recta": "straight road", "pite": "honks (subjunctive)", "porque": "because", "orillarse": "to pull over", "estorbar": "to get in the way", "seco": "dry (frenar en seco = brake hard)", "metro": "meter", "propio": "own", "justo": "just / right (as)", "medianoche": "midnight", "foto": "photo", "impuesto": "tax", "anual": "annual", "altas": "high (luces altas = high beams)", "mejores": "better", "orillo": "(I) pull over",
   // Driving study guide (Señalización)
   "conductores": "drivers", "ciclistas": "cyclists", "obedecerlas": "to obey them", "prohibiciones": "prohibitions", "limitaciones": "limits", "restricciones": "restrictions", "redondas": "round", "fondo": "background", "símbolos": "symbols", "negros": "black", "infracción": "traffic offence / violation", "advierten": "(they) warn", "pendiente": "slope", "amarillas": "yellow", "rombo": "diamond (shape)", "informativas": "information (signs)", "identifican": "(they) identify", "vías": "roads", "guían": "(they) guide", "destinos": "destinations", "distancias": "distances", "rectangulares": "rectangular", "transitorias": "temporary (signs)", "cambian": "(they) change", "reglas": "rules", "durante": "during", "color": "color", "líneas": "lines", "marcas": "markings", "pintadas": "painted", "pavimento": "road surface / pavement", "también": "also / too", "reglamentaria": "regulatory (sign)", "prohibición": "prohibition", "restricción": "restriction", "preventiva": "warning (sign)", "temporal": "temporary", "octágono": "octagon", "detenerse": "to stop (come to a halt)", "completo": "complete (por completo = completely)", "mirar": "to look", "lados": "sides", "ceda": "yield / give way (ceda el paso)", "disminuya": "reduce / slow down (command)", "deje": "let / allow (command)", "vehículos": "vehicles", "salarios": "wages", "mínimos": "minimum", "diarios": "daily", "cosas": "things", "diferentes": "different", "obedecen": "(they) are obeyed", "verticales": "vertical", "último": "last", "deténgase": "stop! (command)", "vertical": "vertical", "peatonal": "pedestrian (adj.)", "pisarla": "to step on it", "atención": "attention", "acelere": "speed up (command)", "dentro": "inside", "termine": "finish (command)", "libre": "free / clear", "respetando": "respecting", "salvo": "except / unless", "prohíba": "prohibits (subjunctive)", "precaución": "caution", "igual": "the same / equal", "giro": "turn", "permitido": "allowed", "cediendo": "yielding / giving way", "segmentada": "dashed (line)", "sentido": "direction (of traffic)", "separa": "separates", "carriles": "lanes", "sentidos": "directions", "opuestos": "opposite", "blancas": "white", "separan": "(they) separate", "mismo": "same", "marcan": "(they) mark", "pendientes": "slopes", "intersecciones": "intersections", "pasos": "crossings / steps", "cruzarla": "to cross it", "blanca": "white",
   // Driving & License sentences
@@ -5669,55 +5675,73 @@ const DRIVE_QS = [
     why: "ANSV driver manual: use a child restraint until the diagonal belt sits on the collarbone, not the neck. Children of 8 to 10 who no longer fit a seat use a booster cushion." },
 
   // ---------- Normas de tránsito ----------
-  { t: "norm", q: "¿Por qué lado se debe adelantar a otro vehículo?", en: "On which side must you overtake another vehicle?",
+  { t: "norm", g: "norm1", q: "Va a 50 km/h detrás de otro carro. ¿Qué distancia mínima debe dejar?", en: "You are doing 50 km/h behind another car. What minimum distance must you leave?",
+    o: [["20 metros", "20 meters"], ["5 metros", "5 meters"], ["50 metros", "50 meters"]],
+    why: "Art. 108: between 30 and 60 km/h keep 20 m (10 m up to 30 km/h, 25 m up to 80 km/h, 30 m above). Leave more in rain or on a bad surface." },
+  { t: "norm", g: "norm1", q: "¿Cuándo debe reducir la velocidad a 30 km/h?", en: "When must you slow down to 30 km/h?",
+    o: [["Cerca de una intersección o con poca visibilidad", "Near an intersection or with poor visibility"], ["Solo de noche", "Only at night"], ["Solo en carretera", "Only on the highway"]],
+    why: "Art. 74: slow to 30 km/h in school and residential zones, where people gather, when visibility drops, when signs order it and near intersections." },
+  { t: "norm", g: "norm3", q: "Dentro de la ciudad, de noche, ¿qué luces debe usar?", en: "Inside the city at night, which lights must you use?",
+    o: [["La luz media", "Low beams"], ["La luz alta", "High beams"], ["Solo las luces de parqueo", "Only the parking lights"]],
+    why: "Art. 86: inside the urban perimeter use low beams (luz media). High beams only outside the city, and not when meeting or following another vehicle." },
+  { t: "norm", g: "norm4", q: "¿Qué pasa si maneja sin SOAT?", en: "What happens if you drive without SOAT?",
+    o: [["Le ponen una multa y el vehículo es inmovilizado", "You are fined and the vehicle is impounded"], ["Nada, si no tiene accidentes", "Nothing, if you have no accidents"], ["Solo le dan una advertencia", "You only get a warning"]],
+    why: "Art. 42: every vehicle needs valid SOAT. Art. 131, infraction D.2: driving without the mandatory insurance costs 30 daily minimum wages and the vehicle is immobilized." },
+  { t: "norm", g: "norm4", q: "¿Cuándo hace un carro particular nuevo su primera revisión técnico-mecánica?", en: "When does a new private car have its first vehicle inspection?",
+    o: [["Al cumplir cinco años de matriculado", "Five years after registration"], ["Al año de comprarlo", "One year after buying it"], ["Nunca, si es nuevo", "Never, if it is new"]],
+    why: "Art. 52 (as changed by Ley 2294 de 2023): new private cars from the 5th year after registration; motorcycles and public-service vehicles at 2 years. Skipping it is infraction C.35 and the vehicle is immobilized." },
+  { t: "norm", g: "norm4", q: "¿Puede hablar por celular mientras maneja?", en: "May you talk on the phone while driving?",
+    o: [["Solo con manos libres", "Only hands-free"], ["Sí, si va despacio", "Yes, if you drive slowly"], ["Sí, con una mano en el volante", "Yes, with one hand on the wheel"]],
+    why: "Art. 131, infraction C.38: using a phone while driving is prohibited unless it is hands-free." },
+  { t: "norm", g: "norm2", q: "¿Por qué lado se debe adelantar a otro vehículo?", en: "On which side must you overtake another vehicle?",
     o: [["Por la izquierda", "On the left"], ["Por la derecha", "On the right"], ["Por la berma", "On the shoulder"]],
     why: "Art. 68: overtake using the lane on your left. Overtaking on the shoulder (berma), in a tunnel, on a bridge or on a curve is infraction D.6." },
-  { t: "norm", q: "¿Dónde está prohibido adelantar?", en: "Where is overtaking prohibited?",
+  { t: "norm", g: "norm2", q: "¿Dónde está prohibido adelantar?", en: "Where is overtaking prohibited?",
     o: [["En curvas, intersecciones y cerca de pasos peatonales", "On curves, at intersections and near crosswalks"], ["En una recta con buena visibilidad", "On a straight road with good visibility"], ["En una vía de doble calzada", "On a divided highway"]],
     why: "Art. 73 lists intersections, curves or slopes, the vicinity of crosswalks and solid center lines; infraction D.6 adds bridges, tunnels and the shoulder." },
-  { t: "norm", q: "¿Quién tiene la prelación en una glorieta?", en: "Who has priority in a roundabout?",
+  { t: "norm", g: "norm2", q: "¿Quién tiene la prelación en una glorieta?", en: "Who has priority in a roundabout?",
     o: [["Los vehículos que ya están en la glorieta", "Vehicles already in the roundabout"], ["Los vehículos que van a entrar", "Vehicles about to enter"], ["El vehículo más grande", "The biggest vehicle"]],
     why: "Art. 70: a vehicle inside a roundabout (glorieta) has priority over those entering, as long as it is moving." },
-  { t: "norm", q: "En una intersección sin señales ni semáforo, ¿quién tiene la prelación?", en: "At an intersection with no signs or lights, who has priority?",
+  { t: "norm", g: "norm2", q: "En una intersección sin señales ni semáforo, ¿quién tiene la prelación?", en: "At an intersection with no signs or lights, who has priority?",
     o: [["El vehículo que viene por la derecha", "The vehicle coming from the right"], ["El vehículo más rápido", "The fastest vehicle"], ["El que pite primero", "Whoever honks first"]],
     why: "Art. 70: at intersections without signs (except roundabouts) the vehicle on the right has priority." },
-  { t: "norm", q: "Va a girar a la izquierda y viene un carro de frente que sigue derecho. ¿Quién pasa primero?", en: "You are turning left and an oncoming car is going straight. Who goes first?",
+  { t: "norm", g: "norm2", q: "Va a girar a la izquierda y viene un carro de frente que sigue derecho. ¿Quién pasa primero?", en: "You are turning left and an oncoming car is going straight. Who goes first?",
     o: [["El que sigue derecho", "The one going straight"], ["Usted, porque ya puso la direccional", "You, because you already signaled"], ["El que llegue primero", "Whoever gets there first"]],
     why: "Art. 70: when one vehicle turns left, the oncoming vehicle going straight has priority." },
-  { t: "norm", q: "Escucha la sirena de una ambulancia detrás de usted. ¿Qué hace?", en: "You hear an ambulance siren behind you. What do you do?",
+  { t: "norm", g: "norm2", q: "Escucha la sirena de una ambulancia detrás de usted. ¿Qué hace?", en: "You hear an ambulance siren behind you. What do you do?",
     o: [["Orillarse a la derecha y detenerse", "Pull over to the right and stop"], ["Acelerar para no estorbar", "Speed up to stay out of the way"], ["Frenar en seco en su carril", "Brake hard in your lane"]],
     why: "Art. 64: give way to emergency vehicles by pulling over to the right side of the road and stopping." },
-  { t: "norm", q: "¿Cuál es la velocidad máxima general en la ciudad?", en: "What is the general speed limit in the city?",
+  { t: "norm", g: "norm1", q: "¿Cuál es la velocidad máxima general en la ciudad?", en: "What is the general speed limit in the city?",
     o: [["50 km/h", "50 km/h"], ["80 km/h", "80 km/h"], ["100 km/h", "100 km/h"]],
     why: "Art. 106 (as changed by Ley 2251 de 2022): the urban limit may not exceed 50 km/h unless a road section is specifically signed higher." },
-  { t: "norm", q: "¿Cuál es la velocidad máxima en una zona escolar?", en: "What is the speed limit in a school zone?",
+  { t: "norm", g: "norm1", q: "¿Cuál es la velocidad máxima en una zona escolar?", en: "What is the speed limit in a school zone?",
     o: [["30 km/h", "30 km/h"], ["60 km/h", "60 km/h"], ["80 km/h", "80 km/h"]],
     why: "Art. 106: school and residential zones have a limit of up to 30 km/h." },
-  { t: "norm", q: "¿Cuál es la velocidad máxima en una carretera nacional, si no hay otra señal?", en: "What is the speed limit on a national highway, if there is no other sign?",
+  { t: "norm", g: "norm1", q: "¿Cuál es la velocidad máxima en una carretera nacional, si no hay otra señal?", en: "What is the speed limit on a national highway, if there is no other sign?",
     o: [["90 km/h", "90 km/h"], ["120 km/h", "120 km/h"], ["60 km/h", "60 km/h"]],
     why: "Art. 107: on national and departmental roads the cap is 90 km/h; 120 km/h is allowed only on divided highways without pedestrian crossings." },
-  { t: "norm", q: "¿Puede girar a la derecha con el semáforo en rojo?", en: "May you turn right on a red light?",
+  { t: "norm", g: "sen3", q: "¿Puede girar a la derecha con el semáforo en rojo?", en: "May you turn right on a red light?",
     o: [["Sí, si no hay señal que lo prohíba y respetando al peatón", "Yes, unless a sign prohibits it, and yielding to pedestrians"], ["No, nunca", "No, never"], ["Sí, sin detenerse", "Yes, without stopping"]],
     why: "Art. 118: a right turn on red is allowed, giving priority to pedestrians, unless a special sign prohibits it." },
-  { t: "norm", q: "¿A qué distancia mínima de una intersección puede estacionar en la ciudad?", en: "How far from an intersection must you be to park in the city?",
+  { t: "norm", g: "norm3", q: "¿A qué distancia mínima de una intersección puede estacionar en la ciudad?", en: "How far from an intersection must you be to park in the city?",
     o: [["5 metros", "5 meters"], ["1 metro", "1 meter"], ["50 centímetros", "50 centimeters"]],
     why: "Art. 75: park no more than 30 cm from the curb and at least 5 m from the intersection." },
-  { t: "norm", q: "¿Dónde está prohibido parquear?", en: "Where is parking prohibited?",
+  { t: "norm", g: "norm3", q: "¿Dónde está prohibido parquear?", en: "Where is parking prohibited?",
     o: [["Sobre el andén o frente a un hidrante", "On the sidewalk or in front of a fire hydrant"], ["En un parqueadero público", "In a public parking lot"], ["En su propio garaje", "In your own garage"]],
     why: "Art. 76 prohibits parking on sidewalks and green areas, on curves, in double rows, and in front of hydrants and driveways." },
-  { t: "norm", q: "En la ciudad, ¿con cuánta anticipación debe poner la direccional antes de girar?", en: "In the city, how far ahead must you signal before turning?",
+  { t: "norm", g: "norm3", q: "En la ciudad, ¿con cuánta anticipación debe poner la direccional antes de girar?", en: "In the city, how far ahead must you signal before turning?",
     o: [["Al menos 30 metros antes", "At least 30 meters before"], ["Justo al girar", "Right as you turn"], ["No es necesario", "It is not necessary"]],
     why: "Art. 67: signal at least 30 m before turning in urban areas and 60 m on highways. Not signaling is infraction C.07." },
-  { t: "norm", q: "¿Entre qué horas deben ir encendidas las luces del carro?", en: "Between what hours must your car lights be on?",
+  { t: "norm", g: "norm3", q: "¿Entre qué horas deben ir encendidas las luces del carro?", en: "Between what hours must your car lights be on?",
     o: [["Desde las 6 de la tarde hasta las 6 de la mañana", "From 6 p.m. to 6 a.m."], ["Solo después de medianoche", "Only after midnight"], ["Solo en carretera", "Only on the highway"]],
     why: "Art. 86: lights on from 18:00 to 6:00 and whenever visibility is poor; in the city use low beams (luz media)." },
-  { t: "norm", q: "¿Qué documentos debe tener vigentes para manejar?", en: "Which documents must be valid for you to drive?",
+  { t: "norm", g: "norm4", q: "¿Qué documentos debe tener vigentes para manejar?", en: "Which documents must be valid for you to drive?",
     o: [["Licencia de conducción, licencia de tránsito y SOAT", "Driver’s license, vehicle registration and SOAT"], ["Solo la cédula", "Only your ID card"], ["El pasaporte y una foto", "Your passport and a photo"]],
     why: "Art. 34: no vehicle may circulate without its licencia de tránsito; art. 42: SOAT is mandatory; infraction B.1: driving without carrying your license. Authorities can also check them digitally (art. 17)." },
-  { t: "norm", q: "¿Qué es el pico y placa?", en: "What is pico y placa?",
+  { t: "norm", g: "norm4", q: "¿Qué es el pico y placa?", en: "What is pico y placa?",
     o: [["Una restricción según el último número de la placa", "A restriction based on the last digit of the plate"], ["Un impuesto anual", "An annual tax"], ["Una zona para parquear gratis", "A free parking zone"]],
     why: "In Medellín it restricts driving at certain hours depending on your plate. Driving at prohibited hours is infraction C.14 and the vehicle is immobilized." },
-  { t: "norm", q: "Viene un vehículo de frente de noche. ¿A qué distancia debe cambiar a luces medias?", en: "A vehicle is coming toward you at night. At what distance must you switch to low beams?",
+  { t: "norm", g: "norm3", q: "Viene un vehículo de frente de noche. ¿A qué distancia debe cambiar a luces medias?", en: "A vehicle is coming toward you at night. At what distance must you switch to low beams?",
     o: [["A 150 metros o menos", "At 150 meters or less"], ["A 10 metros", "At 10 meters"], ["Nunca: las altas siempre son mejores", "Never: high beams are always better"]],
     why: "ANSV driver manual: do not use high beams within 150 m of oncoming vehicles. When following another car, switch to low beams at about one block (70–90 m)." },
 
@@ -5874,6 +5898,67 @@ const DRIVE_QS = [
    Ley 769 de 2002 (Código Nacional de Tránsito); write original text, cite
    the article. Topics without lessons show as "coming soon". */
 const DRIVE_GUIDE = {
+  norm: [
+    { id: "norm1", es: "La velocidad", en: "Speed limits",
+      words: ["la velocidad", "frenar", "la zona escolar", "la distancia"],
+      text: [
+        ["En la ciudad, la velocidad máxima es de 50 kilómetros por hora. Solo algunas vías tienen otro límite, y siempre lo indica una señal.", "In the city the speed limit is 50 km/h. Only some roads have a different limit, and a sign always shows it."],
+        ["En las zonas escolares y en las zonas residenciales, el límite es de 30 kilómetros por hora.", "In school zones and residential zones the limit is 30 km/h."],
+        ["También debe bajar a 30 kilómetros por hora cerca de una intersección, donde hay mucha gente y cuando hay poca visibilidad.", "You must also slow to 30 km/h near an intersection, where there are many people, and when visibility is poor."],
+        ["En las carreteras, el máximo es de 90 kilómetros por hora. En una doble calzada sin pasos peatonales, puede ser de hasta 120. Los camiones de carga de servicio público no pueden pasar de 80.", "On highways the maximum is 90 km/h. On a divided highway with no pedestrian crossings it can be up to 120. Public-service cargo trucks may not exceed 80."],
+        ["Deje distancia con el vehículo de adelante: hasta 30 km/h, 10 metros; de 30 a 60, 20 metros; de 60 a 80, 25 metros; a más de 80, 30 metros. Con lluvia o con mal piso, deje más.", "Leave distance from the vehicle in front: up to 30 km/h, 10 m; 30 to 60, 20 m; 60 to 80, 25 m; over 80, 30 m. In rain or on a bad surface, leave more."]
+      ],
+      facts: [
+        ["Ciudad: máximo 50 km/h. Zona escolar o residencial: 30 km/h.", "City: 50 km/h max. School or residential zone: 30 km/h.", "Ley 769 de 2002, art. 106 (Ley 2251 de 2022)"],
+        ["Carretera: máximo 90 km/h; doble calzada sin pasos peatonales: 120 km/h.", "Highway: 90 km/h max; divided highway with no pedestrian crossings: 120 km/h.", "Ley 769 de 2002, art. 107 (Ley 2251 de 2022)"],
+        ["Cerca de una intersección: baje a 30 km/h.", "Near an intersection: slow to 30 km/h.", "Ley 769 de 2002, art. 74"],
+        ["De 30 a 60 km/h: 20 metros con el vehículo de adelante.", "30–60 km/h: 20 m from the vehicle in front.", "Ley 769 de 2002, art. 108"]
+      ] },
+    { id: "norm2", es: "¿Quién pasa primero?", en: "Who goes first, and overtaking",
+      words: ["la glorieta", "el cruce", "la ambulancia", "adelantar"],
+      text: [
+        ["En una intersección sin señales ni semáforo, pasa primero el vehículo que viene por la derecha.", "At an intersection with no signs or lights, the vehicle coming from the right goes first."],
+        ["En una glorieta, tiene prelación el vehículo que ya está dentro y en movimiento. El que va a entrar debe esperar.", "In a roundabout, the vehicle already inside and moving has priority. The one about to enter must wait."],
+        ["Si usted va a girar a la izquierda y viene un carro de frente que sigue derecho, ese carro pasa primero.", "If you are turning left and an oncoming car is going straight, that car goes first."],
+        ["Cuando una ambulancia, los bomberos o la policía anuncian su paso con sirena o luces, oríllese a la derecha y deténgase.", "When an ambulance, the fire brigade or the police announce themselves with a siren or lights, pull over to the right and stop."],
+        ["Para adelantar, use con precaución el carril de la izquierda. Nunca adelante por la derecha ni por la berma.", "To overtake, use the left lane with care. Never overtake on the right or on the shoulder."],
+        ["No adelante en curvas, pendientes, intersecciones, puentes o túneles, cerca de un paso de peatones, ni cuando hay poca visibilidad.", "Do not overtake on curves, slopes, intersections, bridges or tunnels, near a pedestrian crossing, or when visibility is poor."]
+      ],
+      facts: [
+        ["Sin señales: pasa primero el de la derecha (menos en glorietas).", "No signs: the one on the right goes first (except in roundabouts).", "Ley 769 de 2002, art. 70"],
+        ["Glorieta: pasa primero el que ya está dentro.", "Roundabout: the one already inside goes first.", "Ley 769 de 2002, art. 70"],
+        ["Sirena o luces de emergencia: a la derecha y deténgase.", "Emergency siren or lights: pull over right and stop.", "Ley 769 de 2002, art. 64"],
+        ["Adelantar en berma, puente, túnel o curva: infracción D.6 (30 salarios mínimos diarios).", "Overtaking on the shoulder, a bridge, tunnel or curve: infraction D.6 (30 daily minimum wages).", "Ley 769 de 2002, arts. 73 y 131"]
+      ] },
+    { id: "norm3", es: "Parquear, direccionales y luces", en: "Parking, turn signals and lights",
+      words: ["parquear", "la direccional", "el andén", "las luces"],
+      text: [
+        ["Ponga la direccional antes de girar o de cambiar de carril: en la ciudad, por lo menos 30 metros antes; en carretera, 60 metros antes.", "Put on your turn signal before turning or changing lanes: in the city at least 30 m before; on the highway 60 m before."],
+        ["Para parquear en la calle, quede a no más de 30 centímetros del andén y a 5 metros o más de la intersección.", "To park on the street, stay no more than 30 cm from the curb and at least 5 m from the intersection."],
+        ["Está prohibido parquear sobre el andén, en curvas, en puentes y túneles, en doble fila, frente a un hidrante o a la entrada de un garaje, y en la ciclorruta.", "Parking is prohibited on the sidewalk, on curves, on bridges and in tunnels, double-parked, in front of a hydrant or a garage entrance, and in a bike lane."],
+        ["Las luces deben ir encendidas desde las seis de la tarde hasta las seis de la mañana, y también cuando hay poca visibilidad.", "Lights must be on from six in the evening to six in the morning, and also whenever visibility is poor."],
+        ["En la ciudad se usa la luz media. En carretera puede usar la luz alta, pero cámbiela a media cuando viene un vehículo de frente o cuando alcanza a otro carro.", "In the city use low beams. On the highway you may use high beams, but switch to low when a vehicle comes toward you or when you catch up with another car."]
+      ],
+      facts: [
+        ["Direccional: 30 metros antes en la ciudad, 60 metros en carretera.", "Turn signal: 30 m before in the city, 60 m on the highway.", "Ley 769 de 2002, art. 67"],
+        ["Parquear: máximo 30 centímetros del andén y mínimo 5 metros de la intersección.", "Parking: at most 30 cm from the curb, at least 5 m from the intersection.", "Ley 769 de 2002, arts. 75 y 76"],
+        ["Luces: de 6 de la tarde a 6 de la mañana. En la ciudad, luz media.", "Lights: 6 p.m. to 6 a.m. In the city, low beams.", "Ley 769 de 2002, art. 86"]
+      ] },
+    { id: "norm4", es: "Papeles, pico y placa y celular", en: "Documents, pico y placa and phones",
+      words: ["el pase", "el SOAT", "la placa", "la multa"],
+      text: [
+        ["Para manejar, lleve siempre su licencia de conducción, el pase. Manejar sin llevarla es una infracción.", "To drive, always carry your driver's license (el pase). Driving without it is an offence."],
+        ["El vehículo debe tener su licencia de tránsito y el SOAT vigente. Si maneja sin SOAT, le ponen una multa y el vehículo es inmovilizado.", "The vehicle must have its registration (licencia de tránsito) and valid SOAT. If you drive without SOAT you are fined and the vehicle is impounded."],
+        ["Un carro particular nuevo hace su primera revisión técnico-mecánica al quinto año de matriculado; una moto, a los dos años. Sin revisión, el vehículo también es inmovilizado.", "A new private car has its first vehicle inspection in its fifth year after registration; a motorcycle at two years. Without it, the vehicle is impounded too."],
+        ["El pico y placa prohíbe manejar en ciertas horas según el último número de la placa. En Medellín lo define la Alcaldía. Manejar en una hora prohibida es una infracción, y el carro es inmovilizado.", "Pico y placa bans driving at certain hours depending on the last digit of the plate. In Medellín the city sets it. Driving at a banned hour is an offence and the car is impounded."],
+        ["No use el celular mientras maneja. Solo puede hablar con manos libres.", "Do not use your phone while driving. You may only talk hands-free."]
+      ],
+      facts: [
+        ["Siempre: pase, licencia de tránsito y SOAT vigente.", "Always: license, registration and valid SOAT.", "Ley 769 de 2002, arts. 34, 42 y 131 (B.1, D.2)"],
+        ["Primera revisión técnico-mecánica: carro particular al 5.º año; moto a los 2 años.", "First inspection: private car in year 5; motorcycle at 2 years.", "Ley 769 de 2002, art. 52 (Ley 2294 de 2023)"],
+        ["Celular al manejar: solo con manos libres.", "Phone while driving: hands-free only.", "Ley 769 de 2002, art. 131 (C.38)"]
+      ] }
+  ],
   sen: [
     { id: "sen1", es: "Los tipos de señales", en: "Types of signs",
       words: ["la señal", "el peligro", "la curva", "la carretera"],
