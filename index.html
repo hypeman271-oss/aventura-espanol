@@ -718,7 +718,8 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
   .drv-word .drv-word-e { font-size: 1.7rem; line-height: 1.15; }
   .drv-word small { color: var(--muted); font-size: 0.8rem; }
   .drv-par { padding: 8px 10px; margin: 4px -10px; border-radius: 10px; line-height: 1.55; cursor: pointer; }
-  .drv-par:active { background: var(--fill); }
+  .drv-par:active, .drv-par.reading { background: var(--fill); }
+  .drv-par.reading { box-shadow: inset 4px 0 0 var(--brand); }
   .drv-par .g-en, .drv-fact .g-en { color: var(--muted); font-size: 0.88rem; margin-top: 3px; }
   .drv-fact { border-left: 4px solid var(--gold); background: var(--surface); border-radius: 8px; padding: 8px 12px; margin: 6px 0; line-height: 1.45; }
   .drv-fact small { display: block; color: var(--muted); font-size: 0.75rem; margin-top: 4px; }
@@ -6056,6 +6057,7 @@ function openDriveLesson(id) {
   driveGuideMark(id, { read: Date.now() });
   const el = $("driveGuide");
   el.dataset.view = "lesson"; el.dataset.lesson = id;
+  drvRead = { i: 0, on: false, paused: false };
   const nq = driveLessonQs(id).length;
   el.innerHTML = "<p class='prompt-label' style='margin-top:4px;'>" + escapeHtml(driveTopicName(topic)) + " · Lección " + (idx + 1) + " de " + list.length + "</p>" +
     "<p class='section-title' style='margin:4px 0 2px;'>" + escapeHtml(L.es) + "</p>" +
@@ -6067,7 +6069,7 @@ function openDriveLesson(id) {
       return "<button class='drv-word' data-say='" + escapeHtml(w) + "'><span class='drv-word-e' aria-hidden='true'>" + (c ? c.emoji : emojiFor(w)) + "</span><b>" + escapeHtml(w) + "</b><small>" + escapeHtml(c ? c.en : (glossFor(w) || "")) + "</small></button>";
     }).join("") + "</div>" +
     "<p class='drv-g-h'>2 · Lea <span style='text-transform:none;font-weight:600;color:var(--muted);'>(tap a line to hear it · long-press a word)</span></p>" +
-    "<div class='drv-g-tools'><button class='back-link' data-en-toggle></button><button class='back-link' data-say-all>🔊 Read it all</button></div>" +
+    "<div class='drv-g-tools'><button class='back-link' data-en-toggle></button><button class='back-link' data-say-all id='driveReadAll'>🔊 Read it all</button></div>" +
     "<div id='driveLessonText'></div>" +
     "<p class='drv-g-h'>3 · Para recordar</p>" +
     L.facts.map(f => "<div class='drv-fact'><b>" + escapeHtml(f[0]) + "</b><div class='g-en'>" + escapeHtml(f[1]) + "</div>" +
@@ -6089,6 +6091,34 @@ function openDriveLesson(id) {
   });
   driveView("driveGuide");
   driveApplyEn();
+}
+/* "Read it all" in a lesson: reads paragraph by paragraph, highlighting the
+   current one; the button pauses and resumes (from the paragraph it stopped in).
+   Tapping a line, a word, or leaving ends it (speak/stopSpeaking end speakSeq). */
+let drvRead = { i: 0, on: false, paused: false };
+function driveReadLabel() {
+  const b = $("driveReadAll"); if (!b) return;
+  b.textContent = drvRead.on ? "⏸ Pause" : drvRead.paused ? "▶️ Resume" : "🔊 Read it all";
+}
+function driveReadAll() {
+  const L = driveLesson($("driveGuide").dataset.lesson); if (!L) return;
+  const pars = [...document.querySelectorAll("#driveLessonText .drv-par")];
+  const mark = i => pars.forEach((p, k) => p.classList.toggle("reading", k === i));
+  if (drvRead.on) { drvRead.paused = true; stopSpeaking(); return; }   // pause
+  const from = drvRead.paused ? drvRead.i : 0;
+  drvRead = { i: from, on: true, paused: false };
+  speakSeq(L.text.map(p => p[0]), { from: from,
+    onLine: i => {
+      drvRead.i = i; mark(i);
+      const smooth = !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+      pars[i].scrollIntoView({ block: "center", behavior: smooth ? "smooth" : "auto" });
+    },
+    onDone: () => {
+      drvRead.on = false;
+      if (!drvRead.paused) { drvRead.i = 0; mark(-1); }
+      driveReadLabel();
+    } });
+  driveReadLabel();
 }
 function startDrive(exam, only, lesson) {
   stopDriveTimer();
@@ -7656,14 +7686,39 @@ function nativeSpeak(text, lang, rate, onend, onboundary) {
     .then(l => T.speak({ text: text, lang: l, rate: rate, pitch: 1, volume: 1 }))
     .then(finish, e => { dbg("tts-err", String(e && e.message || e)); finish(); });
 }
+/* Read several texts one after another: speakSeq(texts, { from, onLine(i),
+   onDone(finished) }). Each text is one utterance, so stopping lands between
+   or inside a line and the caller can resume from onLine's index (native TTS
+   has no real pause). Any other speak() or stopSpeaking() ends the sequence;
+   onDone(false) then tells the caller it was cut short. */
+let _seq = null;
+function endSeq() { const q = _seq; _seq = null; if (q && q.onDone) q.onDone(false); }
+function speakSeq(texts, opts) {
+  opts = opts || {};
+  stopSpeaking();
+  if (getSilent()) { if (opts.onDone) opts.onDone(true); return; }
+  const run = _seq = opts;
+  const step = i => {
+    if (_seq !== run) return;            // stopped or replaced meanwhile
+    if (i >= texts.length) { _seq = null; if (opts.onDone) opts.onDone(true); return; }
+    if (opts.onLine) opts.onLine(i);
+    speakNow(texts[i], null, null, () => step(i + 1));
+  };
+  step(opts.from || 0);
+}
 /* Stop any speech now (web or native) - the only way to silence TTS. */
 function stopSpeaking() {
+  endSeq();
   if (_speakTimer) { clearTimeout(_speakTimer); _speakTimer = null; }
   if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) {} }
   if (nativeTts()) { _nativeBoundary = null; Capacitor.Plugins.TextToSpeech.stop().catch(() => {}); }
 }
 
 function speak(text, langOverride, rateOverride, onend, onboundary) {
+  endSeq();
+  speakNow(text, langOverride, rateOverride, onend, onboundary);
+}
+function speakNow(text, langOverride, rateOverride, onend, onboundary) {
   if (getSilent()) { dbg("tts-silent"); if (onend) setTimeout(onend, 200); return; } // silent mode: no audio
   if (nativeTts()) {
     const lang = langOverride || speakLang();
@@ -9165,7 +9220,7 @@ $("drive").addEventListener("click", e => {
   else if (t.hasAttribute("data-guide")) openDriveGuide();
   else if (t.hasAttribute("data-en-toggle")) { driveEn = !driveEn; driveApplyEn(); }
   else if (t.dataset.say) speak(t.dataset.say);
-  else if (t.hasAttribute("data-say-all")) { const L = driveLesson($("driveGuide").dataset.lesson); if (L) speak(L.text.map(p => p[0]).join(" ")); }
+  else if (t.hasAttribute("data-say-all")) driveReadAll();
 });
 $("driveBack").onclick = () => revBack(driveRev);
 $("driveQuitBtn").onclick = appBack;   // up one level: lesson -> guide -> start -> Practice
