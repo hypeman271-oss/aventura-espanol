@@ -8984,6 +8984,10 @@ function hideKeyboard() {
     if (!wasRO) setTimeout(() => { a.readOnly = false; }, 0);
   }
   document.body.classList.remove("typing");
+  // Android app: also tell Android itself. The web view can lose track of a
+  // keyboard it opened (e.g. one opened by the app focusing the answer box
+  // after a tap on Next) - then no blur reaches it and it stays up.
+  if (isNativeApp() && Capacitor.Plugins && Capacitor.Plugins.Keyboard) Capacitor.Plugins.Keyboard.hide().catch(() => {});
 }
 /* Lock an answered text box. Close the keyboard FIRST: disabling a focused
    box drops focus without telling Android's keyboard, so it stayed open. */
