@@ -660,6 +660,9 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
   }
   .dash-tile .dnum { font-size: 1.6rem; font-weight: 800; color: var(--brand-ink); line-height: 1.1; }
   .dash-tile .dlbl { font-size: 0.72rem; color: var(--muted); margin-top: 3px; font-weight: 700; }
+  .resume-box { position: relative; margin-bottom: 12px; }
+  .resume-box .btn { margin: 0; padding-right: 52px; }
+  .resume-x { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: inherit; font-size: 1.05rem; opacity: .8; cursor: pointer; }
   .dash-next { text-align: center; color: var(--muted); margin-top: 12px; font-size: 0.9rem; }
   @media (max-width: 460px) {
     .dash-tile .dnum { font-size: 1.3rem; }
@@ -947,6 +950,10 @@ try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appl
   <div id="home">
     <div class="panel card" id="dashboard">
       <h2 class="card-title">📅 Today's practice</h2>
+      <div class="resume-box hidden" id="resumeBox">
+        <button class="btn brand center" id="resumeBtn">▶️ Continue<br><small id="resumeLabel"></small></button>
+        <button class="resume-x" id="resumeForget" type="button" aria-label="Forget the saved place">✕</button>
+      </div>
       <div class="dash-stats" id="dashStats"></div>
       <button class="btn primary center" id="startDailyBtn">▶️ Start daily practice</button>
       <p class="dash-next" id="dashNext"></p>
@@ -6537,7 +6544,7 @@ function driveTally(list) { return { ok: list.filter(a => a.ok).length, n: list.
 function endDrive(timeUp) {
   stopDriveTimer();
   if (!drv.pool || drv.ended) return;
-  drv.ended = true;
+  drv.ended = true; clearResume("drive");
   drv.pool.slice(drv.answers.length).forEach(item => drv.answers.push({ item: item, choice: null, ok: false }));
   $("drivePlay").classList.add("hidden");
   logActivity(drv.answers.filter(a => a.choice != null).length, drv.score * 10);
@@ -7507,6 +7514,7 @@ function nextDueMsg() {
 }
 
 function endSrs() {
+  state.ended = true; clearResume("daily");
   updateStreak();
   store.meta.totalXp = (store.meta.totalXp || 0) + state.score;
   // Log today's activity for the progress charts.
@@ -7531,6 +7539,117 @@ function endSrs() {
 }
 
 /* Home-screen "Today" dashboard. */
+/* ============================================================
+   CONTINUE WHERE YOU LEFT OFF - one saved spot (the most recent).
+   Answers are saved the moment they are given (recordResult), so this only
+   keeps the ROUND: its questions, which one you are on, score and clock.
+   Each resumable exercise registers here: active() = a round is in progress
+   on screen now; save() -> plain data; restore(data) rebuilds the round and
+   shows the next unanswered question; label(data) for the Today card.
+   saveResume() runs when you leave (show(), the driving ✕/Back) and when the
+   app goes to the background, so even a closed app comes back.
+   A round that ends calls clearResume(kind).
+   ============================================================ */
+const RESUME_KEY = "aventura_resume";
+const RESUME_MAX_AGE = 7 * DAY;
+const cardById = id => CARDS.find(c => c.id === id);
+/* A free-play mode's name, as its Practice tile shows it. */
+function modeName(mode) {
+  const t = document.querySelector('#practice [data-mode="' + mode + '"] span:not(.emoji)');
+  return (t && t.firstChild && t.firstChild.textContent.trim()) || "Word quiz";
+}
+const RESUME = {
+  daily: {
+    active: () => currentScreen === "game" && state.srs && !state.ended,
+    save: () => ({ day: todayKey(), qi: state.qi, lives: state.lives, score: state.score, streak: state.streak, bestStreak: state.bestStreak,
+      plannedTotal: state.plannedTotal, doneDistinct: state.doneDistinct, srsStats: state.srsStats,
+      queue: state.queue.map(it => ({ id: it.card.id, kind: it.kind, mode: it.mode, graded: !!it.graded, requeued: !!it.requeued })) }),
+    restore: d => {
+      if (d.day !== todayKey()) return false; // yesterday's queue: start today's fresh
+      const queue = d.queue.map(it => Object.assign({ card: cardById(it.id) }, it)).filter(it => it.card);
+      if (!queue.length) return false;
+      state = Object.assign({}, d, { srs: true, queue: queue });
+      show("game"); revReset(gameRev); nextSrsQuestion(); return true;
+    },
+    label: d => "Daily practice · " + Math.max(0, d.plannedTotal - d.doneDistinct) + " left"
+  },
+  game: {
+    active: () => currentScreen === "game" && !state.srs && !!state.deck && !state.ended,
+    save: () => ({ mode: state.mode, cat: state.cat, deck: state.deck, deckCat: state.deckCat, index: state.index, score: state.score, lives: state.lives,
+      streak: state.streak, bestStreak: state.bestStreak, correct: state.correct, answered: state.answered }),
+    restore: d => {
+      const all = d.cat === "__all__";
+      state = Object.assign({}, d, { pool: all ? CARDS.map(c => [c.es, c.en, c.emoji]) : (VOCAB[d.cat] || CARDS.map(c => [c.es, c.en, c.emoji])) });
+      show("game"); revReset(gameRev); nextQuestion(); return true;
+    },
+    label: d => modeName(d.mode) + " · " + (d.deck.length - d.index) + " left"
+  },
+  drive: {
+    active: () => currentScreen === "drive" && !!drv.pool && !drv.ended && !$("drivePlay").classList.contains("hidden"),
+    save: () => ({ exam: drv.exam, mistakes: drv.mistakes, lesson: drv.lesson, score: drv.score,
+      qs: drv.pool.map(it => it.q.q), answers: drv.answers.map(a => ({ i: drv.pool.indexOf(a.item), choice: a.choice, ok: a.ok })),
+      msLeft: drv.exam ? Math.max(0, drv.deadline - Date.now()) : 0 }),
+    restore: d => {
+      const pool = d.qs.map(q => DRIVE_QS.find(x => x.q === q)).filter(Boolean).map(driveItem);
+      if (pool.length !== d.qs.length) return false; // questions changed since
+      show("drive"); stopDriveTimer();
+      drv = { exam: d.exam, mistakes: d.mistakes, lesson: d.lesson, pool: pool, total: pool.length, score: d.score,
+        answers: d.answers.map(a => ({ item: pool[a.i], choice: a.choice, ok: a.ok })) };
+      drv.i = drv.answers.length;
+      drv.answers.forEach(a => { a.item.done = true; a.item.choice = a.choice; });
+      driveView("drivePlay");
+      $("driveClock").classList.toggle("hidden", !d.exam);
+      $("driveScorePill").classList.toggle("hidden", d.exam);
+      if (d.exam) { drv.deadline = Date.now() + d.msLeft; driveTick(); drv.timer = setInterval(driveTick, 1000); }
+      revReset(driveRev); nextDrive(); return true;
+    },
+    label: d => (d.exam ? "Mock exam" : d.lesson ? "Lesson check: " + ((driveLesson(d.lesson) || {}).es || "") : "Driving practice") +
+      " · question " + Math.min(d.answers.length + 1, d.qs.length) + " of " + d.qs.length +
+      (d.exam ? " · " + Math.ceil(d.msLeft / 60000) + " min left" : "")
+  },
+  guide: {
+    active: () => currentScreen === "drive" && !$("driveGuide").classList.contains("hidden") && $("driveGuide").dataset.view === "lesson" &&
+      !driveGuideState($("driveGuide").dataset.lesson).passed, // a passed lesson is finished
+    save: () => ({ id: $("driveGuide").dataset.lesson, y: Math.round(window.scrollY) }),
+    restore: d => {
+      if (!driveLesson(d.id)) return false;
+      show("drive"); openDriveLesson(d.id);
+      window.scrollTo(0, d.y || 0); return true; // the lesson is laid out already
+    },
+    label: d => "Study guide: " + ((driveLesson(d.id) || {}).es || "")
+  }
+};
+/* Remember the round on screen now (if any). Leaving a finished round or a
+   non-resumable screen keeps the older saved spot. */
+function saveResume() {
+  const kind = Object.keys(RESUME).find(k => { try { return RESUME[k].active(); } catch (e) { return false; } });
+  if (!kind) return;
+  try { lsSetJSON(RESUME_KEY, { kind: kind, at: Date.now(), data: RESUME[kind].save() }); } catch (e) {}
+}
+function getResume() {
+  const r = lsGetJSON(RESUME_KEY, null);
+  if (!r || !RESUME[r.kind] || !r.data || Date.now() - r.at > RESUME_MAX_AGE) return null;
+  return r;
+}
+function clearResume(kind) {
+  const r = lsGetJSON(RESUME_KEY, null);
+  if (r && (!kind || r.kind === kind)) lsSet(RESUME_KEY, "");
+}
+function continueResume() {
+  const r = getResume();
+  let ok = false;
+  if (r) { try { ok = RESUME[r.kind].restore(r.data) !== false; } catch (e) { ok = false; } }
+  if (!ok) { clearResume(); buildDashboard(); }
+}
+/* The ▶️ Continue card on Today. */
+function renderResumeCard() {
+  const r = getResume(), box = $("resumeBox");
+  let label = "";
+  if (r) { try { label = RESUME[r.kind].label(r.data); } catch (e) { label = ""; } }
+  box.classList.toggle("hidden", !label);
+  if (label) $("resumeLabel").textContent = label;
+}
+
 function buildDashboard() {
   const now = Date.now();
   const learned = wordsLearned();
@@ -7552,6 +7671,7 @@ function buildDashboard() {
     btn.innerHTML = "▶️ Start daily practice";
   }
   $("dashNext").textContent = nextDueMsg();
+  renderResumeCard();
 
   function tile(num, lbl) {
     return '<div class="dash-tile"><div class="dnum">' + num + '</div><div class="dlbl">' + lbl + '</div></div>';
@@ -7790,7 +7910,7 @@ function studyFlush() {
   }
 }
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden") studyFlush();
+  if (document.visibilityState === "hidden") { studyFlush(); saveResume(); }
   else if (STUDY_SCREENS[currentScreen]) studyStart = Date.now();
 });
 
@@ -7821,6 +7941,7 @@ let lastTab = "home";
 function show(screen) {
   studyFlush();                              // bank time from the screen we're leaving
   const prev = currentScreen;
+  if (prev !== screen) saveResume(); // the round being left, before its screen changes
   currentScreen = screen;
   if (prev !== screen) {
     if (SCREEN_LEAVE[prev]) { try { SCREEN_LEAVE[prev](); } catch (e) {} }
@@ -8150,11 +8271,9 @@ const SUB_BACK = {
   songs: () => !$("songsList").classList.contains("hidden") ? false : (songStop(), songClearVideo(), openSongs(), true),
   drive: () => {
     if (!$("driveStart").classList.contains("hidden")) return false;
-    if (!$("driveGuide").classList.contains("hidden")) { stopSpeaking(); if ($("driveGuide").dataset.view === "lesson") openDriveGuide(); else openDrive(); return true; }
-    const leave = () => { stopDriveTimer(); if (drv.lesson) openDriveLesson(drv.lesson); else openDrive(); };
-    if (drv.exam && !drv.ended && drv.answers.length) {
-      confirmSheet({ title: "Leave the mock exam?", body: "Your answers so far will be lost.", okLabel: "Leave", danger: true }).then(ok => { if (ok) leave(); });
-    } else leave();
+    if (!$("driveGuide").classList.contains("hidden")) { stopSpeaking(); saveResume(); if ($("driveGuide").dataset.view === "lesson") openDriveGuide(); else openDrive(); return true; }
+    saveResume(); // an unfinished round (the exam clock pauses) waits on Today's Continue
+    stopDriveTimer(); if (drv.lesson) openDriveLesson(drv.lesson); else openDrive();
     return true;
   },
   confuse: () => !$("confuseStart").classList.contains("hidden") ? false : (openConfuse(), true),
@@ -8598,6 +8717,7 @@ function startGame(mode, catOverride) {
   const chosen = pickByProgress(cards, Math.min(QUESTIONS_PER_ROUND, cards.length), c => c.cat + "||" + c.es);
   state = {
     mode,
+    cat,
     deck: chosen.map(c => [c.es, c.en, c.emoji]),
     deckCat: chosen.map(c => c.cat),
     pool: all ? CARDS.map(c => [c.es, c.en, c.emoji]) : (VOCAB[cat] || []),
@@ -9232,6 +9352,7 @@ function updateHUD() {
    END / RESULTS
    ============================================================ */
 function endGame() {
+  state.ended = true; clearResume("game");
   show("results");
   // Restore quiz labels (memory mode repurposes them)
   $("lblCorrect").textContent = "Correct";
@@ -9446,6 +9567,8 @@ $("playAgainBtn").onclick = () => {
   else if (state.mode === "memory") startMemory();
   else startGame(state.mode);
 };
+$("resumeBtn").onclick = continueResume;
+$("resumeForget").onclick = () => confirmSheet({ title: "Forget the saved place?", body: "Your answers so far are already saved; only the unfinished round is dropped.", okLabel: "Forget it", danger: true }).then(ok => { if (ok) { clearResume(); buildDashboard(); } });
 $("startDailyBtn").onclick = startDaily;
 $("submitType").onclick = checkTyped;
 $("typeInput").addEventListener("keydown", (e) => {

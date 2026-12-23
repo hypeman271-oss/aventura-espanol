@@ -53,6 +53,13 @@ consolidate it as part of the change.
   (`RECALL_MODES`: en2es, type, speak) must not play the Spanish before it is
   answered - `speakPrompt()` checks `promptAudioLocked()` and
   `syncPromptAudio()` hides the speaker until `resolveAnswer` reveals it.
+- **Continue where you left off:** one saved spot (`aventura_resume`, the most
+  recent). A resumable exercise registers in `RESUME` with `active()`,
+  `save()`, `restore(data)`, `label(data)`; `saveResume()` runs on leaving a
+  screen (`show()`), the driving ✕/Back, and the app going to the background;
+  a round that ends calls `clearResume(kind)`. Today shows the ▶️ Continue
+  card (`renderResumeCard`). Registered: daily practice, word quizzes, driving
+  practice/lesson check/mock exam (clock pauses), study guide lessons.
 - **End of a round:** `endScreen(el, { icon, title, score, total?, msg?,
   extraHtml?, onAgain, onDone?, party? })`; `celebrate(perfect)` for screens
   with their own results layout.
