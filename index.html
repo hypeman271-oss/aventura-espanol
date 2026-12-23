@@ -8630,9 +8630,20 @@ function nextQuestion() {
 /* Renders the current question from state.current / state.mode / state.pool.
    Shared by free-play (nextQuestion) and daily SRS (nextSrsQuestion). */
 /* Re-read the current prompt (word, or the whole sentence in cloze). */
+/* Modes whose card shows the English and asks for the Spanish: playing the
+   Spanish before the answer would give it away, so the card stays silent
+   (and the speaker is hidden) until the question is answered. */
+const RECALL_MODES = ["en2es", "type", "speak"];
+const promptAudioLocked = () => !state.revealed && RECALL_MODES.includes(state.mode);
+function syncPromptAudio() {
+  const locked = promptAudioLocked();
+  $("speakBtn").classList.toggle("hidden", locked);
+  $("promptCard").style.cursor = locked ? "" : "pointer";
+}
 function speakPrompt() {
-  // Always play the Spanish (the cloze sentence, or the word) so tapping the
-  // card or the speaker gives the pronunciation the learner is practising.
+  // Play the Spanish (the cloze sentence, or the word) so tapping the card or
+  // the speaker gives the pronunciation - never before a recall answer.
+  if (promptAudioLocked()) return;
   if (state.sentence) { speak(state.sentence.full); return; }
   if (state.current) speak(state.current[0]);
 }
@@ -8904,6 +8915,7 @@ const tenseRev = makeRev("tenseBack", "tenseNext");
 function renderQuestion(skipSpeak) {
   const word = state.current; // [es, en, emoji]
   state.answeredThis = false;
+  state.revealed = false;
 
   updateHUD();
   lessonFeedback("feedback", null);
@@ -8932,7 +8944,7 @@ function renderQuestion(skipSpeak) {
   $("speakBtn").onclick = speakPrompt;
   // Tap anywhere on the card (not just the speaker) to hear the Spanish.
   $("promptCard").onclick = (e) => { if (e.target.closest("button")) return; speakPrompt(); };
-  $("promptCard").style.cursor = "pointer";
+  syncPromptAudio();
 
   if (mode === "cloze" || mode === "clozetype") {
     // Comprehensible input: show the sentence with a blank; hear it spoken.
@@ -9115,6 +9127,7 @@ function wireAddCard(word, sentence, btnId) {
 }
 function resolveAnswer(isRight, correctText, note) {
   state.answered++;
+  state.revealed = true; syncPromptAudio(); // the answer is shown: tap to hear it
   if (state.mode === "speak") $("micBtn").disabled = true;
   const fb = $("feedback");
   const w = state.current; // [es, en, emoji]
@@ -9187,6 +9200,7 @@ function resolveAnswer(isRight, correctText, note) {
     $("promptWord").innerHTML = snap.wordHtml; $("promptWord").style.fontSize = snap.wordFont || "";
     fbRestore("feedback", snap.fb);
     $("speakBtn").onclick = () => speak(snap.sayText);
+    $("speakBtn").classList.remove("hidden"); $("promptCard").style.cursor = "pointer";
     $("promptCard").onclick = (e) => { if (e.target.closest("button")) return; speak(snap.sayText); };
     wireAddCard(snap.word, snap.sent); // add/remove this card while reviewing it
   }, last ? "See results →" : "Next →", advance);

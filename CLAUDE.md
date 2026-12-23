@@ -49,6 +49,10 @@ consolidate it as part of the change.
   vibration, and closes the keyboard); `lockTextBox(el)` to disable an answered
   text box (closes the keyboard first); `fbSnap`/`fbRestore` for review snapshots; `mcqMark(wrap,
   answer, picked, {collapse?})` marks multiple-choice buttons.
+- **No answer leaks:** a card that shows English and asks for the Spanish
+  (`RECALL_MODES`: en2es, type, speak) must not play the Spanish before it is
+  answered - `speakPrompt()` checks `promptAudioLocked()` and
+  `syncPromptAudio()` hides the speaker until `resolveAnswer` reveals it.
 - **End of a round:** `endScreen(el, { icon, title, score, total?, msg?,
   extraHtml?, onAgain, onDone?, party? })`; `celebrate(perfect)` for screens
   with their own results layout.
