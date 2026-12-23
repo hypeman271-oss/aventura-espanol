@@ -73,7 +73,9 @@ consolidate it as part of the change.
   Promise<boolean>. Never use the browser's `confirm()`.
 - **Phone keyboard:** `hideKeyboard()` is the only way to close it (the only
   `.blur()` in the app; it makes the box read-only for an instant so Android
-  really drops the keyboard). `lessonFeedback`, `lockTextBox`, `show()` and
+  really drops the keyboard, and in the Android app also calls the native
+  `@capacitor/keyboard` `hide()` - the web view can lose track of a keyboard
+  it opened, and then no blur reaches Android). `lessonFeedback`, `lockTextBox`, `show()` and
   `scResolve` call it; any new typed answer must reach it through one of those
   or call it directly. Never blur, disable or redraw a focused box first -
   Android then keeps the keyboard up with nothing focused.
