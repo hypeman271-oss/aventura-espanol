@@ -58,8 +58,12 @@ consolidate it as part of the change.
   `save()`, `restore(data)`, `label(data)`; `saveResume()` runs on leaving a
   screen (`show()`), the driving ✕/Back, and the app going to the background;
   a round that ends calls `clearResume(kind)`. Today shows the ▶️ Continue
-  card (`renderResumeCard`). Registered: daily practice, word quizzes, driving
-  practice/lesson check/mock exam (clock pauses), study guide lessons.
+  card (`renderResumeCard`). `appBack()` and `show()` save before leaving, so a
+  new exercise only needs its registry entry + a `clearResume` in its end.
+  Sequential drills (questions in X.pool/X.q, X.i, X.score) just add a row
+  to `SEQ_DRILLS`. A resumed round must go through the same "show it" function
+  as a new one (`genderGo`, `memGo`, `searchGo`, `showStory`, `scLaunch(...,
+  from)`), never a second copy of the setup.
 - **End of a round:** `endScreen(el, { icon, title, score, total?, msg?,
   extraHtml?, onAgain, onDone?, party? })`; `celebrate(perfect)` for screens
   with their own results layout.

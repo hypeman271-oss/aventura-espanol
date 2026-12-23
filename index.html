@@ -3724,6 +3724,7 @@ function showListenNext() {
 }
 
 function endListen() {
+  clearResume("listen");
   $("listenPlay").classList.add("hidden");
   logActivity(ord.total, ord.score * 10); // count toward streak, XP, activity chart
   endScreen("listenEnd", { icon: "🎧", title: "Round complete", score: ord.score, total: ord.total, onAgain: startListen });
@@ -4466,6 +4467,7 @@ function checkConjug() {
   setTimeout(() => $("conjNext").focus(), 30);
 }
 function endConjug() {
+  clearResume("conj");
   $("conjugPlay").classList.add("hidden");
   logActivity(conj.q.length, conj.score * 10);
   const fromVerbs = conj.opts.from === "verbs";
@@ -4579,6 +4581,7 @@ function pickTense(btn, choice) {
 }
 
 function endTense() {
+  clearResume("tense");
   $("tensePlay").classList.add("hidden");
   logActivity(tense.q.length, tense.score * 10);
   endScreen("tenseEnd", { icon: "🎯", title: "Round complete", score: tense.score, total: tense.q.length,
@@ -4826,18 +4829,22 @@ function storyGenerate() {
       const text = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("");
       const obj = parseAiJson(text);
       if (!obj || !obj.es) throw new Error("Couldn't read the story — try again.");
-      story = { es: obj.es, en: obj.en || "" };
-      renderLookupSentence($("storyEs"), story.es, { es: story.es, en: story.en });
-      $("storyEs").style.fontSize = "";
-      $("storyEn").textContent = story.en;
-      $("storySetup").classList.add("hidden");
-      $("storyRead").classList.remove("hidden");
+      showStory({ es: obj.es, en: obj.en || "" });
       status.textContent = "";
     })
     .catch(e => { status.textContent = e.message || "Something went wrong."; })
     .finally(() => { $("storyGenBtn").disabled = false; });
 }
 let story = {};
+/* Show a story to read (just written, or a resumed one). */
+function showStory(st) {
+  story = { es: st.es, en: st.en || "" };
+  renderLookupSentence($("storyEs"), story.es, { es: story.es, en: story.en });
+  $("storyEs").style.fontSize = "";
+  $("storyEn").textContent = story.en;
+  $("storySetup").classList.add("hidden");
+  $("storyRead").classList.remove("hidden");
+}
 
 /* ============================================================
    SONGS — sing along to lyrics the learner pastes in.
@@ -5377,6 +5384,7 @@ function checkScramble() {
   setTimeout(() => $("scrNext").focus(), 30);
 }
 function endScramble() {
+  clearResume("scramble");
   $("scrPlay").classList.add("hidden");
   logActivity(scr.total, scr.score * 10);
   endScreen("scrEnd", { icon: "🔡", title: "Round complete", score: scr.score, total: scr.total, onAgain: openScramble });
@@ -5400,11 +5408,16 @@ function openGender() {
 }
 function startGenderRace() {
   SCREEN_LEAVE.gender(); // a double-tap on Start/Again must not leave a second timer running
-  const race = gen = { pool: pickByProgress(genderPool(), 24, w => w.id), i: 0, score: 0, time: 45, timer: null, wrong: [] };
+  gen = { pool: pickByProgress(genderPool(), 24, w => w.id), i: 0, score: 0, time: 45, timer: null, wrong: [] };
+  genderGo();
+}
+/* Show the race and run its clock from gen.time (a new race, or a resumed one). */
+function genderGo() {
+  const race = gen;
   $("genderStart").classList.add("hidden");
   $("genderEnd").classList.add("hidden");
   $("genderPlay").classList.remove("hidden");
-  $("genderTime").textContent = 45; $("genderScore").textContent = 0;
+  $("genderTime").textContent = gen.time; $("genderScore").textContent = gen.score;
   race.timer = setInterval(() => {
     if (gen !== race || !race.timer) { clearInterval(race.timer); return; } // replaced or ended
     gen.time--; $("genderTime").textContent = gen.time; if (gen.time <= 0) endGender();
@@ -5432,6 +5445,7 @@ function answerGender(art) {
 }
 function endGender() {
   if (gen.timer) { clearInterval(gen.timer); gen.timer = null; }
+  clearResume("gender");
   $("genderPlay").classList.add("hidden");
   logActivity(gen.score, gen.score * 5);
   const end = $("genderEnd");
@@ -5605,6 +5619,7 @@ function pickConfuse(btn, choice) {
   setTimeout(() => $("confuseNext").focus(), 30);
 }
 function endConfuse() {
+  clearResume("confuse");
   $("confusePlay").classList.add("hidden");
   logActivity(conf.total, conf.score * 10);
   endScreen("confuseEnd", { icon: "🧩", title: "Round complete", score: conf.score, total: conf.total, onAgain: startConfuse });
@@ -6601,12 +6616,13 @@ let wdl = {};
 /* A Wordle word's record: its vocab card if it has one, else its own item. */
 function wordleKey(w) { const c = CARDS.find(x => cleanWord(stripArticle(x.es)) === w); return c ? c.id : "wordle||" + w; }
 function wordleRecord(ok) {
+  clearResume("wordle"); // the game is over
   const key = wordleKey(wdl.target.toLowerCase());
   if (store.cards[key] || CARDS.some(c => c.id === key)) creditReview(key, ok, true); else creditItem(key, ok);
 }
-function openWordle() {
-  const target = pickByProgress(WORDLE_WORDS, 1, wordleKey)[0];
-  wdl = { target: target.toUpperCase(), len: target.length, row: 0, cur: "", done: false, keyState: {} };
+function openWordle(word) {
+  const target = typeof word === "string" ? word : pickByProgress(WORDLE_WORDS, 1, wordleKey)[0];
+  wdl = { target: target.toUpperCase(), len: target.length, row: 0, cur: "", done: false, keyState: {}, guesses: [] };
   $("wordleHint").textContent = "Guess the " + target.length + "-letter Spanish word in 6 tries.";
   lessonFeedback("wordleMsg", null); $("wordleAgain").classList.add("hidden");
   buildWordleGrid(); buildWordleKeys();
@@ -6639,6 +6655,7 @@ function wordleEnter() {
   if (wdl.done) return;
   if (wdl.cur.length !== wdl.len) { wordleFlash("Not enough letters"); return; }
   const guess = wdl.cur, target = wdl.target, res = new Array(wdl.len).fill("miss");
+  wdl.guesses.push(guess);
   const tArr = target.split(""), used = new Array(wdl.len).fill(false);
   for (let c = 0; c < wdl.len; c++) if (guess[c] === tArr[c]) { res[c] = "hit"; used[c] = true; }
   for (let c = 0; c < wdl.len; c++) { if (res[c] === "hit") continue; const idx = tArr.findIndex((t, i) => !used[i] && t === guess[c]); if (idx >= 0) { res[c] = "near"; used[idx] = true; } }
@@ -6688,7 +6705,11 @@ function openSearch() {
   }
   const AB = "abcdefghijklmnopqrstuvwxyz";
   for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (!grid[r][c]) grid[r][c] = AB[Math.floor(Math.random() * 26)];
-  ws = { size, grid, placed, first: null };
+  searchGo({ size, grid, placed });
+}
+/* Show a grid (a new one, or a resumed one with its found words). */
+function searchGo(g) {
+  ws = { size: g.size, grid: g.grid, placed: g.placed, first: null };
   $("searchAgain").classList.add("hidden");
   renderSearch();
   show("search");
@@ -6718,6 +6739,7 @@ function searchTap(r, c) {
   if (match) { match.found = true; speak(match.es); creditReview(match.id, true, false); }
   renderSearch();
   if (ws.placed.length && ws.placed.every(p => p.found)) {
+    clearResume("search");
     logActivity(ws.placed.length, ws.placed.length * 10);
     $("searchAgain").classList.remove("hidden");
     const msg = document.createElement("p"); msg.className = "result-msg"; msg.textContent = "🎉 ¡Todas encontradas!"; msg.style.marginTop = "10px";
@@ -6927,8 +6949,8 @@ async function scGenerate(scenario) {
   return turns.filter(t => t && t.speaker && t.es);
 }
 
-function scLaunch(turns, scenario) {
-  sc = { turns, i: 0, done: [], scenario, difficulty: scDiff, score: 0, recog: null };
+function scLaunch(turns, scenario, from) {
+  sc = Object.assign({ turns, i: 0, done: [], scenario, difficulty: scDiff, score: 0 }, from || {}, { recog: null, resolving: false });
   $("scSetup").classList.add("hidden");
   $("scEnd").classList.add("hidden");
   $("scPlay").classList.remove("hidden");
@@ -7161,6 +7183,7 @@ async function chatApiTurn() {
 }
 
 function chatStart(topic) {
+  sc = {}; // live chat replaces any guided conversation
   chat = {
     topic, turns: [], thinking: true, ended: false, recog: null,
     history: [{ role: "user", content: "Empecemos. Salúdame en español para iniciar el juego de rol." }]
@@ -7253,6 +7276,7 @@ function chatEnd() {
 }
 
 function scEnd() {
+  clearResume("scenario");
   $("scPlay").classList.add("hidden");
   const total = sc.turns.filter(t => t.speaker === "you").length || 1;
   logActivity(total, sc.score * 10); // count toward streak, XP, activity chart
@@ -7558,6 +7582,33 @@ function modeName(mode) {
   const t = document.querySelector('#practice [data-mode="' + mode + '"] span:not(.emoji)');
   return (t && t.firstChild && t.firstChild.textContent.trim()) || "Word quiz";
 }
+/* The sequential drills share one shape: questions in X.pool or X.q, X.i (the
+   next unanswered one), X.score. One helper saves/restores them all. */
+const SEQ_DRILLS = [
+  { kind: "listen", name: "Listening", screen: "listen", play: "listenPlay", end: "listenEnd", get: () => ord, set: v => { ord = v; }, rev: () => listenRev, next: () => nextListen() },
+  { kind: "scramble", name: "Word Scramble", screen: "scramble", play: "scrPlay", end: "scrEnd", get: () => scr, set: v => { scr = v; }, rev: () => scrRev, next: () => nextScramble() },
+  { kind: "conj", name: "Conjugation", screen: "grammar", play: "conjugPlay", end: "conjEnd", hide: "grammarHome", get: () => conj, set: v => { conj = Object.assign(v, { forms: {} }); }, rev: () => conjRev, next: () => nextConjug() },
+  { kind: "tense", name: "Which form fits?", screen: "grammar", play: "tensePlay", end: "tenseEnd", hide: "grammarHome", get: () => tense, set: v => { tense = v; }, rev: () => tenseRev, next: () => nextTense() },
+  { kind: "confuse", name: "Tricky Words", screen: "confuse", play: "confusePlay", end: "confuseEnd", hide: "confuseStart", get: () => conf, set: v => { conf = v; }, rev: () => confuseRev, next: () => nextConfuse() }
+];
+function seqResumeAll() {
+  const out = {};
+  SEQ_DRILLS.forEach(o => {
+    const items = x => x.pool || x.q;
+    out[o.kind] = {
+      active: () => currentScreen === o.screen && !!o.get() && !!items(o.get()) && !$(o.play).classList.contains("hidden"),
+      save: () => { const d = Object.assign({}, o.get()); delete d.cur; delete d.forms; return d; },
+      restore: d => {
+        show(o.screen); o.set(d);
+        [o.end, o.hide].forEach(id => { if (id) $(id).classList.add("hidden"); });
+        $(o.play).classList.remove("hidden");
+        revReset(o.rev()); o.next(); return true;
+      },
+      label: d => o.name + " · question " + Math.min(d.i + 1, items(d).length) + " of " + items(d).length
+    };
+  });
+  return out;
+}
 const RESUME = {
   daily: {
     active: () => currentScreen === "game" && state.srs && !state.ended,
@@ -7617,6 +7668,57 @@ const RESUME = {
       window.scrollTo(0, d.y || 0); return true; // the lesson is laid out already
     },
     label: d => "Study guide: " + ((driveLesson(d.id) || {}).es || "")
+  },
+  ...seqResumeAll(),
+  gender: {
+    active: () => currentScreen === "gender" && !!gen.pool && gen.time > 0 && !$("genderPlay").classList.contains("hidden"),
+    save: () => ({ pool: gen.pool, i: gen.i, score: gen.score, time: gen.time, wrong: gen.wrong }),
+    restore: d => { show("gender"); SCREEN_LEAVE.gender(); gen = Object.assign({}, d, { timer: null }); genderGo(); return true; },
+    label: d => "el / la Race · " + d.score + " right · " + d.time + " s left"
+  },
+  memory: {
+    active: () => currentScreen === "memory" && !!mem.cards && mem.matches < mem.pairs,
+    save: () => ({ cards: mem.cards.map(c => ({ pair: c.pair, id: c.id, side: c.side, text: c.text, emoji: c.emoji, speak: c.speak, matched: !!c.matched })),
+      matches: mem.matches, moves: mem.moves, pairs: mem.pairs, seconds: mem.seconds }),
+    restore: d => { mem = Object.assign({}, d, { first: null, lock: false, timer: null }); memGo(); return true; },
+    label: d => "Match the Pairs · " + d.matches + " of " + d.pairs + " matched"
+  },
+  wordle: {
+    active: () => currentScreen === "wordle" && !!wdl.target && !wdl.done,
+    save: () => ({ target: wdl.target, guesses: wdl.guesses, cur: wdl.cur }),
+    restore: d => {
+      openWordle(d.target.toLowerCase());
+      d.guesses.forEach(g => { wdl.cur = g; wordleEnter(); }); // replay: colours the rows and keys
+      wdl.cur = d.cur || ""; renderWordleCur(); return true;
+    },
+    label: d => "Spanish Wordle · " + d.guesses.length + " of 6 guesses used"
+  },
+  search: {
+    active: () => currentScreen === "search" && !!ws.placed && !ws.placed.every(p => p.found),
+    save: () => ({ size: ws.size, grid: ws.grid, placed: ws.placed }),
+    restore: d => { searchGo(d); return true; },
+    label: d => "Word Search · " + d.placed.filter(p => p.found).length + " of " + d.placed.length + " found"
+  },
+  scenario: {
+    active: () => currentScreen === "scenario" && !!sc.turns && sc.i < sc.turns.length && !$("scPlay").classList.contains("hidden"),
+    save: () => ({ turns: sc.turns, i: sc.i, done: sc.done, scenario: sc.scenario, difficulty: sc.difficulty, score: sc.score }),
+    restore: d => { show("scenario"); scLaunch(d.turns, d.scenario, d); return true; },
+    label: d => "Conversation: " + d.scenario + " · line " + (d.i + 1) + " of " + d.turns.length
+  },
+  story: {
+    active: () => currentScreen === "story" && !!story.es && !$("storyRead").classList.contains("hidden"),
+    save: () => ({ es: story.es, en: story.en, y: Math.round(window.scrollY) }),
+    restore: d => { show("story"); showStory(d); window.scrollTo(0, d.y || 0); return true; },
+    label: d => "Reading: " + d.es.split(/\s+/).slice(0, 5).join(" ") + "…"
+  },
+  song: {
+    active: () => currentScreen === "songs" && !!songState.id && !$("songPlay").classList.contains("hidden"),
+    save: () => ({ id: songState.id, i: songState.i }),
+    restore: d => {
+      if (!getSongs().some(x => x.id === d.id)) return false;
+      show("songs"); openSong(d.id); songState.i = Math.min(d.i || 0, songState.lines.length - 1); renderSongLines(); return true;
+    },
+    label: d => "Song: " + ((getSongs().find(x => x.id === d.id) || {}).title || "")
   }
 };
 /* Remember the round on screen now (if any). Leaving a finished round or a
@@ -8271,9 +8373,8 @@ const SUB_BACK = {
   songs: () => !$("songsList").classList.contains("hidden") ? false : (songStop(), songClearVideo(), openSongs(), true),
   drive: () => {
     if (!$("driveStart").classList.contains("hidden")) return false;
-    if (!$("driveGuide").classList.contains("hidden")) { stopSpeaking(); saveResume(); if ($("driveGuide").dataset.view === "lesson") openDriveGuide(); else openDrive(); return true; }
-    saveResume(); // an unfinished round (the exam clock pauses) waits on Today's Continue
-    stopDriveTimer(); if (drv.lesson) openDriveLesson(drv.lesson); else openDrive();
+    if (!$("driveGuide").classList.contains("hidden")) { stopSpeaking(); if ($("driveGuide").dataset.view === "lesson") openDriveGuide(); else openDrive(); return true; }
+    stopDriveTimer(); // appBack saved the round; the exam clock pauses until Continue if (drv.lesson) openDriveLesson(drv.lesson); else openDrive();
     return true;
   },
   confuse: () => !$("confuseStart").classList.contains("hidden") ? false : (openConfuse(), true),
@@ -8286,6 +8387,7 @@ function appBack() {
   const tip = $("wordTip");
   if (tip && !tip.hidden) { tip.hidden = true; return true; }
   const sub = SUB_BACK[currentScreen];
+  if (sub) saveResume(); // leaving a round inside its screen (✕ / Back)
   if (sub && sub()) return true;
   if (!TAB_SCREENS[currentScreen]) { goHome(); return true; }
   if (currentScreen !== "home") { show("home"); return true; }
@@ -9420,26 +9522,23 @@ function startMemory() {
     seconds: 0,
     timer: null,
   };
+  memGo();
+}
+/* Show the board (a new one, or a resumed one with its matches) and run the clock. */
+function memGo() {
   state = { mode: "memory" }; // so "Play again" knows what to replay
-
-  $("memMatches").textContent = "0";
+  $("memMatches").textContent = mem.matches;
   $("memPairs").textContent = mem.pairs;
-  $("memMoves").textContent = "0";
-  $("memTime").textContent = "0:00";
+  $("memMoves").textContent = mem.moves;
+  memClock();
   $("memDoneBtn").classList.add("hidden");
   $("memInstr").textContent = "Match each Spanish word with its English meaning.";
-
   renderMemGrid();
   show("memory");
-
   if (mem.timer) clearInterval(mem.timer);
-  mem.timer = setInterval(() => {
-    mem.seconds++;
-    const m = Math.floor(mem.seconds / 60);
-    const s = String(mem.seconds % 60).padStart(2, "0");
-    $("memTime").textContent = `${m}:${s}`;
-  }, 1000);
+  mem.timer = setInterval(() => { mem.seconds++; memClock(); }, 1000);
 }
+function memClock() { $("memTime").textContent = Math.floor(mem.seconds / 60) + ":" + String(mem.seconds % 60).padStart(2, "0"); }
 
 function renderMemGrid() {
   const grid = $("memGrid");
@@ -9458,6 +9557,7 @@ function renderMemGrid() {
         </div>
       </div>`;
     btn.onclick = () => flipCard(idx, btn);
+    if (card.matched) btn.classList.add("flipped", "matched"); // a resumed board
     card.el = btn;
     grid.appendChild(btn);
   });
@@ -9492,6 +9592,7 @@ function flipCard(idx, btn) {
     speak(b.speak);
     if (mem.matches === mem.pairs) {
       clearInterval(mem.timer);
+      clearResume("memory");
       // Let the student study the finished board before seeing results.
       $("memInstr").textContent = "🎉 ¡Todas emparejadas! Review the board, then continue.";
       const done = $("memDoneBtn");
