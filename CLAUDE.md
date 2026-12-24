@@ -118,7 +118,8 @@ consolidate it as part of the change.
   push it further out (only due reviews grow the interval); a wrong answer
   always resets it.
   `pickByProgress(items, n, keyOf)` chooses a round's content (weak/overdue
-  first + ~30% new). `activityLevel()` (1-3 from `wordsLearned()`, thresholds
+  first + ~30% new; time since `last` practised rotates the rest in - every
+  result stamps `last`). Practice ahead (nothing due) picks through it too. `activityLevel()` (1-3 from `wordsLearned()`, thresholds
   `LEVEL_AT`) and `tune(key)` / `LEVEL_TUNING` set difficulty; `fitLevel`
   filters by size. A new activity must record results and pick through these.
 

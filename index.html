@@ -7413,6 +7413,7 @@ function recordResult(bucket, id, isRight, hard, noSave) {
   const ns = early ? Object.assign({}, prev) : schedule(prev, isRight ? (hard ? 5 : 4) : 1);
   ns.seen = (prev && prev.seen || 0) + 1;
   ns.correct = (prev && prev.correct || 0) + (isRight ? 1 : 0);
+  ns.last = Date.now(); // when it was last practised (pickByProgress rotates on it)
   bucket[id] = ns;
   if (!noSave) saveStore();
 }
@@ -7423,9 +7424,11 @@ const NEW_SHARE = 0.3; // share of a round kept for things you have not met yet
 function pickByProgress(items, n, keyOf) {
   const now = Date.now(), known = [], fresh = [];
   items.forEach(it => { const r = practiceRec(keyOf(it)); (r && (r.seen || r.reps) ? known : fresh).push({ it, r }); });
-  // Need = overdue + low accuracy + past lapses, with a little randomness for variety.
+  // Need = overdue + low accuracy + past lapses + time since last practised
+  // (so what you just did steps back and the rest rotate in), with a little
+  // randomness for variety.
   const need = r => (r.due <= now ? 2 : 0) + 2 * (1 - (r.correct || 0) / (r.seen || 1)) +
-    Math.min(1.5, 0.5 * (r.lapses || 0)) + Math.random() * 1.5;
+    Math.min(1.5, 0.5 * (r.lapses || 0)) + Math.min(1.5, (now - (r.last || 0)) / DAY) + Math.random() * 1.5;
   known.forEach(x => { x.w = need(x.r); });
   known.sort((a, b) => b.w - a.w);
   const nNew = Math.min(fresh.length, Math.max(n - known.length, Math.round(n * NEW_SHARE)));
@@ -7472,10 +7475,12 @@ function startDaily() {
   newCards.forEach(c => items.push({ card: c, kind: "new" }));
 
   if (items.length === 0) {
-    // All caught up: pull the soonest-upcoming learned cards to practice ahead.
-    CARDS.filter(c => store.cards[c.id])
-      .sort((a, b) => store.cards[a.id].due - store.cards[b.id].due)
-      .slice(0, 10)
+    // All caught up: practise ahead. pickByProgress puts weak words and the
+    // ones practised longest ago first, so each round brings different words
+    // (it used to take the soonest-due ten, which early answers never move).
+    const learned = CARDS.filter(c => store.cards[c.id]);
+    const focus = learned.filter(c => inFocus(c.cat));
+    pickByProgress(focus.length >= 10 ? focus : learned, 10, c => c.id)
       .forEach(c => items.push({ card: c, kind: "review" }));
   }
   if (items.length === 0) return; // truly nothing to do (no cards at all)
